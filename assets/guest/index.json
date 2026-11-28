@@ -1,0 +1,12 @@
+{
+ "looks": {
+  "gen": {
+   "name": "りょうしの ゲンさん",
+   "motions": [
+    "stand",
+    "blink",
+    "happy"
+   ]
+  }
+ }
+}

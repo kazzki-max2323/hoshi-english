@@ -279,7 +279,7 @@ function caseArt(){const box=$('shcase');if(!box)return;const st=box.parentNode,
   box.innerHTML=cs.map((id,i)=>{if(!id)return '';const I=C.info(id);if(!I)return '';const m=C.art(I)[0];
     return `<i style="left:${(CX[i]+6)*k}px;top:${(CY+6.5)*k}px;font-size:${Math.max(9,8*k)}px">${esc(m)}</i>`}).join('')}
 /* a guest (grown-ups of the beach) */
-function guest(c,x,y,L,pose,f){if(window.MIOPX&&MIOPX.guest)return MIOPX.guest(c,x,y,L,pose,f);   // ミオと 同じ 絵柄（game/mio-pix.js）
+function guest(c,x,y,L,pose,f,G,dir){if(window.GGIF&&GGIF.draw(c,x,y,G,pose,f,dir))return;if(window.MIOPX&&MIOPX.guest)return MIOPX.guest(c,x,y,L,pose,f);   // ミオと 同じ 絵柄（game/mio-pix.js）
   x=Math.round(x);y=Math.round(y);const s=L.skin,st=pose==='walk'?f%2:0;
   if(L.pants){PR(c,x+3,y+20,8,5,L.low);PR(c,x+4,y+25,2,5-st,L.low);PR(c,x+8,y+25,2,5-(1-st),L.low)}else{PR(c,x+3,y+20,8,4,L.low);PR(c,x+2,y+23,10,3,L.low);PR(c,x+4,y+26,2,4-st,s);PR(c,x+8,y+26,2,4-(1-st),s)}
   PR(c,x+3,y+30-st,3,2,L.shoe);PR(c,x+8,y+30-(1-st),3,2,L.shoe);
@@ -443,9 +443,9 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
     /* Mio: behind the counter, or out on the floor sweeping */
     const m=T.mio;if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
     const behind=m.y<60;
-    const g=T.g;if(g&&g.y+32<=m.y+32){guest(c,g.x,g.y,g.L,g.pose,T.f>>1)}
+    const g=T.g;if(g&&g.y+32<=m.y+32){guest(c,g.x,g.y,g.L,g.pose,T.f>>1,g.G,g.dir)}
     const mo={night:!!T.down,dir:m.dir},dk=()=>art?SHART.desk(c,ak):desk(c);if(mioUp(T))dk();else if(behind){MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo);dk()}else{dk();MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo)}
-    if(g&&g.y+32>m.y+32)guest(c,g.x,g.y,g.L,g.pose,T.f>>1);
+    if(g&&g.y+32>m.y+32)guest(c,g.x,g.y,g.L,g.pose,T.f>>1,g.G,g.dir);
     showcase(c,T.f,art);const on=!!H.shopSongId;if(art){if(on&&T.f%4<2)PR(c,180,94,2,1,'#ff6a5a')}else player(c,on,T.f);if(window.SHDECO&&!art)SHDECO.front(c,t,T.f);
     if(g&&g.bub&&!(T.mu.who==='g'&&T.mu.until>Date.now()))bub(c,g.x+11,g.y-(window.MIOPX?25:9),g.bub);
     if(!cl)lights(c,t,art);if(!art&&t!=='day'&&!(g&&g.x<75&&g.x+14>72&&g.y<84&&g.y+32>81))PR(c,72,81,3,3,'#ffe2a0');if(window.SHDECO&&!art)SHDECO.lit(c,t,T.f);if(window.HORROR)HORROR.draw(c,T,t);if(t!=='day'){if(on)glow(c,182,93,12,t==='night'?.28:.18);PR(c,173,97,2,1,on?'#7aff9a':'#5a4a3a')}
@@ -536,7 +536,7 @@ function step(T){const now=Date.now();mioIdle(T);
     if(p[2]){g.pose=p[2]==='look'?'stand':'think';g.bub=p[2]==='think'?'?':'';g.wait=now+p[3];
       if(Math.random()<.75)mut(T,'g',gLine(g,p[2]==='look'?'g_shelf':'g_table',.45),p[3]+600,1);return}
     g.path.shift();if(!g.path.length)return decide(T);return}
-  g.pose='walk';if(Math.abs(dx)>=1)g.x+=Math.sign(dx)*1.5;if(Math.abs(dy)>=1)g.y+=Math.sign(dy)*1.5}
+  g.pose='walk';if(Math.abs(dx)>=1){g.x+=Math.sign(dx)*1.5;g.dir=Math.sign(dx)}if(Math.abs(dy)>=1)g.y+=Math.sign(dy)*1.5}
 /* buy, or leave（やりとりの 形は game/shop-serve.js の SHSV.plan で ここで きめる） */
 function decide(T){const g=T.g,S=SH();
   /* カードを 売りに 来た お客さんは まっすぐ レジへ */
