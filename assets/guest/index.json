@@ -8,6 +8,14 @@
     "walk",
     "happy"
    ]
+  },
+  "anna": {
+   "name": "旅行中の アンナ",
+   "motions": [
+    "stand",
+    "blink",
+    "happy"
+   ]
   }
  }
 }
