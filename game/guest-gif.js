@@ -29,6 +29,8 @@ window.GGIF={draw,start,has:G=>!!idOf(G)};
 (()=>{if(!window.MINA_LINES)return;
 Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐつで のしのし 歩いて きたね。 漁師は fisherman。 「He is a fisherman.」で 「あの人は 漁師さん」'],
   ['happy','ゲンさん、 手を あげて よろこんで くれた？ 「He raised his hand.」で 「手を あげた」。 raise は 「上げる」だよ'],
-  ['think','ゲンさんの 黄色い エプロンは 水を はじく 防水。 防水は waterproof。 water（水）＋ proof（ふせぐ）で できた ことばだよ']]});
-if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GGIF.has(GUESTS[0])?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
+  ['think','ゲンさんの 黄色い エプロンは 水を はじく 防水。 防水は waterproof。 water（水）＋ proof（ふせぐ）で できた ことばだよ'],
+  ['smile','旅行中の アンナさん、 カメラを さげて 来たね。 「Can I take a picture?」で 「写真を とっても いい？」。 写真を とるは take a picture だよ'],
+  ['think','アンナさんの むぎわら帽子は straw hat。 straw は 「わら」。 ジュースの ストローも もとは 同じ ことばなんだ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,2).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
 })();
