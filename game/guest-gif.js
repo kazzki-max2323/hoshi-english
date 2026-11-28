@@ -1,7 +1,7 @@
 /* お客さんの GIF の 絵（tools/mio_gif/mio_gif.py --guest で 作った assets/guest/<id>/<動き>.png）
    - assets/guest/index.json の name が GUESTS の n と 同じ 人だけ、 この 絵で 描く（通りすがりの お客は 前の まま）
    - 歩き（walk）が そろった 人だけ 使う（立ち姿の まま すべらない ように）
-   - 動き: stand（ときどき blink）・walk（右向きで 作る。 左へは 反転）・happy。 ほかの ポーズ（look・think・case）は stand
+   - 動き: stand（ときどき blink）・walk（右向きで 作る。 左へは 反転）・happy・act（その人だけの 動き。 立っている 間 9びょうに 1回くらい 頭から 1回 流す）。 ほかの ポーズ（look・think・case）は stand
    - localStorage hoshi_guestGif = 'off' で 前の ドット絵 */
 (()=>{const BASE='assets/guest/';let IDX=null,t0=0,fail=false;const LK={};
 function off(){try{return localStorage.getItem('hoshi_guestGif')==='off'}catch(e){return false}}
@@ -15,9 +15,11 @@ const ok=(M,k)=>M[k]&&M[k].ok===1;
 function draw(c,x,y,G,pose,f,dir){if(off()||fail)return false;start();const id=idOf(G);if(!id)return false;loadL(id);const M=LK[id];
   if(!ok(M,'stand'))return Date.now()-t0<4000;
   let k=pose==='walk'&&ok(M,'walk')?'walk':pose==='happy'&&ok(M,'happy')?'happy':'stand';const now=performance.now();
+  if(k==='stand'&&ok(M,'act')){const a=M.act.m,ph=(now+x*97)%9000;if(ph>=9000-a.n*a.ms){const o=M.act,i=Math.min(a.n-1,Math.floor((ph-(9000-a.n*a.ms))/a.ms));return put(c,x,y,o,i,dir)}}
   if(k==='stand'&&ok(M,'blink')){const b=M.blink.m,ph=(now+x*53)%3800;if(ph<b.n*b.ms)k='blink'}
   const o=M[k],m=o.m,i=k==='blink'?Math.min(m.n-1,Math.floor(((now+x*53)%3800)/m.ms)):Math.floor(now/m.ms)%m.n;
-  const flip=m.face==='right'&&dir<0;
+  return put(c,x,y,o,i,dir)}
+function put(c,x,y,o,i,dir){const m=o.m;const flip=m.face==='right'&&dir<0;
   const t=c.getTransform(),s=(t.a||1)/4,fx=x+7,fy=y+32;
   const W=m.w*s,H=m.h*s,X=Math.round(t.e+fx*(t.a||1)-(flip?m.w-m.fx:m.fx)*s),Y=Math.round(t.f+fy*(t.d||1)-m.fy*s);
   c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=s<1;

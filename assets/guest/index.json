@@ -26,6 +26,14 @@
     "walk",
     "happy"
    ]
+  },
+  "haru": {
+   "name": "あみものの ハルさん",
+   "motions": [
+    "stand",
+    "blink",
+    "happy"
+   ]
   }
  }
 }
