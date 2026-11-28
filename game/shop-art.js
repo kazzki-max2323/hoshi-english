@@ -1,0 +1,23 @@
+/* お店の 中の 絵（Gemini で 作った 背景 assets/shop/inside_day.png、 800x464 ＝ お店の 200x116 マス × 4）
+   - 読めたら shop.js が 手描きの 壁・床・たな・テーブル・カウンター・ショーケース・レコードだなの かわりに この 絵を 描く
+   - カウンターは ミオの 足を かくすので、 絵の カウンターの ところだけ 切りぬいて ミオの 前に もう一度 描く（SHART.desk）
+   - 夕方・夜は いまの lights() の 色の 重ねで（夕方・夜の 絵が できたら 入れかえる）
+   - 絵が ある ときは もようがえ（shop-deco.js の back/front）は 出さない（絵柄が あわないので。 もようがえの 絵も これから 作る）
+   - localStorage hoshi_shopArt = 'off' で 前の 手描き */
+(()=>{const SRC={day:'assets/shop/inside_day.png'};const IM={};let t0=0;
+function off(){try{return localStorage.getItem('hoshi_shopArt')==='off'}catch(e){return false}}
+function load(k){if(IM[k])return;const im=new Image();IM[k]={im,ok:0};im.onload=()=>{IM[k].ok=1};im.onerror=()=>{IM[k].ok=-1};im.src=SRC[k]}
+function pick(t){const k=SRC[t]?t:'day';load(k);return IM[k]&&IM[k].ok===1?IM[k].im:null}
+window.SHART={
+  ok(t){if(off())return false;if(!t0)t0=Date.now();return !!pick(t)},
+  back(c,t){const im=pick(t);if(im)c.drawImage(im,0,0,200,116)},
+  /* カウンター（x136〜200・y66〜94 マス）だけ もう一度 */
+  desk(c,t){const im=pick(t);if(im)c.drawImage(im,136*4,66*4,64*4,28*4,136,66,64,28)}};
+})();
+/* ミナ先生の ひとこと（お店が 新しい 絵に なった） */
+(()=>{if(!window.MINA_LINES)return;
+Object.assign(MINA_LINES,{x_shopArt:[['wow','カードショップの 中、 すっかり 新しく なったね！ たなは shelf、 カウンターは counter、 ガラスケースは showcase。 お店の 中の 英語、 ぜんぶ 言えるかな？'],
+  ['smile','お店の 中を 見わたしてみて。 「There is a plant by the shelf.」で 「たなの そばに 植物が ある」。 There is〜 で 「〜が ある」だよ'],
+  ['happy','ドアの 外に 海が 見えるね。 「You can see the sea from the door.」で 「ドアから 海が 見える」。 You can see〜 は 景色の 説明に べんり']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_shopArt',.7,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.SHART&&SHART.ok('day')?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
+})();
