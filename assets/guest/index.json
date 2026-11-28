@@ -17,6 +17,14 @@
     "walk",
     "happy"
    ]
+  },
+  "ken": {
+   "name": "学生の ケン",
+   "motions": [
+    "stand",
+    "blink",
+    "happy"
+   ]
   }
  }
 }
