@@ -32,7 +32,9 @@
    "motions": [
     "stand",
     "blink",
-    "happy"
+    "walk",
+    "happy",
+    "act"
    ]
   }
  }
