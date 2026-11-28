@@ -439,16 +439,16 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
   let last=0;
   const tick=now=>{if(!T.alive||!cv.isConnected){T.alive=false;return}requestAnimationFrame(tick);if(now-last<140)return;last=now;T.f++;step(T);c.setTransform(4,0,0,4,0,0);c.imageSmoothingEnabled=false;   // 2倍の こまかさ（ミオの ドット絵は game/mio-pix.js）
     const d=night(),t=d>.6?'night':d>.25?'dusk':'day';
-    const art=window.SHART&&SHART.ok(t);if(art)SHART.back(c,t);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
+    const ak=t!=='day'&&!cgOpen()?'closed':t,art=window.SHART&&SHART.ok(ak),cl=art&&ak==='closed'&&SHART.has('closed');if(art)SHART.back(c,ak);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
     /* Mio: behind the counter, or out on the floor sweeping */
     const m=T.mio;if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
     const behind=m.y<60;
     const g=T.g;if(g&&g.y+32<=m.y+32){guest(c,g.x,g.y,g.L,g.pose,T.f>>1)}
-    const mo={night:!!T.down,dir:m.dir},dk=()=>art?SHART.desk(c,t):desk(c);if(mioUp(T))dk();else if(behind){MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo);dk()}else{dk();MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo)}
+    const mo={night:!!T.down,dir:m.dir},dk=()=>art?SHART.desk(c,ak):desk(c);if(mioUp(T))dk();else if(behind){MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo);dk()}else{dk();MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo)}
     if(g&&g.y+32>m.y+32)guest(c,g.x,g.y,g.L,g.pose,T.f>>1);
     showcase(c,T.f,art);const on=!!H.shopSongId;if(art){if(on&&T.f%4<2)PR(c,180,94,2,1,'#ff6a5a')}else player(c,on,T.f);if(window.SHDECO&&!art)SHDECO.front(c,t,T.f);
     if(g&&g.bub&&!(T.mu.who==='g'&&T.mu.until>Date.now()))bub(c,g.x+11,g.y-(window.MIOPX?25:9),g.bub);
-    lights(c,t,art);if(!art&&t!=='day'&&!(g&&g.x<75&&g.x+14>72&&g.y<84&&g.y+32>81))PR(c,72,81,3,3,'#ffe2a0');if(window.SHDECO)SHDECO.lit(c,t,T.f);if(window.HORROR)HORROR.draw(c,T,t);if(t!=='day'){if(on)glow(c,182,93,12,t==='night'?.28:.18);PR(c,173,97,2,1,on?'#7aff9a':'#5a4a3a')}
+    if(!cl)lights(c,t,art);if(!art&&t!=='day'&&!(g&&g.x<75&&g.x+14>72&&g.y<84&&g.y+32>81))PR(c,72,81,3,3,'#ffe2a0');if(window.SHDECO&&!art)SHDECO.lit(c,t,T.f);if(window.HORROR)HORROR.draw(c,T,t);if(t!=='day'){if(on)glow(c,182,93,12,t==='night'?.28:.18);PR(c,173,97,2,1,on?'#7aff9a':'#5a4a3a')}
     if(H.playing&&now>=(T.noteAt||0)){T.noteAt=now+500+Math.random()*400;note()}
     caseArt();mutTick(T,t)};
   requestAnimationFrame(tick);
