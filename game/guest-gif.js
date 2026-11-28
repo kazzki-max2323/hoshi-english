@@ -37,6 +37,7 @@ Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐ
   ['smile','学生の ケンくん、 ガッツポーズ してたね。 「I passed the test!」で 「テストに 受かった！」。 pass は 「通る・合格する」だよ'],
   ['think','ケンくんの かばんは shoulder bag。 shoulder は 「かた」。 かたに かける かばんだから そのままの 名前なんだ'],
   ['smile','ハルさん、 お店でも あみもの してたね。 あむは knit。 k は 読まないで 「ニット」。 セーターの ニットも この ことばだよ'],
-  ['think','ハルさんの 毛糸玉は a ball of yarn。 yarn は 「毛糸・糸」。 「She is knitting a scarf.」で 「マフラーを あんでいる」']]});
+  ['think','ハルさんの 毛糸玉は a ball of yarn。 yarn は 「毛糸・糸」。 「She is knitting a scarf.」で 「マフラーを あんでいる」'],
+  ['smile','ゲンさん、 お店でも 網を たぐってたね。 魚の 網は fishing net。 「He is pulling in the net.」で 「網を たぐりよせている」']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,4).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
 })();
