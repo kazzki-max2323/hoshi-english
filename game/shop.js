@@ -439,7 +439,7 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
   let last=0;
   const tick=now=>{if(!T.alive||!cv.isConnected){T.alive=false;return}requestAnimationFrame(tick);if(now-last<140)return;last=now;T.f++;step(T);c.setTransform(4,0,0,4,0,0);c.imageSmoothingEnabled=false;   // 2倍の こまかさ（ミオの ドット絵は game/mio-pix.js）
     const d=night(),t=d>.6?'night':d>.25?'dusk':'day';
-    const ak=t!=='day'&&!cgOpen()?'closed':t,art=window.SHART&&SHART.ok(ak),cl=art&&ak==='closed'&&SHART.has('closed');if(art)SHART.back(c,ak);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
+    const ak=t!=='day'&&!cgOpen()?'closed':t,art=window.SHART&&SHART.ok(ak),cl=art&&(ak==='closed'||ak==='night')&&SHART.has(ak);if(art)SHART.back(c,ak);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
     /* Mio: behind the counter, or out on the floor sweeping */
     const m=T.mio;if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
     const behind=m.y<60;

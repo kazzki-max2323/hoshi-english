@@ -2,10 +2,10 @@
    - 読めたら shop.js が 手描きの 壁・床・たな・テーブル・カウンター・ショーケース・レコードだなの かわりに この 絵を 描く
    - カウンターは ミオの 足を かくすので、 絵の カウンターの ところだけ 切りぬいて ミオの 前に もう一度 描く（SHART.desk）
    - 夕方・夜で 閉店中は 閉店後の 絵（closed：電球の ガーランドと カウンターの スタンドだけ）。 色の 重ね（lights）は しない
-   - 営業中の 夕方・夜は 昼の 絵に lights() の 色の 重ね（営業中の 夜の 絵が できたら 入れかえる）
+   - 営業中の 夜は 夜の 絵（night：天井の 灯りが ついて 明るい）。 営業中の 夕方は 昼の 絵に lights() の 色の 重ね
    - 絵が ある ときは もようがえ（shop-deco.js の back/front）は 出さない（絵柄が あわないので。 もようがえの 絵も これから 作る）
    - localStorage hoshi_shopArt = 'off' で 前の 手描き */
-(()=>{const SRC={day:'assets/shop/inside_day.png',closed:'assets/shop/inside_closed.png'};const IM={};let t0=0;
+(()=>{const SRC={day:'assets/shop/inside_day.png',closed:'assets/shop/inside_closed.png',night:'assets/shop/inside_night.png'};const IM={};let t0=0;
 function off(){try{return localStorage.getItem('hoshi_shopArt')==='off'}catch(e){return false}}
 function load(k){if(IM[k])return;const im=new Image();IM[k]={im,ok:0};im.onload=()=>{IM[k].ok=1};im.onerror=()=>{IM[k].ok=-1};im.src=SRC[k]}
 const rd=k=>IM[k]&&IM[k].ok===1?IM[k].im:null;
