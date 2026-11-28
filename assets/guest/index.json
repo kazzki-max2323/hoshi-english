@@ -5,6 +5,7 @@
    "motions": [
     "stand",
     "blink",
+    "walk",
     "happy"
    ]
   }

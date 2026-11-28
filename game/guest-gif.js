@@ -25,3 +25,10 @@ function draw(c,x,y,G,pose,f,dir){if(off()||fail)return false;start();const id=i
   c.restore();return true}
 window.GGIF={draw,start,has:G=>!!idOf(G)};
 })();
+/* ミナ先生の ひとこと（お客さんが 新しい 絵に なった） */
+(()=>{if(!window.MINA_LINES)return;
+Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐつで のしのし 歩いて きたね。 漁師は fisherman。 「He is a fisherman.」で 「あの人は 漁師さん」'],
+  ['happy','ゲンさん、 手を あげて よろこんで くれた？ 「He raised his hand.」で 「手を あげた」。 raise は 「上げる」だよ'],
+  ['think','ゲンさんの 黄色い エプロンは 水を はじく 防水。 防水は waterproof。 water（水）＋ proof（ふせぐ）で できた ことばだよ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GGIF.has(GUESTS[0])?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
+})();
