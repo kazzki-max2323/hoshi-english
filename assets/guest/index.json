@@ -119,6 +119,16 @@
     "happy",
     "act"
    ]
+  },
+  "tom": {
+   "name": "写真家の トム",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
