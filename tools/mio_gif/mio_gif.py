@@ -29,7 +29,7 @@ def load(f, key=False):
     if f.lower().endswith(('.mp4', '.mov', '.webm')):   # 動画（Dreamina など）は 10コマ/秒・640x360 の GIF に してから
         import subprocess, tempfile
         g = os.path.join(tempfile.mkdtemp(), 'v.gif')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vf', 'fps=10,scale=640:360', g], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vf', 'fps=10,scale=640:640:force_original_aspect_ratio=decrease', g], check=True)
         f = g
     im = Image.open(f)
     fr, ms = [], []

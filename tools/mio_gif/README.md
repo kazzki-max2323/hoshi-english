@@ -62,3 +62,9 @@ assets/mio/<服>_<髪>/<動き>.json      コマの 数・大きさ・足の 位
 - `python3 tools/mio_gif/mio_gif.py <gif> <id> --guest --name '<GUESTS の n>' --split stand:0-1,blink:2-8,happy:9-27` → `assets/guest/<id>/`
 - 動き: `stand` `blink` `walk`（右向き・`--face right`）`happy`（売れた）`act`（その人だけの 動き。 立っている 間 9びょうに 1回 頭から 流す）
 - `walk` が そろった 人だけ お店に 出る（game/guest-gif.js）。 `localStorage.hoshi_guestGif` = `off` で 前の ドット絵
+
+## クリーム色の 背景の たて長 動画（Dreamina）
+
+- 背景が はだの 色に 近くて `mio_gif.py` だけでは ぬけない → `cream_cut.py` で 先に 1コマずつ ぬき（黒い ふちで 止まる 塗りつぶし・足もとの かげ・かみの ふちの うすい 点を けす）、 緑の 上に かさねた GIF に してから `--box` つきで わたす
+- 右下の 「Dreamina AI」の 透かしは コマに する ときに 上の 行の 色で ぬる
+- 立ちだけの 見た目は index.json に `"still": true` → 日がわりに 出て、 その日は お店で 歩かない（MIOGIF.still）
