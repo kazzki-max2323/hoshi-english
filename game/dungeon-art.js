@@ -1,4 +1,5 @@
 /* ⛏️ 鉱山の ドット絵（11/23 ユーザー「鉱山の 画面 もっと 作りこんで」）
+   - 11/29 Gemini の 背景 assets/mine/zone1〜7.png が 読めたら それを 描く（hoshi_mineArt=off で 前の 絵）
    - 深さで 景色が かわる（ZONES）: 土の 坑道 → 岩の 坑道 → 水晶の 洞くつ → 地底湖 → 溶岩の 道 → 古代の 遺跡 → 星の 底
    - 道（分かれ道）で 色あいが かわる。 鉱夫が つるはしを ふる・岩に ひびが 入る・くだける・火花・水の しずく・たいまつの ゆらぎ
    - DGART.mount(el,{f,path,pet}) で キャンバスを 入れる。 hit()=ふる / crack(n)=ひび(0〜3) / breakRock() / miss()
@@ -19,7 +20,7 @@ const TINT={dark:'#00000070',water:'#2060a030',glow:'#a040ff28',bright:'#ffe0a01
 let S=null,raf=0;
 /* 階ごとに きまった でこぼこ（同じ 階なら 同じ 形） */
 const rnd=seed=>{let x=seed*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280};
-function mount(el,o){if(!el)return;const c=document.createElement('canvas');c.width=W;c.height=Hh;c.className='dgcv';el.prepend(c);
+function mount(el,o){if(!el)return;const c=document.createElement('canvas');c.width=W*4;c.height=Hh*4;c.className='dgcv';el.prepend(c);
   const r=rnd(o.f*7+3),top=[],bot=[];for(let x=0;x<W;x+=4){top.push(3+r()*7|0);bot.push(3+r()*5|0)}
   const deco=[];for(let i=0;i<9;i++)deco.push({x:r()*W|0,y:r(),s:r()});
   S={c,g:c.getContext('2d'),o,z:zone(o.f),top,bot,deco,t:0,hitT:-99,crack:o.crack||0,broke:-99,miss:-99,parts:[],drips:[],rockN:0};
@@ -28,7 +29,11 @@ function mount(el,o){if(!el)return;const c=document.createElement('canvas');c.wi
 function loop(ts){if(!S||!S.c.isConnected){S=null;return}raf=requestAnimationFrame(loop);if(document.hidden)return;
   if(S.last&&ts-S.last<45)return;S.last=ts;S.t++;draw()}
 const px=(x,y,w,h,col)=>{S.g.fillStyle=col;S.g.fillRect(x|0,y|0,w|0,h|0)};
-function draw(){const {g,z,t}=S;
+/* Gemini の 背景（assets/mine/zone<1〜7>.png、 768x256 ＝ 192x64 の 4倍）。 読めたら 空・かべ・でこぼこ・かざりの かわりに 描く。 hoshi_mineArt=off で 前の ドット絵 */
+const BG={};function bgImg(zi){try{if(localStorage.getItem('hoshi_mineArt')==='off')return null}catch(e){}
+  let o=BG[zi];if(!o){o=BG[zi]={ok:0,im:new Image()};o.im.onload=()=>{o.ok=1};o.im.onerror=()=>{o.ok=-1};o.im.src='assets/mine/zone'+(zi+1)+'.png'}return o.ok===1?o.im:null}
+function draw(){const {g,z,t}=S;const bi=bgImg(zoneI(S.o.f));g.setTransform(4,0,0,4,0,0);g.imageSmoothingEnabled=false;
+  if(bi)g.drawImage(bi,0,0,W,Hh);else{
   /* 空（おく）の グラデーション（4段） */
   for(let i=0;i<4;i++){px(0,i*16,W,16,i<2?z.sky[0]:z.sky[1])}
   /* おくの かべの もよう */
@@ -37,7 +42,7 @@ function draw(){const {g,z,t}=S;
   /* 天井と 床の でこぼこ */
   S.top.forEach((h,i)=>{px(i*4,0,4,h,z.wall2);px(i*4,h,4,1,z.wall)});
   S.bot.forEach((h,i)=>{px(i*4,Hh-h-6,4,h+6,z.wall2);px(i*4,Hh-h-6,4,1,z.rock[2])});
-  decoFront();
+  decoFront()}
   if(!S.o.stage)rock();miner();pet();
   /* しずく */
   if(t%9===0&&S.drips.length<3)S.drips.push({x:20+Math.random()*(W-40),y:8,v:0});

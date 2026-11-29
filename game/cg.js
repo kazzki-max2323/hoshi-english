@@ -426,6 +426,9 @@ const HUT_GLOW=`<svg viewBox="0 0 72 64" aria-hidden="true">
 function hut(){let b=$('cgHut');const w=$('window');if(!w)return;
   if(!b){b=document.createElement('button');b.id='cgHut';b.setAttribute('aria-label','カードショップ しおさい');b.innerHTML=`<span class="cgBody">${HUT}</span><span class="cgGlow">${HUT_GLOW}</span>`;w.appendChild(b);
     b.onclick=e=>{e.stopPropagation();if(H.screen!=='home')return;sf('shop');open()}}
+  /* Gemini の 外の 絵（assets/shop/outside_day/night.png、 288x256 ＝ この SVG の 72x64 の 4倍）。 読めたら 入れかえる・夜は 灯りの 絵を 重ねる。 hoshi_shopArt=off で 前の 絵 */
+  if(!b.dataset.art){b.dataset.art='1';let off=false;try{off=localStorage.getItem('hoshi_shopArt')==='off'}catch(e){}
+    if(!off){const im=new Image();im.onload=()=>{b.innerHTML='<span class="cgBody"><img class="cgImg" src="assets/shop/outside_day.png" alt=""></span><span class="cgGlow"><img class="cgImg" src="assets/shop/outside_night.png" alt=""></span>'};im.src='assets/shop/outside_day.png'}}
   let d;try{d=SCENE.dbg()}catch(e){return}
   /* right side of the sand, just left of the zakka hut (moved from .66 in v123). game.js sandSpots() keeps radios off this box */
   const k=d.k,wd=Math.round(54*k);b.style.width=wd+'px';
