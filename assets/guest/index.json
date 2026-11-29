@@ -26,7 +26,8 @@
     "stand",
     "blink",
     "walk",
-    "happy"
+    "happy",
+    "act"
    ]
   },
   "haru": {
