@@ -89,6 +89,16 @@
     "happy",
     "act"
    ]
+  },
+  "sara": {
+   "name": "看護師の サラ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
