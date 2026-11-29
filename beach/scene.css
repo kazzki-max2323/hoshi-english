@@ -332,3 +332,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[tabindex]:focus:no
 .orb.big{width:74px;height:74px}.orb.big i{font-size:2rem}
 /* v221 装備の 詳細・見やすさ */
 /* v222 特性・属性・泉 */
+/* 生きものの 名前（タップ） */
+.tapFx.crit{background:#fffdf3;color:#3a2f4a;text-shadow:none;padding:.4em .8em;border-radius:12px;font-size:1.05rem;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:tfCrit 2.6s ease-out forwards}
+.tapFx.crit small{font-size:.75rem;color:#5a5070}
+.tapFx.crit em{font-style:normal;font-weight:700;color:#a86a00;font-size:.9rem}
+@keyframes tfCrit{0%{transform:translate(-50%,-60%) scale(.6);opacity:0}12%{transform:translate(-50%,-100%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-120%);opacity:0}}

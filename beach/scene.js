@@ -350,6 +350,9 @@ addEventListener('pointerdown',e=>{const S5=window._senko;if(!S5||Date.now()-S5.
 {let st=0;setInterval(()=>{const t=window._tide;if(t==null)return;const n=t<-.4?-1:t>.6?1:0;if(n!==st&&n!==0&&Math.random()<.7){say(n<0?'tideLow':'tideHigh',{delay:0})}if(n!==0)st=n},4000)}
 addEventListener('pointerdown',e=>{const B=window._bottle;if(!B||B.open||Date.now()-B.t>500||!bg(e.target))return;const py=e.clientY+scrollY;if(Math.hypot(e.clientX-B.x,py-B.y)>44)return;e.stopImmediatePropagation();e.preventDefault();
   B.open=1;tapFx(e.clientX,e.clientY-14,'💌','pop',1100);tsnd(()=>{tone(880,.12,'sine',.02);tone(660,.2,'triangle',.015,.1)});try{window.bottleOpen&&bottleOpen()}catch(err){}},true);
+addEventListener('pointerdown',e=>{const C=window._crit;if(!C||Date.now()-C.t>500||!bg(e.target))return;const py=e.clientY+scrollY;if(Math.hypot(e.clientX-C.x,py-C.y)>C.r+10)return;e.stopImmediatePropagation();e.preventDefault();
+  const N=(window.BEACH_ANI||{})[C.n]||['',''];let got='';if(!C.st.got){C.st.got=1;const c=5+(Math.random()*8|0);try{getCoin(c)}catch(err){}got=`<br><em>+${c} 🪙</em>`;try{S.aniSeen=S.aniSeen||{};S.aniSeen[C.n]=(S.aniSeen[C.n]||0)+1;save()}catch(err){}tsnd(()=>{tone(988,.08,'sine',.03);tone(1319,.12,'sine',.025,.08)})}
+  tapFx(e.clientX,e.clientY-18,`<b>${N[0]}</b><br><small>${N[1]}</small>${got}`,'crit',2600);try{typeof speak==='function'&&speak(N[0])}catch(err){}},true);
 addEventListener('pointerdown',e=>{const P=window._tidePts;if(!P||!P.length||!bg(e.target))return;const py=e.clientY+scrollY;const hit=P.find(([x,y,w])=>Math.abs(e.clientX-x)<w*1.2&&Math.abs(py-y)<w*.8);if(!hit)return;e.stopImmediatePropagation();
   tapFx(e.clientX,e.clientY-10,['🦀','🐟','🐚','⭐'][Math.random()*4|0],'pop',1100);tsnd(()=>{tone(1047,.1,'sine',.02);tone(1397,.14,'sine',.02,.08)});if(Math.random()<.6)say('tidePool',{delay:150})},true);
 {let shown=0;setInterval(()=>{try{const m=new Date().getMonth()+1;if(!(m===12||m<=2)||document.hidden)return;if(Date.now()-shown<40*60000)return;if(Math.random()<.04){shown=Date.now();SCENE.show('snowday',180);evToast('❄️ 浜辺に 雪が 降ってきた…');say('snowDay',{n:2,delay:1500,gap:1400});diaryNote('ev','snowday')}}catch(e){}},60000)}
@@ -938,7 +941,7 @@ const SCENE=(()=>{
   /* ---------- random background events (one every 5 minutes) ---------- */
   const lerp=(a,b,p)=>a+(b-a)*p,ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const seaY=f=>hz+(shore-hz)*f;
-  const SPRC={},SPR=n=>{if(SPRC[n])return SPRC[n];const o=SPRC[n]={img:new Image(),m:null};fetch(`assets/beach/${n}.json`).then(r=>r.json()).then(j=>{o.m=j}).catch(()=>{});o.img.src=`assets/beach/${n}.png`;return o};
+  const SPRC={},SPR=n=>{if(SPRC[n])return SPRC[n];const o=SPRC[n]={img:new Image(),m:null},P=n.includes('/')?`assets/${n}`:`assets/beach/${n}`;fetch(`${P}.json`).then(r=>r.json()).then(j=>{o.m=j}).catch(()=>{});o.img.src=`${P}.png`;return o};
   const fade=(p,a=.08,b=.08)=>clamp(Math.min(p/a,(1-p)/b));
   function fishShape(L,col){x.fillStyle=col;x.beginPath();x.ellipse(0,0,L*.5,L*.2,0,0,7);x.fill();x.beginPath();x.moveTo(-L*.42,0);x.lineTo(-L*.75,-L*.22);x.lineTo(-L*.75,L*.22);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(L*.3,-L*.04,L*.05,0,7);x.fill()}
   function splash(st,px,py,n,sp=1){for(let i=0;i<n;i++)st.parts.push({x:px,y:py,vx:G()*1.4*k*sp,vy:-R(1,3)*k*sp,l:1});st.rip.push({x:px,y:py,r:2*k,l:1})}
@@ -1334,7 +1337,16 @@ const SCENE=(()=>{
   // ---- animal visitors: their own gentle schedule, one at a time ----
   const shadeF=(cx,cy,r,c)=>{const b=dark>.5?mixc(c,'#1a1830',.3):c,g=x.createRadialGradient(cx-r*.35,cy-r*.45,r*.1,cx,cy,r*1.15);g.addColorStop(0,mixc(b,'#ffffff',.22));g.addColorStop(.6,b);g.addColorStop(1,mixc(b,'#000000',.3));return g};
   const walkPath=(p,a,b,sitX,s1,s2)=>p<s1?{x:lerp(a,sitX,ease(p/s1)),m:'go'}:p<s2?{x:sitX,m:'sit'}:{x:lerp(sitX,b,ease((p-s2)/(1-s2))),m:'go'};
+  // Gemini の ドット絵の 生きもの（assets/animals、タップで 英語の 名前と コイン）。 [英語, 日本語, 高さ]
+  const ANI=window.BEACH_ANI={hermitcrab:['hermit crab','ヤドカリ',40],babyturtle:['baby sea turtle','ウミガメの 赤ちゃん',40],crab:['crab','カニ',34],seagull:['seagull','カモメ',46],seal:['seal','アザラシ',42],penguin:['penguin','ペンギン',50],otter:['sea otter','ラッコ',48],lion:['lion','ライオン',62],crocodile:['crocodile','ワニ',40]};
+  const pickAni=()=>{const L=Object.keys(ANI),seen=S.aniSeen||{},nw=L.filter(n=>!seen[n]);const P=nw.length&&Math.random()<.6?nw:L;return P[Math.random()*P.length|0]};
+  function critter(n,p,st,et,hk){const o=SPR('animals/'+n),m=o.m;if(!m||!o.img.complete||!o.img.naturalWidth)return;st.d??=(Math.random()<.5?1:-1);st.y??=R(.84,.92);st.sx??=R(.35,.65);
+    const gy=WT+WH*st.y,a=st.d>0?-60*k:W+60*k,b=st.d>0?W+60*k:-60*k,w=walkPath(p,a,b,WL+WW*st.sx,.38,.62),h=hk*k,ww=h*m.fw/m.fh,f=w.m==='go'?Math.floor(et*1000/m.ms)%m.n:0;
+    x.globalAlpha=fade(p,.02,.02);evShad(w.x,gy-1*k,ww*.3);x.save();x.translate(w.x,gy);if(st.d<0)x.scale(-1,1);if(dark>.5)x.filter=`brightness(${1-dark*.35})`;x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,-ww/2,-h,ww,h);x.restore();x.globalAlpha=1;
+    window._crit={n,st,x:w.x,y:gy-h/2,r:Math.max(ww,h)*.6,t:Date.now()}}
   const VIS={
+   animal:{msg:'🐾 だれかが 浜辺を 歩いてきた…',dur:30,when:null,draw(p,st,et){st.n??=(window._aniNext&&ANI[window._aniNext]?window._aniNext:pickAni());critter(st.n,p,st,et,ANI[st.n][2])}},
+   animal2:{msg:'🐾 めずらしい 生きものが 来た！',dur:30,when:null,draw(p,st,et){st.n??=(window._aniNext&&ANI[window._aniNext]?window._aniNext:pickAni());critter(st.n,p,st,et,ANI[st.n][2])}},
    rabbit:{msg:'うさぎが ぴょんぴょん やってきた🐰',dur:22,when:null,draw(p,st,et){const gy=WT+WH*.93,w=walkPath(p,-30*k,W+30*k,WL+WW*.2,.3,.72),s=k*1.45,hop=w.m==='go'?Math.abs(Math.sin(et*7))*10*s:0,c0=st.c??=(Math.random()<.5?'#f4f1ea':'#b98a62'),c=dark>.5?mixc(c0,'#1a1830',.3):c0;
      x.globalAlpha=fade(p,.02,.02);evShad(w.x,gy,9*s);x.save();x.translate(w.x,gy-hop);
      x.fillStyle=shadeF(0,-8*s,10*s,c0);x.beginPath();x.ellipse(0,-7*s,9*s,6.5*s,0,0,7);x.fill();x.fillStyle=shadeF(7*s,-13*s,5*s,c0);x.beginPath();x.arc(7*s,-12*s,4.6*s,0,7);x.fill();
