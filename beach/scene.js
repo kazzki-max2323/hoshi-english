@@ -1218,6 +1218,7 @@ const SCENE=(()=>{
      glow(gx,hz,90*k*a,`rgba(80,255,140,${.75*a})`);glow(gx,hz,30*k*a,`rgba(160,255,190,${.8*a})`);x.fillStyle=`rgba(170,255,190,${a})`;x.beginPath();x.ellipse(gx,hz-1*k,18*k,5*k*a,0,Math.PI,0);x.fill();x.restore()}},
    iss:{msg:'宇宙ステーションが 空を わたっていく🛰️',dur:24,layer:'sky',when:'night',draw(p,st,et){const ix=lerp(WL-10*k,WL+WW+10*k,p),iy=hz*.15+Math.sin(p*Math.PI)*(-hz*.05)+p*hz*.25,a=fade(p,.25,.25);
      x.save();x.globalCompositeOperation='lighter';glow(ix,iy,14*k,`rgba(255,250,230,${.8*a})`);x.fillStyle=`rgba(255,255,245,${a})`;x.beginPath();x.arc(ix,iy,2.2*k,0,7);x.fill();x.restore()}},
+   pixfw:{msg:'🎆 浜辺の 花火が あがった！',dur:28,layer:'sky',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{gap:[1.6,3],max:2,stop:.8})}},
    farfire:{msg:'とおくの 町で 花火が あがってる🎆',dur:30,layer:'sky',when:'night',draw(p,st,et){if(!st.b)st.b=[];if(!st.n)st.n=0;const a=fade(p,.05,.1);
      if(et>st.n&&p<.85){st.n=et+.9+Math.random()*1.4;st.b.push({x:WL+WW*(.05+Math.random()*.25),y:hz-WH*(.06+Math.random()*.1),t:0,c:['255,120,140','255,220,120','140,220,255','190,140,255'][Math.random()*4|0]})}
      x.save();x.globalCompositeOperation='lighter';for(const b of st.b){b.t+=.033;const q=b.t/1.8;if(q>1)continue;const r=(1-Math.pow(1-q,3))*16*k;for(let i=0;i<14;i++){const an=i/14*Math.PI*2;x.fillStyle=`rgba(${b.c},${(1-q)*a})`;x.beginPath();x.arc(b.x+Math.cos(an)*r,b.y+Math.sin(an)*r+q*q*5*k,1*k,0,7);x.fill()}}x.restore();st.b=st.b.filter(b=>b.t<1.8)}}
@@ -2276,6 +2277,15 @@ const SCENE=(()=>{
    fw_sea:{layer:'sky',draw(p,st,et,rdt){SHOW._fwx.draw(p,st,et,rdt,{w:[['mizu',3],['botan',1],['kiku',1],['glit',.6]],hy:[.4,.7],gap:[.6,1.4],niagara:.5})}},
    fw_yanagi:{layer:'sky',draw(p,st,et,rdt){SHOW._fwx.draw(p,st,et,rdt,{w:[['yanagi',3],['kamuro',2],['glit',1]],gap:[1,2],big:.4})}},
    fw_cute:{layer:'sky',draw(p,st,et,rdt){SHOW._fwx.draw(p,st,et,rdt,{w:[['heart',2],['smile',1],['star',2],['saturn',1.5],['botan',1],['nishoku',1]],gap:[.7,1.5]})}},
+   _pix:{FW:null,load(){if(this.FW)return this.FW;this.FW=[1,2,3].map(i=>{const o={img:new Image(),m:null};fetch(`assets/beach/fw${i}.json`).then(r=>r.json()).then(j=>{o.m=j}).catch(()=>{});o.img.src=`assets/beach/fw${i}.png`;return o});return this.FW},
+     draw(p,st,et,rdt,cfg){const F=this.load(),a=fade(p,.03,.08);st.b??=[];st.n??=0;const gap=cfg.gap||[1.3,2.6],max=cfg.max||3;
+       if(p<(cfg.stop||.88)&&et>st.n&&st.b.length<max){st.n=et+R(gap[0],gap[1]);const i=Math.random()*3|0;if(F[i].m&&F[i].img.complete&&F[i].img.naturalWidth){const h=Math.min(hz*R(.7,.88),WW*R(.56,.7));st.b.push({i,x:R(WL+WW*.22,WL+WW*.78),y:hz*R(.46,.56),h,t0:et,bo:0})}}
+       x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=false;x.globalAlpha=a;
+       for(const b of st.b){const o=F[b.i],m=o.m,f=Math.floor((et-b.t0)*1000/m.ms);if(f>=m.n){b.done=1;continue}
+         if(f>=11&&!b.bo){b.bo=1;try{const pn=Math.max(-.8,Math.min(.8,b.x/W*2-1));window.FWSND?FWSND.boom(pn,.95,b.i===1?'crackle':'',.12):sfx.boom(false)}catch(e){}}
+         const w=b.h*m.fw/m.fh;x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,b.x-w/2,b.y-b.h/2,w,b.h)}
+       st.b=st.b.filter(b=>!b.done);x.restore()}},
+   pixfw:{layer:'sky',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,{})}},
    fw_jp:{layer:'sky',draw(p,st,et,rdt){SHOW._fwx.draw(p,st,et,rdt,{w:[['kiku',2],['kamuro',3],['glit',2],['botan',1],['shin',1]],gap:[.25,.7],sm:.55,smN:[6,12],big:.5,col:['255,215,120','255,240,200','255,190,80','255,255,255']})}},
    fw_odama:{layer:'sky',draw(p,st,et,rdt){SHOW._fwx.draw(p,st,et,rdt,{w:[['kiku',1],['kamuro',1],['henka',1],['shin',1]],gap:[3.2,4.6],sc:1.9,big:1,hy:[.22,.36]})}},
   });
