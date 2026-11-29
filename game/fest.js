@@ -49,7 +49,7 @@ setTimeout(board,750);addEventListener('resize',()=>setTimeout(board,200));setIn
 let nextShow=0;
 function showNow(){const f=now();if(!f)return false;let d;try{d=SCENE.dbg()}catch(e){return false}
   const night=(d.dark||0)>.45,L=night?f.night:f.day;
-  try{L.forEach((n,i)=>setTimeout(()=>SCENE.show(n,/^fw|grandfw/.test(n)?45:70),i*1500));if(!night&&f.ev)SCENE.play(f.ev)}catch(e){}
+  try{L.forEach((n,i)=>setTimeout(()=>SCENE.show(n,/^fw|grandfw|^pix/.test(n)?45:70),i*1500));if(!night&&f.ev)SCENE.play(f.ev)}catch(e){}
   try{RECENT.add('bev',{name:L[0],ico:f.ico,ja:f.n,cat:'show'})}catch(e){}
   nextShow=performance.now()+150000+Math.random()*90000;return true}
 setInterval(()=>{if(!now()||document.hidden||H.screen!=='home')return;if(performance.now()>=nextShow)showNow()},10000);
