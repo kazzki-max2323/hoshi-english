@@ -15,7 +15,10 @@ function has(k,mo){return ((IDX.looks[k]||{}).motions||[]).includes(mo)}
 function pickLook(){if(!IDX)return null;const ks=Object.keys(IDX.looks||{}).filter(k=>has(k,'stand')&&!IDX.looks[k].night);if(!ks.length)return null;
   const p=pref();if(p==='off')return null;if(ks.includes(p))return p;
   /* 日がわり: 歩きも そろった 見た目だけ（立ち姿のまま すべって 歩かない ように）。 rot:false＝ためしの 見た目は 出さない。 still:true＝立ちだけの 見た目も 出す（その日は お店で 歩かない。 MIOGIF.still）。 base（いつもの）は 半分くらいの 日 */
-  const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
+  const mon=new Date().getMonth()+1,dt=new Date().getDate(),inMon=k=>!IDX.looks[k].mon||IDX.looks[k].mon.includes(mon);
+  /* mon:[12]＝その月だけ（サンタ服）。 xmas:true は 12/24・25 は かならず */
+  if(mon===12&&(dt===24||dt===25)){const x=ks.find(k=>IDX.looks[k].xmas);if(x)return x}
+  const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false&&inMon(k)),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
   if(!full.length)return IDX.base&&ks.includes(IDX.base)?IDX.base:ks[0];
   if(base&&(!oth.length||(d*7919)%10<5))return base;return oth[(d*31)%oth.length]}
 /* 夜の 見た目（night:true の パジャマ など）。 2階・夜に 下りて くる とき（opt.night） */
@@ -76,3 +79,12 @@ Object.assign(MINA_LINES,{
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioTube',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='tubeblack_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioMove',.8,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.ready?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 })();
+/* 11/29 サンタ服（12月だけ・12/24 25 は かならず）・白い オーバーTシャツ＋紺スカート の ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioSanta:[['happy','きょうの ミオさん、 サンタの かっこう だって！ 「You look great in that Santa outfit!」で 「サンタの 服、 にあってるね」。 服が にあうは look great in だよ'],
+  ['wink','サンタの ぼうしは Santa hat。 「メリークリスマス」は Merry Christmas! だけど、 いろんな 人に 言う ときは Happy holidays! も よく 使うよ'],
+  ['smile','サンタクロースは Santa Claus。 子どもたちは 「Santa」だけで よぶ ことが 多いんだ。 ミオさんに 「Hi, Santa!」って 言って みたら？']],
+ x_mioTee:[['smile','きょうの ミオさん、 大きめの 白い Tシャツに 紺の スカート。 大きめの 服は oversized。 「an oversized T-shirt」で 「ゆったりした Tシャツ」だよ'],
+  ['think','紺色は 英語で navy。 海軍（navy）の 服の 色 だから なんだって。 「a navy skirt」で 紺の スカート'],
+  ['happy','かたが 少し 出る 服は off-the-shoulder。 「That T-shirt looks comfy!」で 「その Tシャツ らくそう！」。 comfy は comfortable の くだけた 言い方だよ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules){const R=(id,lk)=>MINA_SENSE._rules.push([id,1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look===lk?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);R('x_mioSanta','santa_bob');R('x_mioTee','teenavy_bob')}
