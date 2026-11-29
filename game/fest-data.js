@@ -6,7 +6,7 @@
      lv:[英語,日本語] = 恋の とちゅう・こいびとの ときの セリフ（ミナ先生 / ミオ）。 答えの o[5] は そうでない ときの 答え */
 
 const FEST_LIST=[
- {id:'fw',ico:'🎆',n:'花火大会',en:'a fireworks show',p:1500,d:'夜空に 大きな 花火。 だれかと いっしょに 見よう',night:['grandfw','fw_yanagi','fw_odama','fw_cute'],day:['balloonfest'],talks:['ft_fw_mina','ft_fw_mio']},
+ {id:'fw',ico:'🎆',n:'花火大会',en:'a fireworks show',p:1500,d:'夜空に 大きな 花火。 だれかと いっしょに 見よう',night:['grandfw','fw_yanagi','fw_odama','fw_cute','pixfw','pixwater','pixstar'],day:['balloonfest'],talks:['ft_fw_mina','ft_fw_mio']},
  {id:'matsuri',ico:'🏮',n:'夏祭り',en:'a summer festival',p:2000,d:'屋台が ならぶ お祭り。 金魚すくい・わたあめ・射的・ヨーヨー',night:['fest','bonodori'],day:['fest','balloons'],talks:['ft_mt_mina','ft_mt_mio'],stalls:1},
  {id:'toro',ico:'🕯️',n:'灯ろう流し',en:'a lantern festival',p:1200,d:'ねがいを 英語で 書いて、 海に 灯ろうを うかべる',night:['torofest','lanterns'],day:['fest'],talks:['ft_toro'],wish:1},
  {id:'kite',ico:'🪁',n:'たこあげ大会',en:'a kite festival',p:800,d:'空いっぱいの たこ。 リクくんと たこあげ',night:['lightparade'],day:['kitefest','odako'],talks:['ft_kite']},
