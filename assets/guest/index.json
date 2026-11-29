@@ -79,6 +79,16 @@
     "happy",
     "act"
    ]
+  },
+  "paul": {
+   "name": "郵便屋さんの ポール",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
