@@ -114,7 +114,14 @@ function front(c,s,f,o){const h=gh(),lamp=s==='free'||(s==='morning'&&h<7),dc=de
   else{/* 冬: ゆきだるまと マフラー */PR(c,X+5,Y+12,10,8,'#fffdf4');PR(c,X+6,Y+5,8,7,'#fffdf4');PR(c,X+6,Y+11,8,2,'#e04a4a');PR(c,X+12,Y+12,2,4,'#e04a4a');PR(c,X+8,Y+7,1,1,'#2a1a1a');PR(c,X+11,Y+7,1,1,'#2a1a1a');PR(c,X+9,Y+9,2,1,'#f08a2a');PR(c,X+7,Y+3,6,2,'#3a7ae0')}}
 
 /* ================================================================ ミオ */
+/* 🛁 お風呂あがり（mio-home.js の bath。 水玉の パジャマ＋頭に タオル、 assets/mio/bath/stand.png）。 湯気が ふわっと 上がる */
+const BI={};function bath(c,x,y,f){let o=BI.o;if(!o){o=BI.o={ok:0,im:new Image()};o.im.onload=()=>{o.ok=1};o.im.onerror=()=>{o.ok=-1};o.im.src='assets/mio/bath/stand.png'}
+  if(o.ok!==1)return o.ok===0;const im=o.im,b=(f>>3)%2,w=im.width/4,hh=im.height/4;
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(im,x+7-w/2,y+32-hh+.5+b*.25,w,hh);c.restore();
+  for(let i=0;i<3;i++){const ph=(f+i*7)%21,a=1-ph/21;c.fillStyle=`rgba(255,255,255,${(a*.55).toFixed(2)})`;c.fillRect(x+2+i*5+Math.sin((f+i*5)*.3),y-14-ph*.7,2,2)}
+  return true}
 function mio(c,s,f){const h=gh();
+  if(s==='free'&&mio.bath&&bath(c,90,58,f))return;
   if(s==='free'){/* いすに すわって 勉強（足は つくえの 向こう） */
     const late=h>=23||h<1,doze=late&&f%70>52,tap=o=>o&&o.until>Date.now();
     MIO.draw(c,48,36,doze?'doze':tap(mio.talk)?'wave':'stand',f>>1,{night:1,dy:10});   // すわっている ので 下げる（足は つくえの 向こう）
@@ -272,5 +279,5 @@ function giftLine(g,love){const w=g.w,n=g.n;
    :g.t===1?[`The ${w} makes my shelf a little brighter.`,`${n}で たなが ちょっと 明るく なったよ。`]
    :[`The ${w}… I kept it! It's the thought that counts. (気持ちが 大事)`,`${n}… ちゃんと とってあるよ！ 気持ちが 大事、 だもん。`]}
 
-window.MIOROOM={W,HH,draw,hit,obj,gifts,giftLine,ids,mioTalk:o=>{mio.talk=o}};
+window.MIOROOM={W,HH,draw,hit,obj,gifts,giftLine,ids,mioTalk:o=>{mio.talk=o},bath:v=>{mio.bath=v}};
 })();

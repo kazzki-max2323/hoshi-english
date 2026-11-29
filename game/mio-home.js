@@ -47,6 +47,8 @@ function open(back){back=back||(()=>SHOP.open());const s=state(),M=HR(),RO=roomO
   if($('mhtalk'))$('mhtalk').onclick=()=>{sf('step');MIOROOM.mioTalk({until:Date.now()+2600});talk(s,back)};
   if($('mhnote'))$('mhnote').onclick=()=>{sf('flip');const n=pickL(NOTES);box(`<div class="mhnote"><p class="en">${esc(n[0])}</p><p class="ja">${esc(n[1])}</p><small>– Mio</small></div>`);speak(n[0])};
   if($('mhstay'))$('mhstay').onclick=()=>{sf('step');stop();stay(back)};
+  /* 🛁 お風呂あがり（夜 9時〜11時半・1日 1回・3わり）: 少し 話して → 着がえて いつもの すがたへ */
+  MIOROOM.bath(null);if(s==='free'&&gh()<23.5&&M.bath!==CG.today()&&Math.random()<.3){M.bath=CG.today();save();MIOROOM.bath(1);return bathTalk()}
   /* 💓 見られて はずかしい できごと（game/mio-doki.js、 1日 1回 ときどき） */
   if((s==='free'||s==='morning')&&window.MIODOKI&&MIODOKI.homeRoll(s)){setTimeout(()=>{const b=$('mhbox');if(b&&!b.innerHTML)MIODOKI.home(s,b)},900);return}
   if(s==='sleep')mina('mh_sleep',.4);else if(!M.seen.v){M.seen.v=1;save();mina('mh_new',1)}else if(!M.seen.r2){M.seen.r2=1;save();mina('mh_room',1)}}
@@ -85,6 +87,15 @@ function talk(s,back){const T=TALK[s==='morning'?'morning':'free'],pool=T[tier()
     box(`${say(o[2],o[3]||'laugh','')}${hh?`<p class="note">${hh}</p>`:''}`);speak(o[2][0]);
     const d=H.panel.querySelector('#mhtalk .dot');if(d)d.remove()})}
 
+/* 🛁 お風呂あがりの ミオ */
+const BATH=[[["Oh! You're here? I just got out of the bath.","あっ、 来てたの？ いま お風呂から 出た ところ。"],["Sorry, my hair is still wet. Give me a minute!","ごめんね、 まだ 髪が ぬれてて。 ちょっと まってて！"]],
+ [["Ah, perfect timing… I just took a bath. I feel so refreshed!","あ、 ちょうど よかった… いま お風呂に 入った ところ。 さっぱり！"],["I'll dry my hair and change. Wait a sec!","髪を かわかして 着がえて くるね。 ちょっと まってて！"]],
+ [["Hi! Fresh out of the bath. Hot baths are the best after work.","やっほー！ お風呂あがり ほやほや。 お仕事の あとの お風呂は さいこう。"],["Let me dry my hair first. Be right back!","先に 髪を かわかすね。 すぐ もどる！"]]];
+function bathTalk(){const L=pickL(BATH);let i=0;const st=H.panel.querySelector('.shst');if(st)st.textContent='ミオは お風呂あがり。 頭に タオルを まいてる';
+  const step=()=>{if(i<L.length){const x=L[i++];box(`${say(x,i===1?'laugh':'smile',i===1?'wave':'')}<div class="mhch"><button id="mhbn" class="sub">${i<L.length?'▶ うん':'🙂 うん、 まってるね'}</button></div>`);speak(x[0]);$('mhbn').onclick=()=>{sf('tap');step()};return}
+    sf('step');box(`<p class="note">（ミオは 髪を かわかして、 いつもの すがたに もどった）</p>`);
+    setTimeout(()=>{MIOROOM.bath(null);if(st)st.textContent='ミオは いすに すわって 英語の 勉強中';mina('mh_bath',.6)},900)};
+  step()}
 /* 🌙 泊まる → 夜の できごと → 朝 7時 */
 function stay(back){const M=HR(),gn=pickL(NIGHT_HI[tier()]);
   H.show('cg',`<section class="pnl cgp shp mhp mhnight" data-stay>
@@ -173,6 +184,7 @@ const QUIET_N=[{id:'q_waves',k:'quiet',ico:'🌊',t:'しずかな 夜',l:[{n:'�
 /* ================================================================ ミナ先生 */
 Object.assign(MINA_LINES,{
  mh_new:[['wow','ミオちゃん、 お店の 2階で 暮らしてるんだって！ 夜は つくえで 英語の 勉強してるみたい'],['smile','2階は ミオちゃんの へや。 夜 9時からは となりの へやに 泊まれるよ。 夜中に なにか 起きるかも…']],
+ mh_bath:[['smile','お風呂に 入るは take a bath。 出たら get out of the bath。 「お風呂あがり」は fresh out of the bath って 言えるよ']],
  mh_sleep:[['think','しーっ。 ミオちゃん ねてるね。 起こさないように そっと もどろう'],['smile','ねている 人を 見たら 英語で "Sweet dreams."（いい夢を）']],
  mh_after:[['happy','泊まったんだね。 ミオちゃんと 夜の おしゃべり、 たのしかった？'],['smile','お泊まり おつかれさま。 夜に 覚えた 英語は よく のこるんだよ']],
  mh_afterHorror:[['think','夜中に ふしぎな こと… こわかった？ でも ミオちゃんと いっしょなら だいじょうぶ'],['smile','"See you soon." ＝ また すぐ 会おう。 おばけも 英語を 勉強してるのかな']],
