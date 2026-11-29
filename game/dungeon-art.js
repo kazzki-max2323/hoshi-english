@@ -64,7 +64,16 @@ function decoFront(){const {z,t}=S;
   if(z.deco==='lake'){for(let x=0;x<W;x+=2){const y=Hh-9+Math.sin(x*.15+t*.25)*1.2;px(x,y,2,9,'#2a6a9a');if((x+t)%14<2)px(x,y,2,1,'#a8e0ff')}}
   if(z.deco==='lava'){for(let x=0;x<W;x+=2){const y=Hh-6+Math.sin(x*.2+t*.2);const hot=(x*3+t*2)%40<20;px(x,y,2,6,hot?'#ff6a20':'#d0401a');if((x+t*3)%50<1)px(x,y-2,1,1,'#ffd060')}}}
 /* 鉱夫（黄色い ヘルメット・ライト）。 hit の あと 4コマ つるはしを ふる */
-function miner(){const t=S.t,dt=t-S.hitT,x=S.o.stage?30:64,y=Hh-26,bob=Math.sin(t*.3)>0?0:1;
+/* Gemini の 絵（assets/mine/miner.png＝つるはしを ふる 30コマ・rock1〜7.png）。 読めたら 前の ドット絵の かわりに */
+const IMG={};function img(k,src){try{if(localStorage.getItem('hoshi_mineArt')==='off')return null}catch(e){}let o=IMG[k];if(!o){o=IMG[k]={ok:0,im:new Image()};o.im.onload=()=>{o.ok=1};o.im.onerror=()=>{o.ok=-1};o.im.src=src}return o.ok===1?o.im:null}
+let MJ=null;fetch('assets/mine/miner.json').then(r=>r.ok?r.json():null).then(j=>{MJ=j}).catch(()=>{});
+const SWING=[11,13,15,16,17,19,21];   // hit の あと 7コマ（15 で 岩に あたる）
+function minerArt(){const im=img('miner','assets/mine/miner.png');if(!im||!MJ)return false;const t=S.t,dt=t-S.hitT;
+  const fi=dt>=0&&dt<SWING.length?SWING[dt]:[0,1,2,3,4,3,2,1][(t>>3)%8],m=MJ,hh=30,sc=hh/m.fy,ax=(S.o.stage?36:88),ay=Hh-4;
+  const g=S.g;g.imageSmoothingEnabled=true;g.drawImage(im,fi*m.w,0,m.w,m.h,ax-m.fx*sc,ay-m.fy*sc,m.w*sc,m.h*sc);g.imageSmoothingEnabled=false;return true}
+function rockArt(x,y){const im=img('r'+zoneI(S.o.f),'assets/mine/rock'+(zoneI(S.o.f)+1)+'.png');if(!im)return false;
+  const g=S.g;g.imageSmoothingEnabled=true;g.drawImage(im,x-1,y+30-im.height/4,im.width/4,im.height/4);g.imageSmoothingEnabled=false;return true}
+function miner(){if(minerArt())return;const t=S.t,dt=t-S.hitT,x=S.o.stage?30:64,y=Hh-26,bob=Math.sin(t*.3)>0?0:1;
   px(x+2,y+18,3,4,'#3a3050');px(x+7,y+18,3,4,'#3a3050');           // あし
   px(x+1,y+9+bob,10,9,'#3f6fbf');px(x+1,y+15+bob,10,2,'#2a4a8a');  // ふく
   px(x+3,y+3+bob,7,6,'#f2c8a0');px(x+8,y+5+bob,1,1,'#2a1a10');     // かお
@@ -77,16 +86,16 @@ function miner(){const t=S.t,dt=t-S.hitT,x=S.o.stage?30:64,y=Hh-26,bob=Math.sin(
 /* 岩: ひび 0〜3。 くだけると かけらが とんで 新しい 岩が 下から せり上がる */
 function rock(){const z=S.z,t=S.t,db=t-S.broke;if(db>=0&&db<6)return;
   const rise=db>=6&&db<12?(12-db)*2:0,shake=t-S.hitT<3?((t%2)?1:-1):0,x=108+shake,y=Hh-34+rise,col=z.rock;
-  const sh=[[6,0,18],[2,4,26],[0,8,30],[0,12,30],[1,18,28],[3,24,24]];sh.forEach(([dx,dy,w])=>px(x+dx,y+dy,w,6,col[0]));
+  if(!rockArt(x,y)){const sh=[[6,0,18],[2,4,26],[0,8,30],[0,12,30],[1,18,28],[3,24,24]];sh.forEach(([dx,dy,w])=>px(x+dx,y+dy,w,6,col[0]));
   px(x+8,y+2,8,3,col[2]);px(x+4,y+9,4,3,col[2]);px(x+2,y+24,26,3,col[1]);
   /* 宝石の つぶ */
-  const gem=['#ff5a7a','#5ad0ff','#7aff8a','#ffd84a'][S.o.f%4];px(x+20,y+12,2,2,gem);if(t%16<8)px(x+20,y+12,1,1,'#fff');
+  const gem=['#ff5a7a','#5ad0ff','#7aff8a','#ffd84a'][S.o.f%4];px(x+20,y+12,2,2,gem);if(t%16<8)px(x+20,y+12,1,1,'#fff')}
   const c=S.crack;if(c>=1){px(x+14,y+4,1,6,'#201810');px(x+15,y+9,1,4,'#201810')}if(c>=2){px(x+16,y+12,5,1,'#201810');px(x+8,y+14,6,1,'#201810');px(x+20,y+13,1,5,'#201810')}if(c>=3){px(x+6,y+20,8,1,'#201810');px(x+22,y+18,1,7,'#201810');px(x+11,y+15,1,7,'#201810')}}
 function pet(){if(!S.o.pet)return;const t=S.t,x=(S.o.stage?8:36)+(Math.sin(t*.05)*6|0),y=Hh-15,b=(t>>2)%2;
   px(x,y+2,8,5,'#e8a050');px(x+6,y,4,4,'#e8a050');px(x+6,y-1,1,1,'#e8a050');px(x+9,y-1,1,1,'#e8a050');px(x+8,y+1,1,1,'#201810');px(x-2,y+1-b,2,2,'#e8a050');px(x+1,y+7,1,1+b,'#c07a30');px(x+6,y+7,1,2-b,'#c07a30')}
 function burst(n,cols,x=118,y=Hh-24){if(!S)return;for(let i=0;i<n;i++)S.parts.push({x,y,vx:(Math.random()-.4)*3,vy:-Math.random()*3-1,l:8+Math.random()*8|0,s:Math.random()<.3?2:1,c:pickC(cols)})}
 const pickC=a=>a[Math.random()*a.length|0];
-function hit(){if(!S)return;S.hitT=S.t;setTimeout(()=>burst(7,['#ffe080','#fff','#ffb040']),120)}
+function hit(){if(!S)return;S.hitT=S.t;setTimeout(()=>burst(7,['#ffe080','#fff','#ffb040']),MJ?100:120)}
 function crack(n){if(S)S.crack=n}
 function breakRock(){if(!S)return;S.broke=S.t;S.crack=0;burst(16,[...S.z.rock,'#ffe080'])}
 function miss(){if(S)S.miss=S.t}
