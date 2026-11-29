@@ -87,11 +87,40 @@
    "name": "白チューブトップと 黒スカート・ボブ",
    "motions": [
     "stand",
-    "blink"
+    "blink",
+    "shy"
    ],
    "en": "A white tube top and a black skirt. Summer style!",
    "ja": "白い チューブトップと 黒い スカート。 夏っぽい でしょ？",
    "w": "tube top",
+   "still": true
+  },
+  "santa_bob": {
+   "name": "サンタの ワンピース・ボブ",
+   "motions": [
+    "stand",
+    "blink",
+    "shy"
+   ],
+   "en": "A Santa dress and a Santa hat. Merry Christmas!",
+   "ja": "サンタの ワンピースと ぼうし。 メリークリスマス！",
+   "w": "Santa hat",
+   "still": true,
+   "mon": [
+    12
+   ],
+   "xmas": true
+  },
+  "teenavy_bob": {
+   "name": "白い オーバーTシャツと 紺の スカート・ボブ",
+   "motions": [
+    "stand",
+    "blink",
+    "shy"
+   ],
+   "en": "A big white T-shirt and a navy skirt. Easy and comfy!",
+   "ja": "大きめの 白い Tシャツと 紺の スカート。 らくちんで いい でしょ？",
+   "w": "T-shirt",
    "still": true
   }
  },
