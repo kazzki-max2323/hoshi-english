@@ -1218,6 +1218,7 @@ const SCENE=(()=>{
      glow(gx,hz,90*k*a,`rgba(80,255,140,${.75*a})`);glow(gx,hz,30*k*a,`rgba(160,255,190,${.8*a})`);x.fillStyle=`rgba(170,255,190,${a})`;x.beginPath();x.ellipse(gx,hz-1*k,18*k,5*k*a,0,Math.PI,0);x.fill();x.restore()}},
    iss:{msg:'宇宙ステーションが 空を わたっていく🛰️',dur:24,layer:'sky',when:'night',draw(p,st,et){const ix=lerp(WL-10*k,WL+WW+10*k,p),iy=hz*.15+Math.sin(p*Math.PI)*(-hz*.05)+p*hz*.25,a=fade(p,.25,.25);
      x.save();x.globalCompositeOperation='lighter';glow(ix,iy,14*k,`rgba(255,250,230,${.8*a})`);x.fillStyle=`rgba(255,255,245,${a})`;x.beginPath();x.arc(ix,iy,2.2*k,0,7);x.fill();x.restore()}},
+   pixdrone:{msg:'🛸 ドローンショーが はじまった！',dur:17.6,layer:'sky',when:'night',draw(p,st,et){SHOW._drn.draw(p,st,et)}},
    pixfw:{msg:'🎆 浜辺の 花火が あがった！',dur:28,layer:'sky',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{gap:[1.6,3],max:2,stop:.8})}},
    pixwater:{msg:'🎆 海の 上で 水中花火が ひらいた！',dur:24,layer:'sea',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{...SHOW._pixW,stop:.8})}},
    pixstar:{msg:'🎆 スターマインだ！ 花火が つぎつぎ あがる',dur:22,layer:'sky',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{...SHOW._pixS,stop:.8})}},
@@ -2290,6 +2291,12 @@ const SCENE=(()=>{
          if(b.ref){x.save();x.globalAlpha=a*.32;x.translate(0,(top+b.h)*2);x.scale(1,-1);x.drawImage(o.img,sx,sy,m.fw,m.fh,b.x-w/2,top+b.h*.45,w,b.h*.55);x.restore()}}
        st.b=st.b.filter(b=>!b.done);x.restore()}},
    pixfw:{layer:'sky',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,{})}},
+   // ドローンショー（Gemini のドット絵）: クジラ→月と星→花 を じゅんばんに
+   _drn:{D:null,load(){if(this.D)return this.D;this.D=[1,2,3].map(i=>{const o={img:new Image(),m:null};fetch(`assets/beach/dr${i}.json`).then(r=>r.json()).then(j=>{o.m=j}).catch(()=>{});o.img.src=`assets/beach/dr${i}.png`;return o});return this.D},
+     draw(p,st,et){const D=this.load(),MS=180,SEG=30*MS/1000+.5;st.o??=[0,1,2];const q=Math.floor(et/SEG)%st.o.length,o=D[st.o[q]],m=o.m;if(!m||!o.img.complete||!o.img.naturalWidth)return;
+       const f=Math.floor((et%SEG)*1000/MS);if(f>=m.n)return;const h=Math.min(hz*.78,WW*.62),w=h*m.fw/m.fh,cx=WL+WW*.5,cy=hz*.5;
+       x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=false;x.globalAlpha=fade(p,.02,.04);x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,cx-w/2,cy-h/2,w,h);x.restore()}},
+   pixdrone:{layer:'sky',draw(p,st,et){SHOW._drn.draw(p,st,et)}},
    pixwater:{layer:'sea',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,SHOW._pixW)}},
    _pixW:{set:[4],gap:[1.2,2.4],max:3,boom:1,vol:.8,place:b=>{b.h=Math.min(WW*R(.34,.46),(shore-hz)*1.6);b.x=R(WL+WW*.2,WL+WW*.8);b.y=seaY(R(.12,.3));b.bot=1;b.ref=1}},
    pixstar:{layer:'sky',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,SHOW._pixS)}},
