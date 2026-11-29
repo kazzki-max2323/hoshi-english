@@ -215,3 +215,7 @@
 .mcl .mclm{margin:2px 0 4px;font-size:.8rem;color:var(--mute);display:flex;align-items:center;gap:6px}
 .mcli{text-align:left;padding:9px 12px;border-radius:10px;font-size:.86rem;font-weight:700}
 .mc>.kmina{margin:6px 0 10px}
+/* ミナ先生の 動き（mina-move.js） */
+#minaMove{position:fixed;left:10px;top:calc(76px + env(safe-area-inset-top,0px));z-index:61;width:140px;height:126px;border-radius:18px;background:linear-gradient(160deg,#fffdf3,#f3ead6);border:2px solid var(--gold,#e8b84a);box-shadow:0 4px 14px rgba(0,0,0,.35);overflow:hidden;pointer-events:none;opacity:0;transform:translateY(-16px) scale(.9);transition:opacity .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#minaMove.on{opacity:1;transform:none}
+#minaMove img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
