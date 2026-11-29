@@ -69,6 +69,16 @@
     "happy",
     "act"
    ]
+  },
+  "mei": {
+   "name": "パン屋の メイ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
