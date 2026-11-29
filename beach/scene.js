@@ -938,6 +938,7 @@ const SCENE=(()=>{
   /* ---------- random background events (one every 5 minutes) ---------- */
   const lerp=(a,b,p)=>a+(b-a)*p,ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const seaY=f=>hz+(shore-hz)*f;
+  const SPRC={},SPR=n=>{if(SPRC[n])return SPRC[n];const o=SPRC[n]={img:new Image(),m:null};fetch(`assets/beach/${n}.json`).then(r=>r.json()).then(j=>{o.m=j}).catch(()=>{});o.img.src=`assets/beach/${n}.png`;return o};
   const fade=(p,a=.08,b=.08)=>clamp(Math.min(p/a,(1-p)/b));
   function fishShape(L,col){x.fillStyle=col;x.beginPath();x.ellipse(0,0,L*.5,L*.2,0,0,7);x.fill();x.beginPath();x.moveTo(-L*.42,0);x.lineTo(-L*.75,-L*.22);x.lineTo(-L*.75,L*.22);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(L*.3,-L*.04,L*.05,0,7);x.fill()}
   function splash(st,px,py,n,sp=1){for(let i=0;i<n;i++)st.parts.push({x:px,y:py,vx:G()*1.4*k*sp,vy:-R(1,3)*k*sp,l:1});st.rip.push({x:px,y:py,r:2*k,l:1})}
@@ -1218,6 +1219,7 @@ const SCENE=(()=>{
      glow(gx,hz,90*k*a,`rgba(80,255,140,${.75*a})`);glow(gx,hz,30*k*a,`rgba(160,255,190,${.8*a})`);x.fillStyle=`rgba(170,255,190,${a})`;x.beginPath();x.ellipse(gx,hz-1*k,18*k,5*k*a,0,Math.PI,0);x.fill();x.restore()}},
    iss:{msg:'宇宙ステーションが 空を わたっていく🛰️',dur:24,layer:'sky',when:'night',draw(p,st,et){const ix=lerp(WL-10*k,WL+WW+10*k,p),iy=hz*.15+Math.sin(p*Math.PI)*(-hz*.05)+p*hz*.25,a=fade(p,.25,.25);
      x.save();x.globalCompositeOperation='lighter';glow(ix,iy,14*k,`rgba(255,250,230,${.8*a})`);x.fillStyle=`rgba(255,255,245,${a})`;x.beginPath();x.arc(ix,iy,2.2*k,0,7);x.fill();x.restore()}},
+   pixaurora:{msg:'🌌 オーロラが ゆれてる…！',dur:45,layer:'sky',when:'night',draw(p,st,et){SHOW.pixaurora.draw(p,st,et)}},
    pixfw:{msg:'🎆 浜辺の 花火が あがった！',dur:28,layer:'sky',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{gap:[1.6,3],max:2,stop:.8})}},
    pixwater:{msg:'🎆 海の 上で 水中花火が ひらいた！',dur:24,layer:'sea',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{...SHOW._pixW,stop:.8})}},
    pixstar:{msg:'🎆 スターマインだ！ 花火が つぎつぎ あがる',dur:22,layer:'sky',when:'night',draw(p,st,et){SHOW._pix.draw(p,st,et,.033,{...SHOW._pixS,stop:.8})}},
@@ -2290,6 +2292,8 @@ const SCENE=(()=>{
          if(b.ref){x.save();x.globalAlpha=a*.32;x.translate(0,(top+b.h)*2);x.scale(1,-1);x.drawImage(o.img,sx,sy,m.fw,m.fh,b.x-w/2,top+b.h*.45,w,b.h*.55);x.restore()}}
        st.b=st.b.filter(b=>!b.done);x.restore()}},
    pixfw:{layer:'sky',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,{})}},
+   pixaurora:{layer:'sky',draw(p,st,et){const o=SPR('aurora'),m=o.m;if(!m||!o.img.complete||!o.img.naturalWidth)return;const n=m.n,f=Math.floor(et*1000/120)%n,h=hz*.66,w=Math.max(W,h*m.fw/m.fh);
+     x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;x.globalAlpha=fade(p,.12,.15)*.8;x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,(W-w)/2,hz*.03,w,h);x.restore()}},
    pixwater:{layer:'sea',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,SHOW._pixW)}},
    _pixW:{set:[4],gap:[1.2,2.4],max:3,boom:1,vol:.8,place:b=>{b.h=Math.min(WW*R(.34,.46),(shore-hz)*1.6);b.x=R(WL+WW*.2,WL+WW*.8);b.y=seaY(R(.12,.3));b.bot=1;b.ref=1}},
    pixstar:{layer:'sky',draw(p,st,et,rdt){SHOW._pix.draw(p,st,et,rdt,SHOW._pixS)}},
