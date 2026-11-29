@@ -1338,11 +1338,13 @@ const SCENE=(()=>{
   const shadeF=(cx,cy,r,c)=>{const b=dark>.5?mixc(c,'#1a1830',.3):c,g=x.createRadialGradient(cx-r*.35,cy-r*.45,r*.1,cx,cy,r*1.15);g.addColorStop(0,mixc(b,'#ffffff',.22));g.addColorStop(.6,b);g.addColorStop(1,mixc(b,'#000000',.3));return g};
   const walkPath=(p,a,b,sitX,s1,s2)=>p<s1?{x:lerp(a,sitX,ease(p/s1)),m:'go'}:p<s2?{x:sitX,m:'sit'}:{x:lerp(sitX,b,ease((p-s2)/(1-s2))),m:'go'};
   // Gemini の ドット絵の 生きもの（assets/animals、タップで 英語の 名前と コイン）。 [英語, 日本語, 高さ]
-  const ANI=window.BEACH_ANI={hermitcrab:['hermit crab','ヤドカリ',40],babyturtle:['baby sea turtle','ウミガメの 赤ちゃん',40],crab:['crab','カニ',34],seagull:['seagull','カモメ',46],seal:['seal','アザラシ',42],penguin:['penguin','ペンギン',50],otter:['sea otter','ラッコ',48],lion:['lion','ライオン',62],crocodile:['crocodile','ワニ',40]};
+  const ANI=window.BEACH_ANI={hermitcrab:['hermit crab','ヤドカリ',40],babyturtle:['baby sea turtle','ウミガメの 赤ちゃん',40],crab:['crab','カニ',34],seagull:['seagull','カモメ',46],seal:['seal','アザラシ',42],penguin:['penguin','ペンギン',50],otter:['sea otter','ラッコ',48],lion:['lion','ライオン',62],crocodile:['crocodile','ワニ',40],elephant:['elephant','ゾウ',72],giraffe:['giraffe','キリン',96],panda:['panda','パンダ',58],kangaroo:['kangaroo','カンガルー',66],zebra:['zebra','シマウマ',66],monkey:['monkey','サル',50],polarbear:['polar bear','シロクマ',62],parrot:['parrot','オウム',40,'f'],owl:['owl','フクロウ',40,'f'],eagle:['eagle','ワシ',48,'f'],toucan:['toucan','オオハシ',40,'f'],hummingbird:['hummingbird','ハチドリ',28,'f'],flamingo:['flamingo','フラミンゴ',80],peacock:['peacock','クジャク',58],duck:['duck','アヒル',38],pelican:['pelican','ペリカン',56],ostrich:['ostrich','ダチョウ',88]};
   const pickAni=()=>{const L=Object.keys(ANI),seen=S.aniSeen||{},nw=L.filter(n=>!seen[n]);const P=nw.length&&Math.random()<.6?nw:L;return P[Math.random()*P.length|0]};
   function critter(n,p,st,et,hk){const o=SPR('animals/'+n),m=o.m;if(!m||!o.img.complete||!o.img.naturalWidth)return;st.d??=(Math.random()<.5?1:-1);st.y??=R(.84,.92);st.sx??=R(.35,.65);
-    const gy=WT+WH*st.y,a=st.d>0?-60*k:W+60*k,b=st.d>0?W+60*k:-60*k,w=walkPath(p,a,b,WL+WW*st.sx,.38,.62),h=hk*k,ww=h*m.fw/m.fh,f=w.m==='go'?Math.floor(et*1000/m.ms)%m.n:0;
-    x.globalAlpha=fade(p,.02,.02);evShad(w.x,gy-1*k,ww*.3);x.save();x.translate(w.x,gy);if(st.d<0)x.scale(-1,1);if(dark>.5)x.filter=`brightness(${1-dark*.35})`;x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,-ww/2,-h,ww,h);x.restore();x.globalAlpha=1;
+    const tp=(ANI[n]&&ANI[n][3])||'w',a=st.d>0?-60*k:W+60*k,b=st.d>0?W+60*k:-60*k,h=hk*k,ww=h*m.fw/m.fh;
+    /* w=砂の上を歩く（とちゅうで止まる） f=空を飛ぶ s=海を泳ぐ */
+    const w=tp==='w'?walkPath(p,a,b,WL+WW*st.sx,.38,.62):{x:lerp(a,b,p),m:'go'},gy=tp==='f'?hz*(.4+(st.y-.84)*4)+Math.sin(et*1.6)*6*k+h/2:tp==='s'?seaY(.25+(st.y-.84)*5)+Math.sin(et*1.2)*2*k+h*.5:WT+WH*st.y,f=w.m==='go'?Math.floor(et*1000/m.ms)%m.n:0;
+    x.globalAlpha=fade(p,.02,.02);if(tp==='w')evShad(w.x,gy-1*k,ww*.3);x.save();x.translate(w.x,gy);if(st.d<0)x.scale(-1,1);if(dark>.5)x.filter=`brightness(${1-dark*.35})`;x.drawImage(o.img,(f%m.cols)*m.fw,Math.floor(f/m.cols)*m.fh,m.fw,m.fh,-ww/2,-h,ww,h);x.restore();x.globalAlpha=1;
     window._crit={n,st,x:w.x,y:gy-h/2,r:Math.max(ww,h)*.6,t:Date.now()}}
   const VIS={
    animal:{msg:'🐾 だれかが 浜辺を 歩いてきた…',dur:30,when:null,draw(p,st,et){st.n??=(window._aniNext&&ANI[window._aniNext]?window._aniNext:pickAni());critter(st.n,p,st,et,ANI[st.n][2])}},
