@@ -408,6 +408,7 @@ const MINA_REACT_LINES={
  r_ev_dolphins:[['wow','イルカ！ 見て、 ジャンプ してる！ dolphin、 むれは a pod of dolphins って 言うんだよ'],['love','イルカって 仲間と 鳴き声で 話すんだって。 英語みたいに 名前も あるらしいよ'],['happy','Look! Dolphins! …思わず 英語で さけんじゃった']],
  r_ev_dog:[['happy','わんちゃんが 来た！ 英語で dog。 かわいい 子犬は puppy'],['smile','犬に 英語で 言うなら "Come here!"（おいで！）かな']],
  r_ev_whale:[['wow','クジラが しおを ふいた！ whale。 しおふきは spout、 "The whale is spouting!"'],['love','クジラって 歌を 歌うんだって。 whale song… 聞いてみたいね']],
+ r_ev_pixaurora:[['wow','オーロラ！ 英語でも aurora。 北の 空の ものは the northern lights（北の 光）とも 言うよ'],['love','光の カーテンみたい… こういう ときは "It\'s breathtaking."（息を のむほど きれい）']],
  r_ev_meteors:[['wow','流星群！ meteor shower。 シャワーみたいに 星が ふるから そう 言うんだよ'],['love','こんなに 流れ星が… いそいで ねがいごと！ Make a wish!']],
  r_ev_turtle:[['smile','ウミガメが 海へ 帰っていく… sea turtle。 ゆっくり、 でも ちゃんと 進んでる'],['love','ウミガメ、 がんばれ… 勉強も ウミガメみたいに、 ゆっくり 着実に だね']],
  r_ev_crab:[['happy','カニが よこぎっていった！ crab。 横歩きは walk sideways'],['smile','カニさん、 どこへ 行くのかな。 "Where are you going, little crab?"']],
