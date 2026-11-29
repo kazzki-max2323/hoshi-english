@@ -49,6 +49,16 @@
     "happy",
     "act"
    ]
+  },
+  "luna": {
+   "name": "画家の ルナ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
