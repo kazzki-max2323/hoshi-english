@@ -41,6 +41,7 @@ Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐ
   ['smile','ゲンさん、 お店でも 網を たぐってたね。 魚の 網は fishing net。 「He is pulling in the net.」で 「網を たぐりよせている」'],
   ['smile','アンナさん、 お店の 写真を とってたね。 「Say cheese!」は 写真を とる ときの 「はい、 チーズ」。 英語でも 同じなんだ'],
   ['think','ケンくん、 お店で 本を 読んでたね。 「He is reading a book.」。 本を ひらくは open a book、 とじるは close a book だよ'],
-  ['smile','サーファーの ジョーさん、 アロハシャツで 来たね。 surf は 「波に のる」。 「Surf\'s up!」は 「いい 波が 来たぞ！」って いう サーファーの ことばだよ']]});
+  ['smile','サーファーの ジョーさん、 アロハシャツで 来たね。 surf は 「波に のる」。 「Surf\'s up!」は 「いい 波が 来たぞ！」って いう サーファーの ことばだよ'],
+  ['think','ジョーさん、 おでこに 手を かざして 波を 見てたね。 「He is looking at the waves.」。 wave は 「波」と 「手を ふる」の 両方の 意味が あるんだ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,5).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
 })();
