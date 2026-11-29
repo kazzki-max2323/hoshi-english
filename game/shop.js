@@ -441,7 +441,7 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
     const d=night(),t=d>.6?'night':d>.25?'dusk':'day';
     const hh=(()=>{try{return GH()}catch(e){return 12}})(),tk=hh>=5&&hh<8?'dawn':hh>=16.5&&t!=='night'?'dusk':'',ak=tk&&window.SHART&&SHART.has(tk)?tk:t!=='day'&&!cgOpen()?'closed':t,art=window.SHART&&SHART.ok(ak),cl=art&&(ak==='closed'||ak==='night'||ak==='dawn'||ak==='dusk')&&SHART.has(ak);if(art)SHART.back(c,ak);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
     /* Mio: behind the counter, or out on the floor sweeping */
-    const m=T.mio;if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
+    const m=T.mio;if(m.walk&&window.MIOGIF&&MIOGIF.still){m.x=m.walk;m.walk=null}if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
     const behind=m.y<60;
     const g=T.g;if(g&&g.y+32<=m.y+32){guest(c,g.x,g.y,g.L,g.pose,T.f>>1,g.G,g.dir)}
     const mo={night:!!T.down,dir:m.dir},dk=()=>art?SHART.desk(c,ak):desk(c);if(mioUp(T))dk();else if(behind){MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo);dk()}else{dk();MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo)}
@@ -502,7 +502,7 @@ function mioIdle(T){const m=T.mio,now=Date.now();if(now<m.until||m.walk)return;i
   const r=Math.random();
   if(d>.6&&r<.5){m.pose='doze';m.until=now+6000;return}
   if(r>.96&&window.MIOGIF&&MIOGIF.has('oops')){m.pose='oops';m.until=now+3200;mut(T,'m',pickL(MIO_OOPS),3800,1);return}   // ときどき つまずく
-  if(r<.35){m.walk=pickL([142,152,164,172]);m.pose=pickL(['sweep','stand']);m.until=now+5000}
+  if(r<.35&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose=pickL(['sweep','stand']);m.until=now+5000}
   else{m.pose=pickL(['stand','stand','sweep','wave','stand','cheer']);m.until=now+3000+Math.random()*4000}}
 /* the guest walks: door → shelf → table → (counter) → door
    台（x70〜128・y80〜101）の 上に 乗って 見えないように: 台では 向こう側（足 y78）に 立ち、

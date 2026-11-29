@@ -14,8 +14,8 @@ function dayN(){const d=new Date();return d.getFullYear()*400+d.getMonth()*31+d.
 function has(k,mo){return ((IDX.looks[k]||{}).motions||[]).includes(mo)}
 function pickLook(){if(!IDX)return null;const ks=Object.keys(IDX.looks||{}).filter(k=>has(k,'stand')&&!IDX.looks[k].night);if(!ks.length)return null;
   const p=pref();if(p==='off')return null;if(ks.includes(p))return p;
-  /* 日がわり: 歩きも そろった 見た目だけ（立ち姿のまま すべって 歩かない ように）。 rot:false＝ためしの 見た目は 出さない。 base（いつもの）は 半分くらいの 日 */
-  const full=ks.filter(k=>has(k,'walk')&&IDX.looks[k].rot!==false),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
+  /* 日がわり: 歩きも そろった 見た目だけ（立ち姿のまま すべって 歩かない ように）。 rot:false＝ためしの 見た目は 出さない。 still:true＝立ちだけの 見た目も 出す（その日は お店で 歩かない。 MIOGIF.still）。 base（いつもの）は 半分くらいの 日 */
+  const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
   if(!full.length)return IDX.base&&ks.includes(IDX.base)?IDX.base:ks[0];
   if(base&&(!oth.length||(d*7919)%10<5))return base;return oth[(d*31)%oth.length]}
 /* 夜の 見た目（night:true の パジャマ など）。 2階・夜に 下りて くる とき（opt.night） */
@@ -51,7 +51,7 @@ function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   c.restore();
   if(pose==='doze'){c.fillStyle='#cfe3ff';c.font='5px monospace';c.fillText(f%2?'z':'Z',x+16,y-12-(f%2)*2)}}
 MIO.draw=draw;
-window.MIOGIF={start,has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
+window.MIOGIF={start,has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get still(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&!has(cur,'walk'))},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
 })();
 /* ミナ先生の ひとこと（お店で 動く ミオを 見た あと） */
 (()=>{if(!window.MINA_LINES)return;
@@ -69,5 +69,10 @@ Object.assign(MINA_LINES,{
   ['happy','ミオさん、 にぎりこぶしで ぴょんぴょん よろこんでた！ 「Yes!」って 小さく ガッツポーズ するのは fist pump。 「She did a little fist pump.」だよ'],
   ['wink','ミオさん、 ほっぺに 手を あてて てれてた？ 顔が 赤く なるのは blush。 「She blushed.」で 「顔を 赤らめた」。 てれやさんは shy だよ'],
   ['think','手を ふって 「さようなら」は wave goodbye。 「She waved goodbye.」って、 goodbye を うしろに つけるだけ。 かんたんでしょ？']]});
+Object.assign(MINA_LINES,{
+ x_mioTube:[['smile','きょうの ミオさん、 白い チューブトップに 黒い スカートだって。 肩ひもの ない トップスは 英語で tube top。 つつ（tube）みたいな 形だからだよ'],
+  ['happy','ミオさんの 黒い スカート、 見た？ 「I like your black skirt!」って ほめて みよう。 色は 服の 前に おくのが 英語の じゅんばん'],
+  ['wink','白と 黒の 服は 英語で black and white。 日本語の 「白黒」と ぎゃくの じゅんばんで 言う ことが 多いんだ。 ふしぎでしょ？']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioTube',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='tubeblack_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioMove',.8,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.ready?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 })();
