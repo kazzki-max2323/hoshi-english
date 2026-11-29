@@ -120,8 +120,17 @@ const BI={};function bath(c,x,y,f){let o=BI.o;if(!o){o=BI.o={ok:0,im:new Image()
   c.save();c.imageSmoothingEnabled=false;c.drawImage(im,x+7-w/2,y+32-hh+.5+b*.25,w,hh);c.restore();
   for(let i=0;i<3;i++){const ph=(f+i*7)%21,a=1-ph/21;c.fillStyle=`rgba(255,255,255,${(a*.55).toFixed(2)})`;c.fillRect(x+2+i*5+Math.sin((f+i*5)*.3),y-14-ph*.7,2,2)}
   return true}
+/* 👕 大きめの 白シャツ（2階の へやぎ・1日おき。 立ち絵 1まいだけ assets/mio/shirt/stand.png。 すわって 勉強の 場所に 描く） */
+const SI={};const shirtDay=()=>{const d=new Date();return (d.getFullYear()*400+d.getMonth()*31+d.getDate())%2===1};
+function shirt(c,f){let o=SI.o;if(!o){o=SI.o={ok:0,im:new Image()};o.im.onload=()=>{o.ok=1};o.im.onerror=()=>{o.ok=-1};o.im.src='assets/mio/shirt/stand.png'}
+  if(o.ok!==1)return false;const h=gh(),late=h>=23||h<1,doze=late&&f%70>52,im=o.im,w=im.width/4,hh=im.height/4,x=48,y=36+10;
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(im,x+7-w/2,y+32-hh+(doze?1:0),w,hh);c.restore();
+  if(doze){c.fillStyle='#cfe3ff';c.font='5px monospace';c.fillText(f%2?'z':'Z',x+16,y-22-(f%2)*2)}
+  else{PR(c,60+((f>>1)%3),51,1,4,'#ffd23f');PR(c,60+((f>>1)%3),55,1,1,'#3a2a2a')}
+  return true}
 function mio(c,s,f){const h=gh();
   if(s==='free'&&mio.bath&&bath(c,90,58,f))return;
+  if(s==='free'&&!mio.bath&&shirtDay()&&shirt(c,f))return;
   if(s==='free'){/* いすに すわって 勉強（足は つくえの 向こう） */
     const late=h>=23||h<1,doze=late&&f%70>52,tap=o=>o&&o.until>Date.now();
     MIO.draw(c,48,36,doze?'doze':tap(mio.talk)?'wave':'stand',f>>1,{night:1,dy:10});   // すわっている ので 下げる（足は つくえの 向こう）
