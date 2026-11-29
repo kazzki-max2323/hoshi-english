@@ -428,3 +428,6 @@ button,[role="button"]{-webkit-touch-callout:none}
 .wiles .wils p{margin:5px 0 4px;font-size:.8rem;line-height:1.55}
 .wiles .wils b{color:#ffd27a}
 .wiles .fz{margin:2px 0 6px}
+/* Gemini の 外の 絵（game/cg.js hut） */
+#cgHut .cgImg{display:block;width:100%;height:auto;image-rendering:auto}
+#cgHut .cgGlow .cgImg{filter:brightness(.72) saturate(.9)}
