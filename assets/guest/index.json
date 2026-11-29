@@ -99,6 +99,16 @@
     "happy",
     "act"
    ]
+  },
+  "dai": {
+   "name": "大工の ダイさん",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }

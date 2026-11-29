@@ -47,6 +47,7 @@ Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐ
   ['smile','タクくん、 カードを 見て 目を まるくしてたね。 カードを 集めるは collect cards。 集める 人は collector。 「What a rare card!」で 「なんて めずらしい カード！」'],
   ['smile','パン屋の メイさん、 パンの 香りを かいでたね。 「It smells good!」で 「いい におい！」。 パン屋さんは bakery、 パンを 焼く 人は baker だよ'],
   ['smile','郵便屋さんの ポールさん、 手紙を さしだしてたね。 郵便屋さんは mail carrier。 「You have a letter.」で 「手紙が 来てますよ」'],
-  ['smile','看護師の サラさん、 大きく のびを してたね。 のびを するは stretch。 夜の 仕事あけは 「I worked the night shift.」。 看護師は nurse だよ']]});
-if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,10).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
+  ['smile','看護師の サラさん、 大きく のびを してたね。 のびを するは stretch。 夜の 仕事あけは 「I worked the night shift.」。 看護師は nurse だよ'],
+  ['smile','大工の ダイさん、 かなづちを くるっと まわしてたね。 かなづちは hammer、 大工は carpenter。 「He builds houses.」で 「家を 建てる」']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,11).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
 })();
