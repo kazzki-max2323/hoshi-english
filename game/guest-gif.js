@@ -50,6 +50,7 @@ Object.assign(MINA_LINES,{x_guestGif:[['smile','漁師の ゲンさん、 長ぐ
   ['smile','看護師の サラさん、 大きく のびを してたね。 のびを するは stretch。 夜の 仕事あけは 「I worked the night shift.」。 看護師は nurse だよ'],
   ['smile','大工の ダイさん、 かなづちを くるっと まわしてたね。 かなづちは hammer、 大工は carpenter。 「He builds houses.」で 「家を 建てる」'],
   ['smile','花屋の リリーさん、 黄色い 花を さしだしてたね。 「This is for you.」で 「これ、 どうぞ」。 花束は bouquet、 花屋は florist だよ'],
-  ['smile','写真家の トムさん、 指で 四角い わくを 作ってたね。 わくは frame。 写真家は photographer。 「Let me take a photo.」で 「写真を とらせて」']]});
-if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.slice(0,13).some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
+  ['smile','写真家の トムさん、 指で 四角い わくを 作ってたね。 わくは frame。 写真家は photographer。 「Let me take a photo.」で 「写真を とらせて」'],
+  ['smile','大学生の ユキさん、 ヘッドホンで 音楽を 聞いてたね。 「I\'m listening to music.」。 listen to 〜 で 「〜を 聞く」。 to を わすれないでね']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_guestGif',.6,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!window.GGIF||typeof GUESTS==='undefined')return null;GGIF.start();return GUESTS.some(g=>GGIF.has(g))?{}:null},()=>window.SHOP&&SHOP.open?['🃏 お店へ',()=>SHOP.open()]:null]);
 })();

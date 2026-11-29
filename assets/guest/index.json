@@ -129,6 +129,16 @@
     "happy",
     "act"
    ]
+  },
+  "yuki": {
+   "name": "大学生の ユキ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
