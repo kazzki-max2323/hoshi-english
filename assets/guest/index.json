@@ -39,6 +39,15 @@
     "happy",
     "act"
    ]
+  },
+  "joe": {
+   "name": "サーファーの ジョー",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy"
+   ]
   }
  }
 }
