@@ -56,3 +56,9 @@ assets/mio/<服>_<髪>/<動き>.json      コマの 数・大きさ・足の 位
 - sw.js の CORE には 入れない。 読んだ 絵は `hoshienglish-mio` に のこる（版を 上げても 消えない）
 - index.json の `pix` は game/mio-pix.js の 服の id（服の 名前・ミオの ひとこと・ミナ先生の コメントに 使う）
 - `localStorage.hoshi_mioGif` = `off` で 前の ドット絵、 = `<服>_<髪>` で その 見た目に 固定
+
+## お客さん（`--guest`）
+
+- `python3 tools/mio_gif/mio_gif.py <gif> <id> --guest --name '<GUESTS の n>' --split stand:0-1,blink:2-8,happy:9-27` → `assets/guest/<id>/`
+- 動き: `stand` `blink` `walk`（右向き・`--face right`）`happy`（売れた）`act`（その人だけの 動き。 立っている 間 9びょうに 1回 頭から 流す）
+- `walk` が そろった 人だけ お店に 出る（game/guest-gif.js）。 `localStorage.hoshi_guestGif` = `off` で 前の ドット絵

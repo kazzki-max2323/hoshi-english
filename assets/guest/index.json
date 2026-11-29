@@ -1,0 +1,144 @@
+{
+ "looks": {
+  "gen": {
+   "name": "りょうしの ゲンさん",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "anna": {
+   "name": "旅行中の アンナ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "ken": {
+   "name": "学生の ケン",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "haru": {
+   "name": "あみものの ハルさん",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "joe": {
+   "name": "サーファーの ジョー",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "luna": {
+   "name": "画家の ルナ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "taku": {
+   "name": "カード集めの タク",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "mei": {
+   "name": "パン屋の メイ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "paul": {
+   "name": "郵便屋さんの ポール",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "sara": {
+   "name": "看護師の サラ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "dai": {
+   "name": "大工の ダイさん",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "lily": {
+   "name": "花屋の リリー",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "tom": {
+   "name": "写真家の トム",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  },
+  "yuki": {
+   "name": "大学生の ユキ",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
+  }
+ }
+}
