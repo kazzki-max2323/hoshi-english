@@ -59,6 +59,16 @@
     "happy",
     "act"
    ]
+  },
+  "taku": {
+   "name": "カード集めの タク",
+   "motions": [
+    "stand",
+    "blink",
+    "walk",
+    "happy",
+    "act"
+   ]
   }
  }
 }
