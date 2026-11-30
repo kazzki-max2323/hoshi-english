@@ -393,11 +393,11 @@ function flbTick(now){flbRaf=0;const anc=$('shfls');if(!anc){BUB.length=0;const 
   if(BUB.length)flbRaf=requestAnimationFrame(flbTick)}
 /* every frame: follow the speaker, end the bubble, and let Mio mutter when the shop is quiet */
 function mutTick(T,t){const m=T.mu,now=Date.now();if(!$('shfls'))return;
-  if(m.who&&now>=m.until){m.who='';m.next=Math.max(m.next,now+1200);const n=m.q.shift();if(n){m.next=0;setTimeout(()=>{if(T.alive)mut(T,...n)},450)}}
+  if(m.who&&now>=m.until){m.who='';m.next=Math.max(m.next,now+2500);const n=m.q.shift();if(n){m.next=0;setTimeout(()=>{if(T.alive)mut(T,...n)},450)}}
   if(m.who)return;
   /* Mio, by herself: every 15〜25 s when no guest and no question is open */
   if(T.g||m.q.length||now<m.next||mioUp(T))return;   // 2階に いる 夜は しずかconst box=$('shact');if(box&&box.innerHTML&&!box.querySelector('.svx'))return;
-  m.next=now+25000+Math.random()*20000;
+  m.next=now+55000+Math.random()*40000;   // 11/30 ひとりごとは 1分 くらいに 1回
   if(H.playing&&T.mio.pose!=='doze'&&Math.random()<.3){mut(T,'m',recLine('play'));return}
   if(window.MIOCT&&T.mio.pose!=='doze'&&Math.random()<.6){const rx=MIOCT.mutter();if(rx){mut(T,'m',rx);return}}
   if(window.SHDECO&&T.mio.pose!=='doze'&&(T.decoSay||Math.random()<.1)){T.decoSay=0;mut(T,'m',SHDECO.idle());return}
@@ -441,7 +441,7 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
     const d=night(),t=d>.6?'night':d>.25?'dusk':'day';
     const hh=(()=>{try{return GH()}catch(e){return 12}})(),tk=hh>=5&&hh<8?'dawn':hh>=16.5&&t!=='night'?'dusk':'',ak=tk&&window.SHART&&SHART.has(tk)?tk:t!=='day'&&!cgOpen()?'closed':t,art=window.SHART&&SHART.ok(ak),cl=art&&(ak==='closed'||ak==='night'||ak==='dawn'||ak==='dusk')&&SHART.has(ak);if(art)SHART.back(c,ak);else room(c,t,T.f);if(window.SHDECO&&!art)SHDECO.back(c,t,T.f);table(c,SH().floor.length,t,art);
     /* Mio: behind the counter, or out on the floor sweeping */
-    const m=T.mio;if(m.walk&&window.MIOGIF&&MIOGIF.still){m.x=m.walk;m.walk=null}if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx);m.dir=Math.sign(dx)}
+    const m=T.mio;if(m.walk&&window.MIOGIF&&MIOGIF.still){m.x=m.walk;m.walk=null}if(m.walk){const dx=m.walk-m.x;if(Math.abs(dx)<1){m.x=m.walk;m.walk=null}else m.x+=Math.sign(dx)*.6;m.dir=Math.sign(dx)}
     const behind=m.y<60;
     const g=T.g;if(g&&g.y+32<=m.y+32){guest(c,g.x,g.y,g.L,g.pose,T.f>>1,g.G,g.dir)}
     const mo={night:!!T.down,dir:m.dir},dk=()=>art?SHART.desk(c,ak):desk(c);if(mioUp(T))dk();else if(behind){MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo);dk()}else{dk();MIO.draw(c,m.x,m.y,m.walk?'walk':m.pose,T.f>>1,mo)}
@@ -500,10 +500,11 @@ function endTalk(T){const k=T.talk;if(!k)return;if(k.close)k.close();k.alive=fal
 /* Mio's little life between guests */
 function mioIdle(T){const m=T.mio,now=Date.now();if(now<m.until||m.walk)return;if(T.talk&&!T.talk.done){m.pose='stand';m.until=now+2000;return}const d=night();
   const r=Math.random();
-  if(d>.6&&r<.5){m.pose='doze';m.until=now+6000;return}
-  if(r>.96&&window.MIOGIF&&MIOGIF.has('oops')){m.pose='oops';m.until=now+3200;mut(T,'m',pickL(MIO_OOPS),3800,1);return}   // ときどき つまずく
-  if(r<.35&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose=pickL(['sweep','stand']);m.until=now+5000}
-  else{m.pose=pickL(['stand','stand','sweep','wave','stand','cheer']);m.until=now+3000+Math.random()*4000}}
+  /* 11/30 ゆったり: ほとんど 立って いる。 歩く・ほうき・手をふる は ときどき、 1つの ポーズを 長めに */
+  if(d>.6&&r<.5){m.pose='doze';m.until=now+12000+Math.random()*8000;return}
+  if(r>.985&&window.MIOGIF&&MIOGIF.has('oops')){m.pose='oops';m.until=now+3200;mut(T,'m',pickL(MIO_OOPS),3800,1);return}   // ときどき つまずく
+  if(r<.1&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose='stand';m.until=now+9000+Math.random()*6000}
+  else{m.pose=r<.2?'sweep':r<.24?'wave':'stand';m.until=now+(m.pose==='stand'?12000+Math.random()*12000:6000+Math.random()*4000)}}
 /* the guest walks: door → shelf → table → (counter) → door
    台（x70〜128・y80〜101）の 上に 乗って 見えないように: 台では 向こう側（足 y78）に 立ち、
    レジへは 台と カウンターの すきま（x126）を 通って 足 y96 へ（その下は 花だんなどの かざり） */
@@ -521,22 +522,22 @@ function step(T){const now=Date.now();mioIdle(T);
       const cw=null;   // 11/22: 作業の じゃまを しない（ケースを ほしがる お客は 来ない）T.lastCase=!!cw;
       T.g=cw?{G,L:GL,x:14,y:32,pose:'walk',path:[[14,46],[34,56],[34,56,'case',3400],[34,46],...TO_CTR],bub:'',st:0,wait:0,caseWant:cw}
         :offer?{G,L:GL,x:14,y:32,pose:'walk',path:[[14,46],[92,46],...TO_CTR],bub:'',st:0,wait:0,seller:1,offer}
-        :{G,L:GL,x:14,y:32,pose:'walk',path:[[14,46],...(caseN()&&Math.random()<.45?[[34,56],[34,56,'case',2800],[34,46]]:[]),[56,46],[56,46,'look',2500],[92,46],[92,46,'think',2600]],bub:'',st:0,wait:0};
+        :{G,L:GL,x:14,y:32,pose:'walk',path:[[14,46],...(caseN()&&Math.random()<.45?[[34,56],[34,56,'case',6000+Math.random()*4000],[34,46]]:[]),[56,46],[56,46,'look',8000+Math.random()*6000],...(Math.random()<.5?[[76,46],[76,46,'look',6000+Math.random()*5000]]:[]),[92,46],[92,46,'think',8000+Math.random()*6000]],bub:'',st:0,wait:0};
       T.status(offer?`🔔 ${esc(T.g.G.n)}が カードを もって 来た！`:`🔔 ${esc(T.g.G.n)}が 来た！`);sf('knock');setTimeout(()=>{if(T.g)T.g.bub=offer?'🎴':''},1500);T.g.bub='!';
-      if(T.mio.y<60){T.mio.pose='wave';T.mio.until=now+2500}
+      if(T.mio.y<60&&Math.random()<.4){T.mio.pose='wave';T.mio.until=now+2500}
       const nt=night()>.6;if(offer){if(Math.random()<.5)mut(T,'m',ML2('sellInMio'),2600);mut(T,'g',ML2('g_sellIn'))}
-      else{if(Math.random()<.5)mut(T,'m',ML2(nt?'helloNight':'hello'),2600);mut(T,'g',gLine(T.g,nt?'g_enterNight':'g_enter',.3))}}return}
+      else{if(Math.random()<.25)mut(T,'m',ML2(nt?'helloNight':'hello'),2600);mut(T,'g',gLine(T.g,nt?'g_enterNight':'g_enter',.3))}}return}
   const g=T.g;if(g.hold)return;
   if(g.wait){if(now<g.wait)return;g.wait=0;g.bub='';g.path.shift();if(!g.path.length)return decide(T)}
   const p=g.path[0];if(!p)return;
   const dx=p[0]-g.x,dy=p[1]-g.y;
   if(Math.abs(dx)<1.2&&Math.abs(dy)<1.2){g.x=p[0];g.y=p[1];
     if(p[2]==='case'&&g.caseWant){g.pose='happy';g.bub='♥';g.wait=now+p[3];const I=C.info(g.caseWant);mut(T,'g',fillW(pickL(CW_LINES.look),I),p[3],1);T.status(`👀 ${esc(g.G.n)}が ケースの 「${esc(I?cnm(I):'')}」を じっと 見てる…`);return}
-    if(p[2]==='case'){g.pose='stand';g.bub='!';g.wait=now+p[3];mut(T,'g',ML2('g_case'),p[3],1);if(Math.random()<.7)mut(T,'m',ML2('caseMio'));return}
+    if(p[2]==='case'){g.pose='stand';g.bub='!';g.wait=now+p[3];mut(T,'g',ML2('g_case'),4500,1);if(Math.random()<.3)mut(T,'m',ML2('caseMio'));return}
     if(p[2]){g.pose=p[2]==='look'?'stand':'think';g.bub=p[2]==='think'?'?':'';g.wait=now+p[3];
-      if(Math.random()<.75)mut(T,'g',gLine(g,p[2]==='look'?'g_shelf':'g_table',.45),p[3]+600,1);return}
+      if(Math.random()<.5)mut(T,'g',gLine(g,p[2]==='look'?'g_shelf':'g_table',.45),4500,1);return}
     g.path.shift();if(!g.path.length)return decide(T);return}
-  g.pose='walk';if(Math.abs(dx)>=1){g.x+=Math.sign(dx)*1.5;g.dir=Math.sign(dx)}if(Math.abs(dy)>=1)g.y+=Math.sign(dy)*1.5}
+  g.pose='walk';if(Math.abs(dx)>=1){g.x+=Math.sign(dx);g.dir=Math.sign(dx)}if(Math.abs(dy)>=1)g.y+=Math.sign(dy)}   // 11/30 ゆっくり 歩く
 /* buy, or leave（やりとりの 形は game/shop-serve.js の SHSV.plan で ここで きめる） */
 function decide(T){const g=T.g,S=SH();
   /* カードを 売りに 来た お客さんは まっすぐ レジへ */
