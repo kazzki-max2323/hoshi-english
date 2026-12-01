@@ -128,12 +128,15 @@
    "name": "チェックの エプロン・ボブ",
    "motions": [
     "stand",
-    "blink"
+    "blink",
+    "wave",
+    "walk",
+    "cheer",
+    "sweep"
    ],
    "en": "A checked apron today. Ready to work!",
    "ja": "きょうは チェックの エプロン。 おしごと モード！",
    "w": "apron",
-   "still": true,
    "rate": 0.4
   }
  },
