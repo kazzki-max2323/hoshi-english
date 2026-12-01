@@ -18,7 +18,9 @@ function pickLook(){if(!IDX)return null;const ks=Object.keys(IDX.looks||{}).filt
   const mon=new Date().getMonth()+1,dt=new Date().getDate(),inMon=k=>!IDX.looks[k].mon||IDX.looks[k].mon.includes(mon);
   /* mon:[12]＝その月だけ（サンタ服）。 xmas:true は 12/24・25 は かならず */
   if(mon===12&&(dt===24||dt===25)){const x=ks.find(k=>IDX.looks[k].xmas);if(x)return x}
-  const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false&&inMon(k)),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
+  /* rate:0.4＝その見た目が 出る 日の わりあい（エプロン姿は よく 出す。 12/1 ユーザー「エプロン姿が よく 出る ように」） */
+  {const d0=dayN();for(const k of ks){const r=IDX.looks[k].rate;if(r&&IDX.looks[k].rot!==false&&inMon(k)&&((d0*104729+k.length*17)%100)<r*100)return k}}
+  const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false&&inMon(k)&&!IDX.looks[k].rate),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
   if(!full.length)return IDX.base&&ks.includes(IDX.base)?IDX.base:ks[0];
   if(base&&(!oth.length||(d*7919)%10<5))return base;return oth[(d*31)%oth.length]}
 /* 夜の 見た目（night:true の パジャマ など）。 2階・夜に 下りて くる とき（opt.night） */
@@ -88,3 +90,9 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','紺色は 英語で navy。 海軍（navy）の 服の 色 だから なんだって。 「a navy skirt」で 紺の スカート'],
   ['happy','かたが 少し 出る 服は off-the-shoulder。 「That T-shirt looks comfy!」で 「その Tシャツ らくそう！」。 comfy は comfortable の くだけた 言い方だよ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules){const R=(id,lk)=>MINA_SENSE._rules.push([id,1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look===lk?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);R('x_mioSanta','santa_bob');R('x_mioTee','teenavy_bob')}
+/* 12/1 チェックの エプロン（よく 出る 見た目）・白い Tシャツの ミオの ジャンプ の ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioApron:[['smile','きょうの ミオさん、 チェックの エプロン だね。 チェックの もようは 英語で checked、 または plaid。 「a checked apron」で 「チェックの エプロン」だよ'],
+  ['happy','エプロンを する ことは put on an apron。 「She is wearing an apron.」で 「エプロンを して いる」。 身に つけて いる ようすは wear を 使うんだ'],
+  ['wink','エプロンの ポケットは apron pocket。 「What is in your apron pocket?」って ミオさんに 聞いて みたら？']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioApron',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='apron_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
