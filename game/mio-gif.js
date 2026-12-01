@@ -1,7 +1,7 @@
 /* ミオの GIF の 絵（tools/mio_gif/mio_gif.py で 作った assets/mio/<服>_<髪>/<動き>.png）
    - assets/mio/index.json に ある 見た目から その日の 1つを えらび、 はじめて ミオを 描く ときに その分だけ 読みこむ
      （sw.js の CORE には 入れない。 読んだ 絵は sw.js が 'hoshienglish-mio' に のこす）
-   - 動き: stand（ときどき blink）・wave・walk（左へ 歩く ときは 左右反転）。 ない 動きは stand で 描く
+   - 動き: stand（ときどき blink、 3〜15びょうに 1回）・wave・walk（左へ 歩く ときは 左右反転）。 ない 動きは stand で 描く
    - 読みこめなかった ときや GIF の 見た目が ない ときは、 前の ドット絵（MIOPX.draw）の まま
    - night:true の 見た目（パジャマ）は 夜（opt.night: 2階・夜に 下りて くる とき）だけ。 はじめて 夜に 描く ときに 読む
    - localStorage hoshi_mioGif = 'off' で 前の ドット絵、 = '<服>_<髪>' で その 見た目に 固定 */
@@ -44,10 +44,11 @@ function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   if(!ok(M,'stand')){if(Date.now()-t0>4000)return prev(c,x,y,pose,f,opt);return}   // 読みこみ中は 描かない（ちがう 絵が 一瞬 出ないように）
   let k=ok(M,pose)?pose:ALIAS[pose]&&ok(M,ALIAS[pose])?ALIAS[pose]:'stand';
   const now=performance.now();
-  /* まばたき: 4.2びょうに 1回 くらい */
-  if(k==='stand'&&ok(M,'blink')){const b=M.blink.m,ph=(now+x*37)%4200;if(ph<b.n*b.ms)k='blink'}
+  /* まばたき: 3びょうごとの くぎりで 4わりだけ（3〜15びょうに 1回、 平均 7〜8びょう）。 立ちの 絵に とじた目の コマは 入れない */
+  let bph=0;
+  if(k==='stand'&&ok(M,'blink')){const b=M.blink.m,q=now+x*37,sg=Math.floor(q/3000),h=((sg*2654435761)>>>0)%100;bph=q%3000;if(h<40&&bph<b.n*b.ms)k='blink'}
   if(ps.k!==k)ps={k,t:now};
-  const o=M[k],m=o.m,i=k==='blink'?Math.min(m.n-1,Math.floor(((now+x*37)%4200)/m.ms)):ONCE[k]?Math.min(m.n-1,Math.floor((now-ps.t)/m.ms)):Math.floor(now/m.ms)%m.n;
+  const o=M[k],m=o.m,i=k==='blink'?Math.min(m.n-1,Math.floor(bph/m.ms)):ONCE[k]?Math.min(m.n-1,Math.floor((now-ps.t)/m.ms)):Math.floor(now/m.ms)%m.n;
   const flip=m.face&&m.face!=='front'&&((m.face==='right'&&opt.dir<0)||(m.face==='left'&&opt.dir>0));
   const t=c.getTransform(),s=(t.a||1)/4,fx=x+7,fy=y+32+(opt.dy||0);   // 絵は 1マス＝4ドット
   const W=m.w*s,H=m.h*s,X=Math.round(t.e+fx*(t.a||1)-(flip?m.w-m.fx:m.fx)*s),Y=Math.round(t.f+fy*(t.d||1)-m.fy*s);
