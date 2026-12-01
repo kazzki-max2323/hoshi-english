@@ -124,6 +124,7 @@ const R=[
 /* ===== ラジオの 答え ===== */
 ['x_slowWord',3,F=>{const a=F.rec.filter(e=>e.slow&&e.k>0&&e.kind!=='s');if(!a.length)return null;const e=pickL(a);return {w:e.en,ja:e.j,_lv:e.lv}},v=>goSay(v._lv,v.w)],
 ['x_graduated',3,F=>{const a=F.rec.filter(e=>e.m>0&&e.k>=2&&e.kind!=='s');if(!a.length)return null;const e=pickL(a);return {w:e.en,ja:e.j,_lv:e.lv}},v=>goSay(v._lv,v.w)],
+['x_seasonDeco',3,F=>{const D={xmas:['🎄','ツリー','Christmas tree','クリスマスツリー','ornament','かざりの 玉'],newyear:['🎍','鏡もちと 門松','rice cake','おもち','pine','松'],valentine:['💝','ハートの ふうせん','balloon','ふうせん','heart','ハート'],hanami:['🌸','桜の 木','cherry tree','桜の 木','petal','花びら'],tanabata:['🎋','笹かざり','bamboo','竹','wish','ねがいごと'],summer:['🏮','ちょうちん','lantern','ちょうちん','festival','おまつり'],tsukimi:['🎑','おだんごと すすき','dumpling','だんご','full moon','まんげつ'],halloween:['🎃','かぼちゃ','pumpkin','かぼちゃ','jack-o\'-lantern','かぼちゃの ちょうちん']};const s=typeof curSeason==='function'?curSeason():null,d=s&&D[s];return d?{ico:d[0],deco:d[1],w:d[2],ja:d[3],w2:d[4],ja2:d[5]}:null},null],
 ['x_radioEasy',3,F=>ST.radios.some(r=>r.on)?{}:null,null],   // 2026-11-21 answering is optional: listening only counts nothing
 ['x_weakCount',2,F=>F.weak.length>=4?{n:F.weak.length}:null,()=>['🔁 苦手な ことばを 見る',()=>{MINA.open();setTimeout(()=>{const w=H.panel.querySelector('.mweak');if(w){const f=w.closest('details');if(f)f.open=true}if(w)w.scrollIntoView({behavior:'smooth',block:'center'})},200)}]],
 ['x_weakNone',1,F=>F.answered>=30&&!F.weak.length?{n:F.answered}:null,null],
