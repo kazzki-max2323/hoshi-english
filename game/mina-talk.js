@@ -368,6 +368,12 @@ const MINA_TALK={
   ['smile','{ico} 「{season}の 単語帳」は 本だなの いちばん 上に あるよ'],
   ['think','{season}の 単語、 いまの 季節に 見ると おぼえやすいよ（{n}/{tot}）'],
  ],
+ x_seasonDeco:[
+  ['wow','{ico} たき火の よこの {deco}、 見た？ 英語だと {w}（{ja}）だよ'],
+  ['happy','{ico} 浜辺に {deco}が 出てるよ。 {w2} は 「{ja2}」'],
+  ['smile','{ico} {deco}、 夜に 見ると 灯りが きれいなんだ'],
+  ['think','{ico} {w} って 言いながら {deco}を ながめると おぼえやすいよ'],
+ ],
  x_seasonWord:[
   ['smile','{season}の 英語、 {w} は 「{ja}」だよ'],
   ['happy','{season}と いえば… {w}！ 「{ja}」って 意味'],
