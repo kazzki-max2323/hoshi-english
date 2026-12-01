@@ -116,12 +116,28 @@
    "motions": [
     "stand",
     "blink",
+    "cheer",
     "shy"
    ],
    "en": "A big white T-shirt and a navy skirt. Easy and comfy!",
    "ja": "大きめの 白い Tシャツと 紺の スカート。 らくちんで いい でしょ？",
    "w": "T-shirt",
    "still": true
+  },
+  "apron_bob": {
+   "name": "チェックの エプロン・ボブ",
+   "motions": [
+    "stand",
+    "blink",
+    "wave",
+    "walk",
+    "cheer",
+    "sweep"
+   ],
+   "en": "A checked apron today. Ready to work!",
+   "ja": "きょうは チェックの エプロン。 おしごと モード！",
+   "w": "apron",
+   "rate": 0.4
   }
  },
  "base": "whiteskirt_bob"
