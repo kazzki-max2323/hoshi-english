@@ -139,6 +139,26 @@
    "ja": "きょうは チェックの エプロン。 おしごと モード！",
    "w": "apron",
    "rate": 0.4
+  },
+  "seatee_bob": {
+   "name": "水着の 上に Tシャツと パレオ・ボブ",
+   "motions": [
+    "stand",
+    "blink",
+    "wave",
+    "walk",
+    "cheer",
+    "stretch"
+   ],
+   "en": "Summer beach style! I just came back from the sea.",
+   "ja": "夏の 浜辺スタイル！ 海から もどった ところ。",
+   "w": "sarong",
+   "mon": [
+    6,
+    7,
+    8,
+    9
+   ]
   }
  },
  "base": "whiteskirt_bob"

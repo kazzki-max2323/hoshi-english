@@ -7,7 +7,7 @@
    - localStorage hoshi_mioGif = 'off' で 前の ドット絵、 = '<服>_<髪>' で その 見た目に 固定 */
 (()=>{if(!window.MIO||MIO.gif0)return;
 const BASE='assets/mio/',prev=MIO.draw;MIO.gif0=prev;
-const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',shy:'stand',oops:'stand',happy:'wave'};
+const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',shy:'stand',oops:'stand',happy:'wave'};
 let IDX=null,cur=null,curN=null,fail=false,t0=0;const LK={};   // LK[見た目][動き] = {m: json, im: Image, ok}
 function pref(){try{return localStorage.getItem('hoshi_mioGif')||''}catch(e){return ''}}
 function dayN(){const d=new Date();return d.getFullYear()*400+d.getMonth()*31+d.getDate()}
@@ -36,7 +36,7 @@ function start(){if(IDX||t0)return;t0=Date.now();
 if(window.MIOPX&&MIOPX.look){const lk=MIOPX.look;MIOPX.look=night=>{const id=night&&curN?curN:cur;if(id&&!fail){const L=IDX.looks[id],o=L.pix&&(MIOPX.OUT||[]).concat(MIOPX.SUMMER||[]).find(x=>x.id===L.pix);if(o)return o;
     if(L.en)return Object.assign({},lk(night),{id,n:L.name,en:L.en,ja:L.ja,w:L.w})}return lk(night)}}
 const ok=(M,k)=>M[k]&&M[k].ok===1;
-const ONCE={oops:1,cheer:1,crouch:1};let ps={k:'',t:0};   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
+const ONCE={oops:1,cheer:1,crouch:1,stretch:1};let ps={k:'',t:0};   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
 function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   if(fail||pref()==='off')return prev(c,x,y,pose,f,opt);
   let look=cur;if(opt.night&&curN){loadLook(curN);if(ok(LK[curN],'stand'))look=curN}   // パジャマが 読めるまでは ふだんの 服
@@ -97,3 +97,9 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','ミオさんが しゃがんで 下の たなを ととのえて いたね。 しゃがむは crouch down、 または squat down。 「She crouched down to fix the shelf.」で 「たなを 直そうと しゃがんだ」だよ'],
   ['wink','エプロンの ポケットは apron pocket。 「What is in your apron pocket?」って ミオさんに 聞いて みたら？']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioApron',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='apron_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+/* 12/1 夏の 浜辺スタイル（水着の 上に Tシャツと パレオ。 6〜9月だけ） の ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioSea:[['happy','きょうの ミオさん、 海から もどった ところ みたい。 腰に まく 布は パレオ、 英語では sarong や beach wrap って いうよ'],
+  ['smile','水着の 上に はおる 服は cover-up。 「a cover-up」で 「水着の 上に 着る 服」。 夏の 浜辺らしいね'],
+  ['wink','のびを する ことは stretch。 「Mio is stretching.」で 「ミオさんが のびを して いる」。 体の ストレッチと 同じ ことばだよ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioSea',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='seatee_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
