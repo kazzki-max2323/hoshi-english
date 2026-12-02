@@ -3,7 +3,7 @@
    - 1まい 12問くらい（約5分）。 アルファベットの ならべかえが 中心で、 あいだに 意味・聞きとり・英語で・つづり の 4択
    - まちがえたり 🤔わからない を つかうと、 さいごに ならべかえが 1問 ふえる（3問まで。 失敗は なし）
    - 仕上がった カードは 📖ブックに 自動で 記録（ブックは 図鑑。 カードは 減らない・ブックから 出せない）。 カードは 🏷️売り場へ か 📦倉庫へ
-   - 原石は 浜辺・波うちぎわで 1日 5こ（浜辺の 朝6時に 光る。 タップで ひろう）と ⛏️鉱山で 見つかる 分
+   - 原石は 浜辺か 波うちぎわに 1日 1こ（12/2 5こ→1こ。浜辺の 朝6時に 光る。 タップで ひろう）と ⛏️鉱山で 見つかる 分
    - 練習の あいだは イベントも ミオの わりこみも なし（単語の 習得 いちばん）
    保存は CG の 記録 C.rec().ore = {q:[{id,p,x,src,at}], day, done} */
 (()=>{
@@ -12,7 +12,7 @@ const H=HE,esc=H.esc,C=CG,pickL=a=>a[Math.random()*a.length|0];
 const sf=k=>{try{SFX[k]&&SFX[k]()}catch(e){}};
 const ML=(k,v)=>{try{return MINA.line(k,v||{})}catch(e){return ['smile','']}};
 const LVK=['es','jh','hs','adv'];
-const DAY_N=5,HOLD_MAX=12,EXTRA_MAX=3;
+const DAY_N=1,HOLD_MAX=12,EXTRA_MAX=3;
 const R=()=>{const r=C.rec();if(!r.ore||typeof r.ore!=='object'||!Array.isArray(r.ore.q))r.ore={q:[],day:'',done:0};return r.ore};
 const save=()=>C.save();
 const word=I=>String(I.en).split(',')[0].trim();
@@ -32,17 +32,19 @@ function add(id,src,pol){if(!id||has(id)||!C.info(id))return false;R().q.push({i
 /* 鉱山で 見つかった 原石（game/mine.js）。 単語カードは ここに 来る */
 /* 11/23: 📖ブックに 記録ずみの ことばも 鉱山から 来る（pol=みがくだけ・3問で 売れる カードに） */
 const fromMine=id=>{const I=C.info(id);if(!I||I.k!=='w'||!okWord(I))return false;return add(id,'mine',recd(id))};
-/* ================================================================ 🏖️ 浜辺と 海の 原石（1日 5こ。 砂の 上に 3こ・波うちぎわに 2こ。 タップで ひろう）
+/* ================================================================ 🏖️ 浜辺と 海の 原石（12/2 から 1日 1こ。 砂の 上か 波うちぎわの どちらか。 タップで ひろう）
    その日の 置き場所は O.bs（[{x,y,sea}]、 浜辺の 窓の 中の わりあい）。 ひろったら 消える */
 function shoreY(){try{const d=SCENE.dbg();return (d.shore-d.WT)/d.WH}catch(e){return .6}}
 function makeSpots(){const out=[],far=(x,y)=>out.every(o=>Math.abs(o.x-x)>.1||Math.abs(o.y-y)>.06)&&(ST.radios||[]).every(r=>r.x==null||Math.abs(r.x-x)>.07||Math.abs(r.y-y)>.06);
-  for(let t=0;t<400&&out.length<3;t++){const x=.06+Math.random()*.88,y=.68+Math.random()*.2;let ok=true;try{ok=H.okSpot(x,y)}catch(e){}if(ok&&far(x,y))out.push({x:+x.toFixed(3),y:+y.toFixed(3),sea:0})}
+  const sea=Math.random()<.5;
+  if(!sea)for(let t=0;t<400&&out.length<DAY_N;t++){const x=.06+Math.random()*.88,y=.68+Math.random()*.2;let ok=true;try{ok=H.okSpot(x,y)}catch(e){}if(ok&&far(x,y))out.push({x:+x.toFixed(3),y:+y.toFixed(3),sea:0})}
   for(let t=0;t<200&&out.length<DAY_N;t++){const x=.08+Math.random()*.84,dy=.012+Math.random()*.02;if(far(x,shoreY()-dy))out.push({x:+x.toFixed(3),y:dy,sea:1})}
   return out}
 /* 11/23 新しい 日の 原石は 「朝」に 光る: 日づけが かわっても、 浜辺の 時計が 朝6時を すぎるまでは 前の 日の 残りの まま（0〜6時は ふえない） */
 const MORN=6,gh=()=>{try{return GH()}catch(e){return new Date().getHours()}};
 function spots(){const O=R(),d=C.today();if(O.bday!==d&&(gh()>=MORN||!O.bday)){const first=!O.bday;O.bday=d;O.bs=makeSpots();save();
     if(!first)setTimeout(()=>{if(H.screen==='home')mina('ore_morning',{},.5)},1500)}
+  if(Array.isArray(O.bs)&&O.bs.length>DAY_N){O.bs=O.bs.slice(0,DAY_N);save()}   // 5こ だった 日の 残りも 1こに
   return Array.isArray(O.bs)?O.bs:(O.bs=[])}
 let layer=null;
 function beach(){const w=document.getElementById('window');if(!w)return;
@@ -57,7 +59,7 @@ function pick(i,b){const L=spots(),o=L[i];if(!o)return;
   const id=pickNew();if(!id){H.toast('🪨 もう 原石に なる ことばが ないみたい');return}
   L.splice(i,1);add(id,o.sea?'sea':'beach');save();sf('pickup');
   b.classList.add('got');setTimeout(()=>{layer._k='';beach()},450);
-  const left=L.length;H.toast(`🪨 ${o.sea?'波うちぎわで ':''}原石を ひろった！<small>${left?`きょうは あと ${left}こ ・ `:'きょうの 分は ぜんぶ ・ '}🃏 お店の 作業台で みがこう</small>`,2600);
+  const left=L.length;H.toast(`🪨 ${o.sea?'波うちぎわで ':''}原石を ひろった！<small>${left?`きょうは あと ${left}こ ・ `:'きょうの 分は これで おしまい ・ '}🃏 お店の 作業台で みがこう</small>`,2600);
   const O=R();O.picked=(O.picked||0)+1;save();
   if(O.picked===1)mina('ore_beach',{},1);else if(!left)mina('ore_beachAll',{},.6)}
 setInterval(beach,2500);setTimeout(beach,1200);try{H.on('home',()=>setTimeout(beach,0))}catch(e){}
@@ -187,7 +189,7 @@ const PDONE=[["Shiny again! This one's ready to sell.","またぴかぴか！ �
  ["You remembered it well! A quick polish was enough.","ちゃんと 覚えてましたね！ さっと みがくだけで できた。"],
  ["An old friend from the book. Let's put it on the shelf!","ブックの なじみの ことば。 売り場に ならべましょう！"],
  ["Nice review, boss. Customers will love this one.","いい ふくしゅうでしたね、 店長。 お客さん よろこびますよ。"]];
-const EMPTY=['🏖️ 浜辺や 波うちぎわで 光っている 原石を ひろってこよう（1日 5こ）','⛏️ 鉱山でも 原石が 見つかるよ','いまは お店の ようすを ながめて ひとやすみ'];
+const EMPTY=['🏖️ 浜辺や 波うちぎわで 光っている 原石を ひろってこよう（毎朝 1こ）','⛏️ 鉱山でも 原石が 見つかるよ','いまは お店の ようすを ながめて ひとやすみ'];
 
 /* ================================================================ ミナ先生 */
 Object.assign(MINA_LINES,{
@@ -197,9 +199,9 @@ Object.assign(MINA_LINES,{
  ore_polFirst:[['proud','ブックの ことば 「{w}」を みがいて、 売れる カードに したね。 覚えた ことばの ふくしゅうにも なるよ'],['happy','「{w}」、 ちゃんと 覚えてたね！ 3問で ぴかぴか。 売り場に ならべてみよう']],
  ore_polDone:[['smile','「{w}」も みがけたね。 覚えた ことばを もう一度 さわると、 もっと わすれにくく なるよ'],['happy','「{w}」、 さっと 仕上がったね。 ふくしゅうしながら お店も もうかる！']],
  ore_allDone:[['proud','きょうの 原石、 ぜんぶ 仕上がったね！ よく がんばりました'],['happy','原石 ぜんぶ カードに なった！ あとは お店を ながめて ひとやすみしよう']],
- ore_beach:[['wow','原石を ひろったね！ 浜辺と 波うちぎわに 毎朝 5こ 光ってるよ。 カードショップの 作業台で みがいてね'],['point','ひろった 原石は お店の 作業台へ。 開店前に ひろって、 開店したら みがく。 店長の 1日だね']],
- ore_beachAll:[['happy','きょうの 原石、 ぜんぶ ひろったね！ あとは お店で ゆっくり みがこう'],['smile','5こ ぜんぶ ひろえたね。 あしたの 朝6時ごろ、 また 光りだすよ'],['point','ぜんぶ ひろえたね！ 新しい 原石は あしたの 朝。 夜の あいだは お店で みがこう']],
- ore_morning:[['wow','おはよう！ 浜辺に 新しい 原石が 光ってるよ。 波うちぎわも 見てみて'],['smile','朝の 浜辺、 原石が きらきら してる。 開店前に ひろって おこう'],['happy','新しい 1日だね。 きょうの 原石 5こ、 さがしに 行こう']],
+ ore_beach:[['wow','原石を ひろったね！ 毎朝 1こ、 浜辺か 波うちぎわに 流れついて 光ってるよ。 カードショップの 作業台で みがいてね'],['point','ひろった 原石は お店の 作業台へ。 開店前に ひろって、 開店したら みがく。 店長の 1日だね']],
+ ore_beachAll:[['happy','きょうの 原石、 ひろったね！ あとは お店で ゆっくり みがこう'],['smile','きょうの 1こ、 ちゃんと ひろえたね。 あしたの 朝6時ごろ、 また 流れつくよ'],['point','ひろえたね！ 新しい 原石は あしたの 朝。 夜の あいだは お店で みがこう']],
+ ore_morning:[['wow','おはよう！ 浜辺に 原石が 1こ 流れついたよ。 砂の 上か 波うちぎわ、 どこかな'],['smile','朝の 浜辺、 原石が きらきら してる。 開店前に ひろって おこう'],['happy','新しい 1日だね。 きょうの 原石 1こ、 さがしに 行こう']],
  ore_mine:[['wow','鉱山で 原石を 見つけたね！ お店の 作業台で みがくと カードに なるよ'],['smile','ほった 原石は お店の 作業台へ。 ならべかえで みがいてね']],
  x_ore:[['smile','カードショップに 原石が {n}こ まってるよ。 1つ みがきに 行く？'],['think','作業台の 原石、 1つだけでも みがいてみない？ 5分くらいで カードに なるよ']]});
 const goBench=()=>['🪨 作業台へ',()=>CG.open()];
