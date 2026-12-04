@@ -9,7 +9,7 @@
    - 見えている 所だけ 描く（部屋に 入ると 部屋ぜんぶ、 通路は まわり 1マス）
    - 画面に ないときと スリープ中は 描かない */
 (()=>{
-const MW=30,MH=21,VC=11,VR=9;
+const MW=30,MH=21,VC=9,VR=9,MV=130;
 const R=n=>Math.random()*n|0;
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 let S=null,raf=0;
@@ -70,7 +70,7 @@ function step(dx,dy){if(!S||busy)return;const M=S.M;if(dx<0)M.flip=1;else if(dx>
   const nx=M.px+dx,ny=M.py+dy;
   const m=monAt(M,nx,ny);if(m){stopAuto();return attack(m)}
   if(!walk(M,nx,ny)){bump();stopAuto();return}
-  M.px=nx;M.py=ny;M.turn++;look(M);if(M.turn%2)snd('tap');
+  S.mv={x:M.px,y:M.py,b:Date.now()};M.px=nx;M.py=ny;M.turn++;look(M);if(M.turn%2)snd('tap');
   const seenMon=M.ents.some(e=>e.k==='mon'&&isVis(M,e.x,e.y)&&!e.told);M.ents.forEach(e=>{if(e.k==='mon'&&isVis(M,e.x,e.y))e.told=1});
   if(seenMon)stopAuto();
   S.h.moved&&S.h.moved();
@@ -80,7 +80,7 @@ function step(dx,dy){if(!S||busy)return;const M=S.M;if(dx<0)M.flip=1;else if(dx>
   if(nx===M.sx&&ny===M.sy){stopAuto();busy=true;draw();return S.h.stairs(()=>{busy=false;if(S){draw();after()}})}
   after()}
 /* 12/4 ユーザー「画面を かえずに その場で 戦う」: ぶつかると 1回 こうげき（S.h.attack）→ モンスターの 番 */
-function attack(m){if(!S)return;busy=true;stopAuto();m.awake=true;const M=S.M;if(m.x<M.px)M.flip=1;else if(m.x>M.px)M.flip=0;S.swing=Date.now();draw();
+function attack(m){if(!S)return;busy=true;stopAuto();m.awake=true;const M=S.M;if(m.x<M.px)M.flip=1;else if(m.x>M.px)M.flip=0;S.swing=Date.now();S.sw=[Math.sign(m.x-M.px),Math.sign(m.y-M.py)];draw();
   S.h.attack(m,()=>{if(!S)return;if(m.hp<=0){m.dead=Date.now();setTimeout(()=>{if(S){S.M.ents=S.M.ents.filter(e=>e!==m);draw()}},500)}draw();monTurn()})}
 /* モンスターの 番: 起きていれば 1歩 ちかづく。 となりに いれば こうげき（S.h.defend を 1ぴきずつ） */
 function monTurn(){if(!S)return;const M=S.M,hits=[];busy=true;
@@ -92,7 +92,7 @@ function monTurn(){if(!S)return;const M=S.M,hits=[];busy=true;
     if(d>9)continue;
     const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>walk(M,x,y)&&!monAt(M,x,y)&&!(x===M.px&&y===M.py)&&!thingAt(M,x,y));
     opts.sort((a,b)=>(Math.abs(a[0]-M.px)+Math.abs(a[1]-M.py))-(Math.abs(b[0]-M.px)+Math.abs(b[1]-M.py)));
-    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.x=opts[0][0];e.y=opts[0][1]}}
+    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.mv={x:e.x,y:e.y,b:Date.now()};e.x=opts[0][0];e.y=opts[0][1]}}
   draw();if(hits.length)stopAuto();
   const next=()=>{if(!S)return;const e=hits.shift();if(!e||e.hp<=0){if(e)return next();busy=false;draw();return}
     setTimeout(()=>{if(!S)return;snd('tease');e.atkT=Date.now();draw();S.h.defend(e,next)},200)};
@@ -130,12 +130,18 @@ function key(e){if(!S||!S.c.isConnected)return;const K={ArrowUp:[0,-1],ArrowDown
 function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,rows=S.big?MH:(S.vr=(window.innerHeight||800)<740?7:(window.innerHeight||800)<800?VR:11),T=Math.floor(w/cols),d=Math.min(3,window.devicePixelRatio||1);
   S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d}
 function cam(){if(S.big)return [0,0];const M=S.M;const vr=S.vr||VR,oy=S.q?Math.max(0,Math.min(vr>>1,Math.floor(((vr*S.T-(S.qh||S.T*5))/S.T-1)/2))):(vr>>1);return [Math.max(0,Math.min(MW-VC,M.px-(VC>>1))),Math.max(0,Math.min(MH-vr,M.py-oy))]}
-function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(S.t%((S.fx&&S.fx.length)||(S.M.ents.some(e=>e.dead||e.hitT&&Date.now()-e.hitT<400))?2:6)===0)draw()}
+/* 12/5 なめらかに 歩く: 1マスを MV ミリ秒で すべる。 カメラも いっしょに */
+const ease=k=>k<0?0:k>1?1:1-(1-k)*(1-k);
+function lerpP(o,x,y){if(!o||!o.mv)return [x,y];const k=ease((Date.now()-o.mv.b)/MV);return k>=1?[x,y]:[o.mv.x+(x-o.mv.x)*k,o.mv.y+(y-o.mv.y)*k]}
+function camF(){if(S.big)return [0,0];const M=S.M,[fx,fy]=lerpP(S,M.px,M.py),vr=S.vr||VR,oy=S.q?Math.max(0,Math.min(vr>>1,Math.floor(((vr*S.T-(S.qh||S.T*5))/S.T-1)/2))):(vr>>1);
+  return [Math.max(0,Math.min(MW-VC,fx-(VC>>1))),Math.max(0,Math.min(MH-vr,fy-oy))]}
+const animOn=()=>{const n=Date.now();return (S.mv&&n-S.mv.b<MV+20)||(S.swing&&n-S.swing<260)||S.M.ents.some(e=>e.mv&&n-e.mv.b<MV+20)};
+function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(animOn()){draw();return}if(S.t%((S.fx&&S.fx.length)||(S.M.ents.some(e=>e.dead||e.hitT&&Date.now()-e.hitT<400))?2:6)===0)draw()}
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255;return `rgb(${r*k|0},${g*k|0},${b*k|0})`};
-function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=cam(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
+function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=camF(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
   g.setTransform(d,0,0,d,0,0);g.fillStyle='#07060a';g.fillRect(0,0,T*cols,T*rows);
   let sx=0;if(Date.now()-S.shake<200)sx=(S.t%2?2:-2);g.save();g.translate(sx,0);
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const X=x+cx,Y=y+cy;if(!M.seen[Y]||!M.seen[Y][X])continue;const v=isVis(M,X,Y),k=v?1:.45;
+  const fx0=Math.floor(cx),fy0=Math.floor(cy),sxo=Math.round((cx-fx0)*T)/T,syo=Math.round((cy-fy0)*T)/T;for(let Y=fy0;Y<=fy0+rows;Y++)for(let X=fx0;X<=fx0+cols;X++){if(Y>=MH||X>=MW)continue;const x=X-fx0-sxo,y=Y-fy0-syo;if(!M.seen[Y]||!M.seen[Y][X])continue;const v=isVis(M,X,Y),k=v?1:.45;
     if(M.g[Y][X]){g.fillStyle=shade(((X+Y)&1)?z.rock[0]:z.rock[1],k*(M.g[Y][X]===2?.8:1));g.fillRect(x*T,y*T,T,T);
       if(!S.big&&((X*7+Y*13)%5===0)){g.fillStyle=shade(z.rock[2],k);g.fillRect(x*T+T*.3,y*T+T*.6,T*.12,T*.1)}}
     else{g.fillStyle=shade(z.wall,k);g.fillRect(x*T,y*T,T,T);g.fillStyle=shade(z.wall2,k);g.fillRect(x*T,y*T,T,T*.3)}}
@@ -146,7 +152,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   /* 物 */
   M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;emo(e.ico,e.x,e.y,.7,isVis(M,e.x,e.y)?1:.55)});
   /* モンスター（見えている ときだけ）。 上に もっている ことば */
-  M.ents.forEach(e=>{if(e.k!=='mon'||!isVis(M,e.x,e.y))return;const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
+  M.ents.forEach(e0=>{if(e0.k!=='mon'||!isVis(M,e0.x,e0.y))return;const [ix,iy]=lerpP(e0,e0.x,e0.y),e=Object.create(e0,{x:{value:ix},y:{value:iy}});const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
     const now=Date.now(),fresh=e.atkT&&now-e.atkT<400,hit=e.hitT&&now-e.hitT<350,dead=e.dead?Math.min(1,(now-e.dead)/500):0;
     let ox=0;if(hit)ox=(S.t%2?.12:-.12);if(fresh){const dx=Math.sign(M.px-e.x),dy=Math.sign(M.py-e.y);ox+=dx*.25;g.save();g.translate(0,dy*.25*T)}
     g.save();g.translate(ox*T,0);emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8,1-dead);if(hit){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect((e.x-cx+.1)*T,(e.y-cy+.1)*T,T*.8,T*.8);g.globalAlpha=1}g.restore();if(fresh)g.restore();
@@ -155,7 +161,8 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
     if(!S.big&&e.label){g.font=`bold ${Math.max(9,Math.round(T*.32))}px "Hiragino Sans","Noto Sans JP",sans-serif`;const w=g.measureText(e.label).width+8,X=(e.x-cx+.5)*T,Y=(e.y-cy)*T-1;
       g.fillStyle='#000000c0';g.fillRect(X-w/2,Y-T*.2,w,T*.4);g.fillStyle='#fff6d8';g.textBaseline='middle';g.fillText(e.label,X,Y)}});
   /* じぶん */
-  const PX=(M.px-cx)*T,PY=(M.py-cy)*T;
+  const [pfx,pfy]=lerpP(S,M.px,M.py);let PX=(pfx-cx)*T,PY=(pfy-cy)*T;
+  if(S.swing&&S.sw){const k=(Date.now()-S.swing)/240;if(k<1){const a=Math.sin(Math.PI*Math.min(1,k))*.38*T;PX+=S.sw[0]*a;PY+=S.sw[1]*a}}
   if(minerImg.complete&&minerImg.naturalWidth){const fw=169,fh=213,hh=T*1.15,ww=hh*fw/fh;g.save();g.imageSmoothingEnabled=true;
     if(M.flip){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(minerImg,0,0,fw,fh,PX+T/2-ww*64/fw,PY+T-hh+T*.05,ww,hh);g.restore()}
   else emo('⛏️',M.px,M.py);

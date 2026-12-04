@@ -616,3 +616,21 @@
 @keyframes dmpop{0%{opacity:0;scale:.3}100%{opacity:1;scale:1}}
 @keyframes dmfloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes dmshake{0%,100%{translate:0}30%{translate:-5px}60%{translate:5px}}
+/* 12/5 不思議のダンジョンらしく: 上の ステータス1行・下の メッセージ窓 */
+.dmwrap .dmst{position:absolute;left:50%;transform:translateX(-50%);top:4px;z-index:3;width:min(calc(100% - 12px),436px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:2px 8px;pointer-events:none;color:#fff;font-size:.78rem;white-space:nowrap;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.dmwrap .dmst b{font-size:.95rem;color:#fff;margin:0 1px}
+.dmwrap .dmst b.low{color:#ff7070}
+.dmhpb{display:inline-block;width:46px;height:6px;background:#000a;border:1px solid #fff8;border-radius:3px;margin-left:4px;vertical-align:middle;overflow:hidden}
+.dmhpb i{display:block;height:100%}
+.dmwrap .dgzn{top:30px}
+.dmwrap .dmlog{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:3;width:min(calc(100% - 16px),430px);box-sizing:border-box;background:#0a0814e8;border:2px solid #fff;border-radius:8px;padding:4px 10px;color:#fff;font-size:.8rem;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .35s;text-shadow:none}
+.dmwrap .dmlog.on{opacity:1}
+.dmwrap .dmlog:empty{display:none}
+.dmwrap .dmlog p{margin:0;animation:dmlogin .2s ease-out}
+.dmwrap .dmlog b{color:#ffe08a;margin:0 2px}
+.dmwrap .dmlog em{font-style:normal;color:#9fe0ff;font-weight:700}
+.dmwrap .dmlog em.bad{color:#ff8080}
+.dmwrap:has(.dmql) .dmlog{opacity:0}
+@keyframes dmlogin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.dgmapp .dgtop{display:none}
+.dmwrap:has(.dmql) .dmst{opacity:.35}

@@ -212,13 +212,18 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
 function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;DMAP.addMon(mkMon(pickL(MONS[Math.min(MONS.length-1,zi)]),D.floor))}
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
-    <div class="dmwrap">${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div id="dmbt" class="dmbt" hidden></div></div>
+    <div class="dmwrap"><div class="dmst" id="dmst">${stLine()}</div>${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div class="dmlog" id="dmlog"></div><div id="dmbt" class="dmbt" hidden></div></div>
     <div id="dmctl" class="dmctl"></div>
     ${toolsRow()}</section>`);
   bindTop();
-  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked})}
+  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked});if(!D.map.hi){D.map.hi=1;setTimeout(()=>logm(`地下 <em>${D.floor}</em> 階に ついた。 👾ことばモンスターに ぶつかると こうげき！`),300)}}
 /* 上の 数字（のこりの モンスター・拾った 物） */
-function mapTop(){const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
+/* 12/5 ユーザー「トルネコの 動画に できるだけ 近づけて」: 地図の 上に 階・Lv・HP・おなかの 1行、 下に メッセージ窓 */
+function stLine(){if(!D)return '';const r=php()/pmax();return `<b>B${D.floor}F</b><span>Lv<b>${D.lv}</b></span><span>HP<b class="${r<=.25?'low':''}">${php()}</b>/${pmax()}<i class="dmhpb"><i style="width:${Math.max(0,Math.min(100,r*100))}%;background:${r>.5?'#6ee06e':r>.25?'#ffd24a':'#ff6060'}"></i></i></span><span>🍙<b>${hp()}</b></span><span>🪙<b>${D.got.coins}</b></span>`}
+function logm(t){const L=document.getElementById('dmlog');if(!L)return;const p=document.createElement('p');p.innerHTML=t;L.appendChild(p);while(L.children.length>3)L.firstChild.remove();
+  clearTimeout(L._t);L.classList.add('on');L._t=setTimeout(()=>{L.classList.remove('on');setTimeout(()=>{if(!L.classList.contains('on'))L.innerHTML=''},400)},4200)}
+const mnm=m=>`${m.ico}<b>${esc(m.en)}</b>`;
+function mapTop(){const st=document.getElementById('dmst');if(st&&D)st.innerHTML=stLine();const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
 /* 👾 たたかい: 1問ずつ。 正解で こうげき（2回で たおす）・まちがえると 反撃 */
 /* ================================================================ ⚔️ 戦い（12/4 ユーザー決定）
    - その場で 戦う（地図は そのまま・問題は 十字ボタンの 場所に）
@@ -314,7 +319,7 @@ function bubbleQ(q,from,to,label,kind,lv,cb){const wrap=document.querySelector('
 function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
   const q=C.quiz(id,{type:'mean'});bubbleQ(q,{x:D.map.px,y:D.map.py},m,word(q.I),'atk',lv,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
     const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
-    m.hp-=dm;DMAP.hitMon(m);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?'knock':'tap');
+    m.hp-=dm;DMAP.hitMon(m);logm(ok?`${crit?'かいしんの いちげき！ ':''}${mnm(m)}に <em>${dm}</em> の ダメージ！`:`ことばが ずれた… ${mnm(m)}に <em>${dm}</em> の ダメージ`);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?'knock':'tap');
     qClose();mapTop();
     if(m.hp<=0)return setTimeout(()=>{kill(m);done()},350);
     setTimeout(done,250)})}
@@ -323,6 +328,7 @@ function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt
   const q=C.quiz(id,{type:'rev'});bubbleQ(q,m,{x:D.map.px,y:D.map.py},String(q.I.ja).split(/[、,]/)[0],'def',lv,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
     const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
     qClose();
+    logm(ok?`${mnm(m)}の こうげき！ 🛡️ふせいで <em>${dm}</em> の ダメージ`:`${mnm(m)}の こうげき！ <em class="bad">${dm}</em> の ダメージを うけた`);
     if(ok){DMAP.fx(D.map.px,D.map.py,'🛡️'+dm,'#a0d8ff');setPhp(php()-dm);upd();sf('pickup')}else hurt(dm,'fight');
     if(D.fallen)return;
     if(php()<=0){if(itTake('dscale')){setPhp(pmax());upd();H.toast('🐉 竜の うろこが 光った！<small>HP まんたんで 立ちあがった</small>',3600)}else{D.fallen=1;setTimeout(collapse,900);return}}
@@ -333,9 +339,9 @@ function kill(m){if(!D)return;const f=D.floor,v=3+Math.floor(f*1.5)+Math.floor(M
   let t=`+${m.exp}けいけん 🪙+${v}`;
   if(Math.random()<.18){const id=oreWord(f,true);if(id){D.got.ore.push(id);t+=' 🪨';sf('pickup')}}
   if(Math.random()<.07){D.map.ents.push({k:'thing',x:m.x,y:m.y,t:'gear',ico:'🗡️',g:rollGear(f),shown:1});t+=' 🗡️'}
-  flyTxt(t);
+  flyTxt(t);logm(`${mnm(m)}（${esc(m.ja)}）を たおした！ けいけんち <em>${m.exp}</em>`);
   const G=DG();G.kills=(G.kills||0)+1;save();
-  while(D.exp>=expNeed(D.lv)){D.lv++;D.mhp+=5;setPhp(php()+5);const lv=D.lv;setTimeout(()=>{try{SFX.fanfare(1)}catch(e){}if(D)H.toast(`⬆️ レベル ${lv}！<small>HP ${pmax()} ・ こうげき ${atkP()}</small>`,2600)},500);if(lv===2)tell('lvup')}
+  while(D.exp>=expNeed(D.lv)){D.lv++;D.mhp+=5;setPhp(php()+5);const lv=D.lv;logm(`レベルが <em>${lv}</em> に あがった！`);setTimeout(()=>{try{SFX.fanfare(1)}catch(e){}if(D)H.toast(`⬆️ レベル ${lv}！<small>HP ${pmax()} ・ こうげき ${atkP()}</small>`,2600)},500);if(lv===2)tell('lvup')}
   upd();mapTop()}
 /* 1歩 あるくと: HPが 少し もどる・おなかが 少し へる（0で へとへと＝ぜんぶ もちかえる） */
 function walked(){if(!D)return;D.steps++;
