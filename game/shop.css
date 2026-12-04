@@ -586,3 +586,51 @@
 .dggw{font-size:.85rem}.dggw b{color:#ffe08a}
 .dgit.on{border-color:#ffe08a!important;background:#4a3a1a!important}
 .dghp small{font-size:.75rem;opacity:.9}
+/* 12/5 問題は 地図の 上に かさねる */
+.dmwrap .dmbt{position:absolute;left:50%;transform:translateX(-50%);width:min(calc(100% - 12px),424px);box-sizing:border-box;bottom:6px;z-index:4;max-height:calc(100% - 12px);overflow:auto;background:#1c1630ee;border:2px solid #e8b84a;border-radius:12px;padding:6px 8px;box-shadow:0 -4px 14px #0008}
+.dmwrap .dmbt[hidden]{display:none}
+.dmwrap .dmbt .cgq{background:none!important;border:0!important;padding:2px!important;margin:0!important}
+.dmwrap .dmbt .cgqq{font-size:1.25rem!important;margin:0 0 4px!important}
+.dmwrap .dmbt .cgqc{gap:5px!important}.dmwrap .dmbt .cgqc button{min-height:36px;padding:4px 6px!important}
+.dmwrap .dmbt .cgqf{display:none}
+.dmwrap .dmbt .cgqx p{margin:4px 0;font-size:.8rem}
+.dmwrap .dmhd{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:.78rem;margin-bottom:2px}
+.dmwrap .dmhd .dmbar{width:40px;flex:none}
+.dmwrap .dmbt .cgqt{font-size:.75rem!important;margin:0!important}
+.dmwrap .dmbt .cgqt{display:none}
+.dmwrap .dmbt .cgqq{font-size:1.15rem!important}
+.dmk{font-style:normal;font-size:.68rem;background:#f08a5a;color:#fff;border-radius:6px;padding:0 5px}.dmk.def{background:#4a8ad8}
+/* 12/5 頭の 上の 単語と つぶやきの 答え（わく なし） */
+.dmql{position:absolute;inset:0;z-index:5;pointer-events:none}
+.dmword{position:absolute;transform:translate(-50%,-100%);background:#fff8e6;color:#3a2a18;border:2px solid #e8b84a;border-radius:12px;padding:2px 10px 3px;text-align:center;white-space:nowrap;box-shadow:0 3px 0 #0005;animation:dmpop .3s cubic-bezier(.3,1.6,.5,1) both;text-shadow:none}
+.dmword::after{content:'';position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#e8b84a}
+.dmword em{display:block;font-style:normal;font-size:.62rem;color:#a06a20;line-height:1.2}
+.dmword b{font-size:1.15rem;line-height:1.2}
+.dmword small{display:block;font-size:.55rem;color:#8a7a60;line-height:1}
+.dmword.def{background:#e8f2ff;border-color:#5a9ae0;color:#1c2a48}.dmword.def::after{border-top-color:#5a9ae0}.dmword.def em{color:#3a6ab0}
+.dmql .cgqc{display:contents!important}
+.dmch{position:absolute;pointer-events:auto;min-height:0!important;padding:5px 10px!important;border-radius:16px!important;background:#1c1630e8!important;color:#fff7e6!important;border:2px solid #ffffff55!important;font-size:.9rem!important;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px #0007;animation:dmpop .35s var(--d) cubic-bezier(.3,1.6,.5,1) both,dmfloat 2.4s calc(var(--d) + .4s) ease-in-out infinite;text-shadow:none}
+.dmch.ok{background:#2e9a62!important;border-color:#bff0c8!important;animation:dmpop .3s both;transform:scale(1.12)}
+.dmch.ng{background:#c84a5a!important;animation:dmshake .3s}
+.dmch.gone{opacity:.15;transition:opacity .2s}
+@keyframes dmpop{0%{opacity:0;scale:.3}100%{opacity:1;scale:1}}
+@keyframes dmfloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes dmshake{0%,100%{translate:0}30%{translate:-5px}60%{translate:5px}}
+/* 12/5 不思議のダンジョンらしく: 上の ステータス1行・下の メッセージ窓 */
+.dmwrap .dmst{position:absolute;left:50%;transform:translateX(-50%);top:4px;z-index:3;width:min(calc(100% - 12px),436px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:2px 8px;pointer-events:none;color:#fff;font-size:.78rem;white-space:nowrap;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.dmwrap .dmst b{font-size:.95rem;color:#fff;margin:0 1px}
+.dmwrap .dmst b.low{color:#ff7070}
+.dmhpb{display:inline-block;width:46px;height:6px;background:#000a;border:1px solid #fff8;border-radius:3px;margin-left:4px;vertical-align:middle;overflow:hidden}
+.dmhpb i{display:block;height:100%}
+.dmwrap .dgzn{top:30px}
+.dmwrap .dmlog{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:3;width:min(calc(100% - 16px),430px);box-sizing:border-box;background:#0a0814e8;border:2px solid #fff;border-radius:8px;padding:4px 10px;color:#fff;font-size:.8rem;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .35s;text-shadow:none}
+.dmwrap .dmlog.on{opacity:1}
+.dmwrap .dmlog:empty{display:none}
+.dmwrap .dmlog p{margin:0;animation:dmlogin .2s ease-out}
+.dmwrap .dmlog b{color:#ffe08a;margin:0 2px}
+.dmwrap .dmlog em{font-style:normal;color:#9fe0ff;font-weight:700}
+.dmwrap .dmlog em.bad{color:#ff8080}
+.dmwrap:has(.dmql) .dmlog{opacity:0}
+@keyframes dmlogin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.dgmapp .dgtop{display:none}
+.dmwrap:has(.dmql) .dmst{opacity:.35}
