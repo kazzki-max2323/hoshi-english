@@ -634,3 +634,5 @@
 @keyframes dmlogin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 .dgmapp .dgtop{display:none}
 .dmwrap:has(.dmql) .dmst{opacity:.35}
+/* 12/5 カードショップが 横に はみ出して 左に ずれないように（作業台の 石の 列など） */
+#panel:has(.shmain){overflow-x:hidden}
