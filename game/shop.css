@@ -563,3 +563,15 @@
 .dmhp{font-size:.75rem;letter-spacing:1px;margin-left:6px}.dmfoe .dmja{display:inline;opacity:.8}
 .dmleft{font-style:normal;font-size:.85rem;font-weight:800}
 .dgien{font-style:normal;color:#ffe08a;font-weight:700}
+/* たたかいの 舞台（地図の かわり） */
+.dmbt.dgst{padding:0 0 8px;overflow:hidden}
+.dmbt.dgst .dmfoe,.dmbt.dgst .dgqbox{padding:0 10px}
+.dmbt.dgst .dmfoe{margin:6px 0 4px}
+.dmbt .dgact.dmfi{font-size:3.4rem}
+.dmbt .dgact.dmfi.dga-pop{animation:dgpop .55s cubic-bezier(.3,1.6,.5,1) both,dgbob 2s .6s ease-in-out infinite}
+.dmbt .dgact.dmfi.atk{animation:dmatk .45s}
+.dmbt .dgact.dmfi.dmdie{animation:dmdie .7s forwards}
+@keyframes dmatk{0%{transform:none}40%{transform:translateX(-38px) scale(1.15)}100%{transform:none}}
+@keyframes dmdie{0%{transform:none;opacity:1;filter:brightness(1)}30%{filter:brightness(3)}100%{transform:translateY(-10px) scale(.3) rotate(25deg);opacity:0}}
+.dmwd{position:absolute;right:16%;top:8%;transform:translateX(30%);background:#000c;color:#ffe08a;padding:2px 8px;border-radius:8px;font-size:.95rem;text-shadow:none;white-space:nowrap}
+.dmwrap[hidden]{display:none!important}

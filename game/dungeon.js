@@ -217,19 +217,26 @@ function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
 /* 上の 数字（のこりの モンスター・拾った 物） */
 function mapTop(){const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
 /* 👾 たたかい: 1問ずつ。 正解で こうげき（2回で たおす）・まちがえると 反撃 */
-function fight(m,done){if(!D)return;tell('mon');const bt=$('dmbt'),pad=$('dmctl');if(!bt)return;pad.hidden=true;bt.hidden=false;
-  const hpH=()=>`<span class="dmhp">${'❤️'.repeat(m.hp)}${'🖤'.repeat(Math.max(0,m.max-m.hp))}</span>`;
+function fight(m,done){if(!D)return;tell('mon');const bt=$('dmbt'),pad=$('dmctl'),wrap=document.querySelector('.dmwrap');if(!bt)return;
+  /* 12/4 ユーザー: たたかいの 間は 地図を しまって、 鉱山の 絵の 中で モンスターと 向きあう */
+  pad.hidden=true;if(wrap)wrap.hidden=true;bt.hidden=false;bt.className='dmbt dgst';
+  bt.innerHTML=`<div class="dgstage"><span class="dgact dga-pop dmfi">${m.ico}</span><b class="dmwd">${esc(m.label)}</b></div><div class="dmfoe"></div><div id="dgq" class="dgqbox"></div>`;
+  const stg=bt.querySelector('.dgstage'),fi=bt.querySelector('.dmfi');try{DGART.mount(stg,{f:D.floor,path:D.path,stage:1,pet:D.pet})}catch(e){}
+  try{bt.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}
+  const anim=c=>{if(!fi)return;fi.classList.remove('hit','atk','dga-pop');void fi.offsetWidth;fi.classList.add(c)};
+  const hpH=()=>`<span class="dmhp">${'❤️'.repeat(Math.max(0,m.hp))}${'🖤'.repeat(Math.max(0,m.max-m.hp))}</span>`;
+  const info=()=>{bt.querySelector('.dmfoe').innerHTML=`<p><b>${esc(m.en)}</b> <small class="dmja">${esc(m.ja)}</small>${hpH()}<small>「<b class="en">${esc(m.label)}</b>」の モンスター${m.atk&&!m.t?' が おそってきた！':''}</small></p>`;m.t=1};
   const q=()=>{if(!D||D.fallen||D.tired)return;const id=m.id,I=C.info(id);if(!I){m.hp=0;return end()}
-    bt.innerHTML=`<div class="dmfoe"><span class="dmfi">${m.ico}</span><p><b>${esc(m.en)}</b> <small class="dmja">${esc(m.ja)}</small>${hpH()}<small>「<b class="en">${esc(m.label)}</b>」の モンスター${m.atk&&!m.t?' が おそってきた！':''}</small></p></div><div id="dgq" class="dgqbox"></div>`;m.t=1;
-    askIn($('dgq'),id,ok=>hit(id,ok))};
+    info();askIn($('dgq'),id,ok=>hit(id,ok))};
   const hit=(id,ok)=>{const was=D.qi;D.qi=m.max-m.hp>0?1:0;onAnswer(id,ok);D.qi=was;if(!D||D.fallen||D.tired)return;
-    if(ok){m.hp--;const fi=bt.querySelector('.dmfi');if(fi){fi.classList.remove('hit');void fi.offsetWidth;fi.classList.add('hit')}}
-    setTimeout(()=>{if(!D)return;m.hp<=0?win():q()},ok?600:1000)};
-  const win=()=>{const f=D.floor,v=4+f+Math.floor(Math.random()*4);D.got.coins+=v;let t=`${m.ico} たおした！ 🪙+${v}`;
+    if(ok){m.hp--;try{DGART.hit()}catch(e){}setTimeout(()=>anim('hit'),180);info()}
+    else{anim('atk');stg.classList.remove('bad');void stg.offsetWidth;stg.classList.add('bad')}
+    setTimeout(()=>{if(!D)return;m.hp<=0?win():q()},ok?700:1000)};
+  const win=()=>{anim('dmdie');try{DGART.burst(18,['#ffe080','#fff','#ff9ae0'],150,30)}catch(e){}
+    const f=D.floor,v=4+f+Math.floor(Math.random()*4);D.got.coins+=v;let t=`${m.ico} たおした！ 🪙+${v}`;
     if(window.ORE&&Math.random()<.35&&!ORE.recd(m.id)&&!ORE.has(m.id)&&!D.got.ore.includes(m.id)&&ORE.okWord(C.info(m.id)||{})){D.got.ore.push(m.id);t+=` 🪨「${m.label}」の 原石`;sf('pickup')}else sf('coin');
-    try{DGART.burst(14,['#ffe080','#fff','#ff9ae0'])}catch(e){}
-    const G=DG();G.kills=(G.kills||0)+1;save();flyTxt(t);end()};
-  const end=()=>{bt.hidden=true;bt.innerHTML='';pad.hidden=false;D.qbox=null;mapTop();done()};
+    const G=DG();G.kills=(G.kills||0)+1;save();setTimeout(()=>{if(!D)return;end();flyTxt(t)},750)};
+  const end=()=>{bt.hidden=true;bt.innerHTML='';bt.className='dmbt';pad.hidden=false;if(wrap)wrap.hidden=false;D.qbox=null;mapTop();done()};
   q()}
 const askType=I=>{let t;for(let k=0;k<6;k++){t=pickL(TYPES);if(t!==D.last)break}
   if(t==='listen'&&!ST.sound)t='mean';if(t==='spell'&&!/^[a-z]{3,}$/.test(I.h))t='rev';if(t==='arr'&&!(window.ORE&&ORE.okWord(I)))t='mean';D.last=t;return t};
