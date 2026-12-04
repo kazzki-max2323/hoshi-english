@@ -68,7 +68,7 @@ const nearFloor=(M,x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(w
 let busy=false,auto=null;
 function step(dx,dy){if(!S||busy)return;const M=S.M;if(dx<0)M.flip=1;else if(dx>0)M.flip=0;
   const nx=M.px+dx,ny=M.py+dy;
-  const m=monAt(M,nx,ny);if(m){stopAuto();return meet(m)}
+  const m=monAt(M,nx,ny);if(m){stopAuto();return attack(m)}
   if(!walk(M,nx,ny)){bump();stopAuto();return}
   M.px=nx;M.py=ny;M.turn++;look(M);if(M.turn%2)snd('tap');
   const seenMon=M.ents.some(e=>e.k==='mon'&&isVis(M,e.x,e.y)&&!e.told);M.ents.forEach(e=>{if(e.k==='mon'&&isVis(M,e.x,e.y))e.told=1});
@@ -79,19 +79,24 @@ function step(dx,dy){if(!S||busy)return;const M=S.M;if(dx<0)M.flip=1;else if(dx>
   if(t){stopAuto();busy=true;draw();return S.h.tile(t,()=>{busy=false;if(!S)return;if(t.gone)M.ents=M.ents.filter(e=>e!==t);else t.shown=1;draw();after()})}
   if(nx===M.sx&&ny===M.sy){stopAuto();busy=true;draw();return S.h.stairs(()=>{busy=false;if(S){draw();after()}})}
   after()}
-function meet(m){if(!S)return;busy=true;stopAuto();m.awake=true;draw();S.h.meet(m,()=>{busy=false;if(!S)return;if(m.hp<=0)S.M.ents=S.M.ents.filter(e=>e!==m);draw()})}
-/* モンスターの 番: 起きていれば 1歩 ちかづく。 となりに 来たら たたかい */
-function monTurn(){const M=S.M;let hit=null;
+/* 12/4 ユーザー「画面を かえずに その場で 戦う」: ぶつかると 1回 こうげき（S.h.attack）→ モンスターの 番 */
+function attack(m){if(!S)return;busy=true;stopAuto();m.awake=true;const M=S.M;if(m.x<M.px)M.flip=1;else if(m.x>M.px)M.flip=0;S.swing=Date.now();draw();
+  S.h.attack(m,()=>{if(!S)return;if(m.hp<=0){m.dead=Date.now();setTimeout(()=>{if(S){S.M.ents=S.M.ents.filter(e=>e!==m);draw()}},500)}draw();monTurn()})}
+/* モンスターの 番: 起きていれば 1歩 ちかづく。 となりに いれば こうげき（S.h.defend を 1ぴきずつ） */
+function monTurn(){if(!S)return;const M=S.M,hits=[];busy=true;
   for(const e of M.ents){if(e.k!=='mon'||e.hp<=0)continue;
     const d=Math.abs(e.x-M.px)+Math.abs(e.y-M.py);
     if(!e.awake){if(isVis(M,e.x,e.y)&&(d<=2||Math.random()<.25))e.awake=true;continue}
-    if(d===1){hit=hit||e;continue}
+    if(e.sleep>0){e.sleep--;continue}
+    if(d===1){hits.push(e);continue}
     if(d>9)continue;
     const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>walk(M,x,y)&&!monAt(M,x,y)&&!(x===M.px&&y===M.py)&&!thingAt(M,x,y));
     opts.sort((a,b)=>(Math.abs(a[0]-M.px)+Math.abs(a[1]-M.py))-(Math.abs(b[0]-M.px)+Math.abs(b[1]-M.py)));
-    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.x=opts[0][0];e.y=opts[0][1]}
-    if(Math.abs(e.x-M.px)+Math.abs(e.y-M.py)===1&&isVis(M,e.x,e.y))hit=hit||e}
-  draw();if(hit){stopAuto();setTimeout(()=>{if(S&&!busy){snd('tease');hit.atk=Date.now();meet(hit)}},220)}}
+    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.x=opts[0][0];e.y=opts[0][1]}}
+  draw();if(hits.length)stopAuto();
+  const next=()=>{if(!S)return;const e=hits.shift();if(!e||e.hp<=0){if(e)return next();busy=false;draw();return}
+    setTimeout(()=>{if(!S)return;snd('tease');e.atkT=Date.now();draw();S.h.defend(e,next)},200)};
+  next()}
 function bump(){if(!S)return;S.shake=Date.now();draw()}
 /* タップした マスへ 歩く（見えた 道だけ・モンスターは よける） */
 function goTo(tx,ty){const M=S.M;if(!M.seen[ty]||!M.seen[ty][tx]||!walk(M,tx,ty))return;
@@ -125,7 +130,7 @@ function key(e){if(!S||!S.c.isConnected)return;const K={ArrowUp:[0,-1],ArrowDown
 function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,rows=S.big?MH:(S.vr=(window.innerHeight||800)<740?7:VR),T=Math.floor(w/cols),d=Math.min(3,window.devicePixelRatio||1);
   S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d}
 function cam(){if(S.big)return [0,0];const M=S.M;const vr=S.vr||VR;return [Math.max(0,Math.min(MW-VC,M.px-(VC>>1))),Math.max(0,Math.min(MH-vr,M.py-(vr>>1)))]}
-function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(S.t%6===0)draw()}
+function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(S.t%((S.fx&&S.fx.length)||(S.M.ents.some(e=>e.dead||e.hitT&&Date.now()-e.hitT<400))?2:6)===0)draw()}
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255;return `rgb(${r*k|0},${g*k|0},${b*k|0})`};
 function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=cam(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
   g.setTransform(d,0,0,d,0,0);g.fillStyle='#07060a';g.fillRect(0,0,T*cols,T*rows);
@@ -142,7 +147,10 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;emo(e.ico,e.x,e.y,.7,isVis(M,e.x,e.y)?1:.55)});
   /* モンスター（見えている ときだけ）。 上に もっている ことば */
   M.ents.forEach(e=>{if(e.k!=='mon'||!isVis(M,e.x,e.y))return;const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
-    const fresh=e.atk&&Date.now()-e.atk<400;emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8);
+    const now=Date.now(),fresh=e.atkT&&now-e.atkT<400,hit=e.hitT&&now-e.hitT<350,dead=e.dead?Math.min(1,(now-e.dead)/500):0;
+    let ox=0;if(hit)ox=(S.t%2?.12:-.12);if(fresh){const dx=Math.sign(M.px-e.x),dy=Math.sign(M.py-e.y);ox+=dx*.25;g.save();g.translate(0,dy*.25*T)}
+    g.save();g.translate(ox*T,0);emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8,1-dead);if(hit){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect((e.x-cx+.1)*T,(e.y-cy+.1)*T,T*.8,T*.8);g.globalAlpha=1}g.restore();if(fresh)g.restore();
+    if(e.max&&e.hp<e.max&&e.hp>0&&!S.big){const X=(e.x-cx+.12)*T,Y=(e.y-cy+.92)*T;g.fillStyle='#000a';g.fillRect(X,Y,T*.76,T*.09);g.fillStyle=e.hp/e.max>.4?'#6ee06e':'#ff7070';g.fillRect(X,Y,T*.76*e.hp/e.max,T*.09)}
     if(!e.awake&&!S.big){g.fillStyle='#cfe0ff';g.font=`bold ${Math.round(T*.3)}px sans-serif`;g.fillText('z',(e.x-cx+.85)*T,(e.y-cy+.15)*T)}
     if(!S.big&&e.label){g.font=`bold ${Math.max(9,Math.round(T*.32))}px "Hiragino Sans","Noto Sans JP",sans-serif`;const w=g.measureText(e.label).width+8,X=(e.x-cx+.5)*T,Y=(e.y-cy)*T-1;
       g.fillStyle='#000000c0';g.fillRect(X-w/2,Y-T*.2,w,T*.4);g.fillStyle='#fff6d8';g.textBaseline='middle';g.fillText(e.label,X,Y)}});
@@ -152,9 +160,13 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
     if(M.flip){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(minerImg,0,0,fw,fh,PX+T/2-ww*64/fw,PY+T-hh+T*.05,ww,hh);g.restore()}
   else emo('⛏️',M.px,M.py);
   if(S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(PX,PY,T,T)}
+  if(S.hurtT&&Date.now()-S.hurtT<300){g.globalAlpha=.45;g.fillStyle='#ff3040';g.fillRect(PX,PY,T,T);g.globalAlpha=1}
+  /* うかぶ 数字 */
+  const now=Date.now();S.fx=(S.fx||[]).filter(f=>now-f.b<1000);S.fx.forEach(f=>{const k=(now-f.b)/1000;g.globalAlpha=1-k*k;g.font=`900 ${Math.round(T*.5)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    const X=(f.x-cx+.5)*T,Y=(f.y-cy+.2-k*.7)*T;g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.txt,X,Y);g.fillStyle=f.col;g.fillText(f.txt,X,Y);g.globalAlpha=1});
   g.restore()}
 
-window.DMAP={gen,mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
+window.DMAP={gen,fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
   cur:()=>S&&S.M,busy:b=>{busy=b},addMon:m=>{if(!S)return;const M=S.M,rs=M.rooms.filter(r=>r!==M.rooms[M.rm[M.py][M.px]]);const r=rs.length?pickR(rs):M.rooms[0];for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!monAt(M,x,y)&&!thingAt(M,x,y)&&!(x===M.px&&y===M.py)){M.ents.push(Object.assign({k:'mon',x,y,awake:true,hp:2,max:2},m));break}}draw()},
   mons:()=>S?S.M.ents.filter(e=>e.k==='mon'&&e.hp>0):[],dir:(x,y,tx,ty)=>{const dx=tx-x,dy=ty-y;return Math.abs(dx)>=Math.abs(dy)?(dx>0?'east':'west'):(dy>0?'south':'north')}};
 })();

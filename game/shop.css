@@ -575,3 +575,14 @@
 @keyframes dmdie{0%{transform:none;opacity:1;filter:brightness(1)}30%{filter:brightness(3)}100%{transform:translateY(-10px) scale(.3) rotate(25deg);opacity:0}}
 .dmwd{position:absolute;right:16%;top:8%;transform:translateX(30%);background:#000c;color:#ffe08a;padding:2px 8px;border-radius:8px;font-size:.95rem;text-shadow:none;white-space:nowrap}
 .dmwrap[hidden]{display:none!important}
+/* 12/4 その場で 戦う（問題は 十字ボタンの 場所） */
+.dmbt{padding:6px 8px}
+.dmhd{font-size:.82rem;line-height:1.4;margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.dmhd .en{color:#ffe08a}
+.dmlv{margin-left:auto;font-style:normal;font-size:.7rem;background:#ffffff22;border-radius:8px;padding:0 6px}
+.dmbar{display:inline-block;width:54px;height:7px;background:#0008;border-radius:4px;overflow:hidden;vertical-align:middle}
+.dmbar i{display:block;height:100%;background:#6ee06e}
+.dmbt .cgq{padding:6px!important}.dmbt .cgqq{margin:2px 0 6px!important}.dmbt .cgqc button{min-height:40px}
+.dggw{font-size:.85rem}.dggw b{color:#ffe08a}
+.dgit.on{border-color:#ffe08a!important;background:#4a3a1a!important}
+.dghp small{font-size:.75rem;opacity:.9}

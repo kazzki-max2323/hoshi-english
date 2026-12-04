@@ -18,12 +18,14 @@ const DG=()=>{const r=C.rec();if(!r.dg||typeof r.dg!=='object')r.dg={best:0,ck:{
 const save=()=>C.save();
 const HPMAX=80;
 /* 11/22: 下の 階へ 進むだけで ❤が へる（深いほど 多い）。 休憩所の たき火は 少しだけ */
-const stepCost=f=>Math.min(12,4+Math.floor(f/6));
+const stepCost=f=>3;
 /* 11/24 ユーザー「体力が 全然 へらない」: つるはしを ふるう（1問 答える）たびに ❤ -2（まちがいは いつもの ダメージだけ）。
    1階 ≒ 10問＋階段 ≒ ❤25 → まんたん 80 で 1回 5〜10分 くらい。 ほる つかれで ❤0 に なったら たおれずに 「へとへと」で ぜんぶ もちかえる */
 const DIG=2;
 const hp=()=>{try{return FOOD.hp()}catch(e){return D?D.hp0:HPMAX}};
 const setHp=n=>{try{FOOD.setHp(n)}catch(e){if(D)D.hp0=n}};
+/* 12/4 ユーザー決定: ❤（FOOD.hp）は 「🍙おなか」。 歩くと へる・食べ物で もどる。 戦いの HP は 鉱山の 中だけ（D.hp・歩くと 回復・レベルで ふえる） */
+const php=()=>D?D.hp:0,pmax=()=>D?D.mhp:20,setPhp=n=>{if(D)D.hp=Math.max(0,Math.min(pmax(),Math.round(n)))};
 const word=I=>String(I.en).split(',')[0].trim();
 /* 12/4: 区切りは 5階ごと（地下5階 15コイン・10階 30…）。 前は 100階ごとで ほぼ とどかなかった */
 const CKS=5;const ckCost=f=>f*3;
@@ -38,7 +40,7 @@ const DG_ITEMS={
  okey:{ico:'🗝️',n:'さびた かぎ',s:'かぎの 扉・宝箱が あけられる（かぎで あけた 宝箱は ミミックに ならない）',r:1},
  ladder:{ico:'🪜',n:'なわばしご',s:'いまの 階を とばして 下の 階へ（その 階の 宝は なし）',r:3},
  firefly:{ico:'🫙',n:'ほたるの びん',s:'いまの 問題の まちがいを 2つ 消す（えらぶ 問題で）',r:1},
- potion:{ico:'🧪',n:'元気の くすり',s:'❤ +40',r:1},
+ potion:{ico:'🧪',n:'元気の くすり',s:'HP +30',r:1},
  charm:{ico:'🧿',n:'しあわせの お守り',s:'この 階は できごとが 多く、 わなが 半分に',r:2},
  /* 11/23 ユーザー「鉱山の アイテムが いまいち」: 使いどころを 考える アイテムを 追加 */
  bomb:{ico:'💣',n:'ばくだん',s:'分かれ道で つかう。 かべを ふきとばして わなの ない 「かくし部屋」へ',r:2},
@@ -119,7 +121,7 @@ function open(){const G=DG(),h=hp();
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
     ${(()=>{const k=G.emma||0;return `<div class="dgsprog"><b>📖 エマの 冒険</b><span>${STORY.map((S,i)=>`<i class="${i<k?'ok':''}">${i<k?S.ico:'・'}</i>`).join('')}</span><small>${k>=STORY.length?'🏅 星の 探検家（クリア）':`つぎ: ${esc(STORY[k].t)} ・ 地下${STORY[k].at}階より 下`}</small></div>`})()}
     ${window.FOOD?FOOD.mineBox():''}
-    <button id="dggo" class="mngo" ${h>0?'':'disabled'}><span class="mngoi">⛏️</span><span class="mngot2">地下1階から</span><small>❤${h}</small></button>
+    <button id="dggo" class="mngo" ${h>0?'':'disabled'}><span class="mngoi">⛏️</span><span class="mngot2">地下1階から</span><small>🍙おなか ${h}</small></button>
     ${cks.slice(-3).map(f=>`<button class="dgck sub" data-ck="${f}" ${h>0?'':'disabled'}>🪜 地下${f}階から <b>🪙${ckCost(f)}</b></button>`).join('')}
     ${bagLine()}
     <details class="shmore"><summary>鉱山の しくみ</summary><ol class="mncs">
@@ -148,7 +150,7 @@ const bagLine=()=>{const L=Object.keys(DG_ITEMS).filter(itN);return L.length?`<p
 const bindBag=()=>H.panel.querySelectorAll('[data-ite]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=DG_ITEMS[b.dataset.ite];sf('pop');H.toast(`${t.ico} <b>${esc(t.n)}</b> ×${itN(b.dataset.ite)}<small>${esc(t.s)}<br>${window.MICO?MICO()+' ':''}鉱山の 中で 🎒から いつでも つかえるよ</small>`,4200)});
 
 function start(f){try{SHOP.leave()}catch(e){}const G=DG();G.runs++;save();
-  D={floor:f,from:f,path:null,ws:[],wi:0,qi:0,last:'',got:{coins:0,gems:{},ore:[],cards:[],it:{}},b:{guard:0,luck:0,feather:0,see:0,charm:0,mag:0,clover:0,twin:0,beads:0,gpick:0,orb:0},pre:null,st:'',zi:null,pet:null,vault:0,bossAt:0,brk:0,seenW:[],combo:0,cmax:0,q:0,ok:0,miss:0,missed:[],events:[],alive:true};
+  D={hp:30,mhp:30,lv:1,exp:0,steps:0,floor:f,from:f,path:null,ws:[],wi:0,qi:0,last:'',got:{coins:0,gems:{},ore:[],cards:[],it:{},gear:[]},b:{guard:0,luck:0,feather:0,see:0,charm:0,mag:0,clover:0,twin:0,beads:0,gpick:0,orb:0},pre:null,st:'',zi:null,pet:null,vault:0,bossAt:0,brk:0,seenW:[],combo:0,cmax:0,q:0,ok:0,miss:0,missed:[],events:[],alive:true};
   try{RECENT.add('mine0',{})}catch(e){}
   branch()}
 
@@ -192,13 +194,14 @@ const HIDE=/^(trap|flood|rush|ghost|echo)$/;
 function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI(f):0;
   const nM=Math.min(6,3+(f>=4)+(f>=12)+(f>=25)),ws=[...words5(f),...words5(f)].slice(0,nM);D.ws=ws.slice();
   const MZ=MONS[Math.min(MONS.length-1,zi)];
-  const mons=ws.map(id=>{const I=C.info(id),m=pickL(MZ);return {id,label:I?word(I):id,ico:m[0],en:m[1],ja:m[2],hp:2}});
+  const mons=ws.map(id=>mkMon(pickL(MZ),f));
   const things=[];const add=(t,hid)=>{const ic=t==='mapsign'?'📜':(EVN[t]||['❔'])[0];things.push({t,ico:t==='item'?'✨':ic,hid:hid||HIDE.test(t)})};
   /* 見どころ 1つ（エマの お話が あれば それ）＋ 小さな できごと */
   add(bigRoll());
   const nE=Math.round(2+p.ev*4)+(p.hid?2:0);for(let i=0;i<nE;i++){const k=roll()||pickL(SMALL);add(k)}
   if(!p.hid)for(let i=0;i<1+(Math.random()<.5);i++)add('mapsign');
   if(Math.random()<p.trap*1.5)add('trap',1);
+  if(Math.random()<.5+(p.tr-1)*.2)things.push({t:'gear',ico:'🗡️',g:rollGear(f)});
   D.map=DMAP.gen({f,zone:window.DGART?DGART.ZONES[zi]:null,mons,things});D.mapF=f;
   const newZ=D.zi!=null&&zi!==D.zi;D.zi=zi;
   mapScreen();
@@ -206,38 +209,113 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
   if(D.b.seeMap){D.b.seeMap=0;const M=D.map;M.stairSeen=1;DMAP.draw();H.toast('🕯️ 階段の 場所が わかった！',2000)}
   if(newZ){try{SFX.fanfare(1)}catch(e){}tell('z'+zi)}
   const G=DG();if(!G.mapTold){G.mapTold=1;save();const [,tx]=ML('dg_map');if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,7000),700)}}
-function addWordMon(){if(!D)return;const id=words5(D.floor)[0],I=C.info(id),zi=window.DGART?DGART.zoneI(D.floor):0,m=pickL(MONS[Math.min(MONS.length-1,zi)]);if(!I)return;D.ws.push(id);DMAP.addMon({id,label:word(I),ico:m[0],en:m[1],ja:m[2]})}
+function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;DMAP.addMon(mkMon(pickL(MONS[Math.min(MONS.length-1,zi)]),D.floor))}
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
     <div class="dmwrap">${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div></div>
     <div id="dmctl" class="dmctl"></div><div id="dmbt" class="dmbt" hidden></div>
     ${toolsRow()}</section>`);
   bindTop();
-  DMAP.mount($('dmap'),$('dmctl'),D.map,{meet:fight,tile:onTile,stairs:onStairs,moved:mapTop})}
+  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked})}
 /* 上の 数字（のこりの モンスター・拾った 物） */
 function mapTop(){const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
 /* 👾 たたかい: 1問ずつ。 正解で こうげき（2回で たおす）・まちがえると 反撃 */
-function fight(m,done){if(!D)return;tell('mon');const bt=$('dmbt'),pad=$('dmctl'),wrap=document.querySelector('.dmwrap');if(!bt)return;
-  /* 12/4 ユーザー: たたかいの 間は 地図を しまって、 鉱山の 絵の 中で モンスターと 向きあう */
-  pad.hidden=true;if(wrap)wrap.hidden=true;bt.hidden=false;bt.className='dmbt dgst';
-  bt.innerHTML=`<div class="dgstage"><span class="dgact dga-pop dmfi">${m.ico}</span><b class="dmwd">${esc(m.label)}</b></div><div class="dmfoe"></div><div id="dgq" class="dgqbox"></div>`;
-  const stg=bt.querySelector('.dgstage'),fi=bt.querySelector('.dmfi');try{DGART.mount(stg,{f:D.floor,path:D.path,stage:1,pet:D.pet})}catch(e){}
-  try{bt.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}
-  const anim=c=>{if(!fi)return;fi.classList.remove('hit','atk','dga-pop');void fi.offsetWidth;fi.classList.add(c)};
-  const hpH=()=>`<span class="dmhp">${'❤️'.repeat(Math.max(0,m.hp))}${'🖤'.repeat(Math.max(0,m.max-m.hp))}</span>`;
-  const info=()=>{bt.querySelector('.dmfoe').innerHTML=`<p><b>${esc(m.en)}</b> <small class="dmja">${esc(m.ja)}</small>${hpH()}<small>「<b class="en">${esc(m.label)}</b>」の モンスター${m.atk&&!m.t?' が おそってきた！':''}</small></p>`;m.t=1};
-  const q=()=>{if(!D||D.fallen||D.tired)return;const id=m.id,I=C.info(id);if(!I){m.hp=0;return end()}
-    info();askIn($('dgq'),id,ok=>hit(id,ok))};
-  const hit=(id,ok)=>{const was=D.qi;D.qi=m.max-m.hp>0?1:0;onAnswer(id,ok);D.qi=was;if(!D||D.fallen||D.tired)return;
-    if(ok){m.hp--;try{DGART.hit()}catch(e){}setTimeout(()=>anim('hit'),180);info()}
-    else{anim('atk');stg.classList.remove('bad');void stg.offsetWidth;stg.classList.add('bad')}
-    setTimeout(()=>{if(!D)return;m.hp<=0?win():q()},ok?700:1000)};
-  const win=()=>{anim('dmdie');try{DGART.burst(18,['#ffe080','#fff','#ff9ae0'],150,30)}catch(e){}
-    const f=D.floor,v=4+f+Math.floor(Math.random()*4);D.got.coins+=v;let t=`${m.ico} たおした！ 🪙+${v}`;
-    if(window.ORE&&Math.random()<.35&&!ORE.recd(m.id)&&!ORE.has(m.id)&&!D.got.ore.includes(m.id)&&ORE.okWord(C.info(m.id)||{})){D.got.ore.push(m.id);t+=` 🪨「${m.label}」の 原石`;sf('pickup')}else sf('coin');
-    const G=DG();G.kills=(G.kills||0)+1;save();setTimeout(()=>{if(!D)return;end();flyTxt(t)},750)};
-  const end=()=>{bt.hidden=true;bt.innerHTML='';bt.className='dmbt';pad.hidden=false;if(wrap)wrap.hidden=false;D.qbox=null;mapTop();done()};
-  q()}
+/* ================================================================ ⚔️ 戦い（12/4 ユーザー決定）
+   - その場で 戦う（地図は そのまま・問題は 十字ボタンの 場所に）
+   - 攻撃＝和訳（英語 → 日本語）。 ことばの レベルは 武器の 強さ＋相手の 強さ。 まちがえても 1/3 くらい 当たる
+   - 防御＝英訳（日本語 → 英語）。 レベルは 相手の 強さ。 正解でも 1/3 くらい くらう。 盾で へる
+   - HPは 鉱山の 中だけ。 たおすと 経験値 → レベルアップで HPと 力が 上がる（帰ると Lv1） */
+const mStr=f=>1+f/5;
+const mkMon=(m,f)=>{const k=.8+Math.random()*.45,st=mStr(f),hp=Math.round((6+f*2)*k);return {ico:m[0],en:m[1],ja:m[2],str:st*k,hp,max:hp,atk:Math.max(2,Math.round((2+f*.8)*k)),exp:Math.round((3+f*1.5)*k)}};
+const lvOf=sc=>sc<3?'es':sc<5.5?'jh':sc<8?'hs':'adv';
+const LVJ={es:'小学',jh:'中学',hs:'高校',adv:'ハイレベル'};
+const expNeed=l=>5*l*(l+1);
+/* 🗡️🛡️ 装備（英語の 名前。 強い 武器ほど 攻撃の 問題が むずかしい） */
+const WEAPONS=[
+ {id:'club',en:'Wooden Club',ja:'木の こんぼう',v:2,t:0,w:[['wooden','木の'],['club','こんぼう']]},
+ {id:'saxe',en:'Stone Axe',ja:'石の おの',v:3,t:1,w:[['stone','石'],['axe','おの']]},
+ {id:'bsword',en:'Bronze Sword',ja:'青銅の 剣',v:5,t:2,w:[['bronze','青銅'],['sword','剣']]},
+ {id:'ipick',en:'Iron Pickaxe',ja:'鉄の つるはし',v:6,t:2,w:[['iron','鉄'],['pickaxe','つるはし']]},
+ {id:'isword',en:'Iron Sword',ja:'鉄の 剣',v:7,t:3,w:[['iron','鉄'],['sword','剣']]},
+ {id:'sspear',en:'Silver Spear',ja:'銀の やり',v:9,t:4,w:[['silver','銀'],['spear','やり']]},
+ {id:'ghammer',en:'Golden Hammer',ja:'金の ハンマー',v:11,t:5,w:[['golden','金の'],['hammer','ハンマー']]},
+ {id:'csword',en:'Crystal Sword',ja:'水晶の 剣',v:13,t:6,w:[['crystal','水晶'],['sword','剣']]},
+ {id:'dsword',en:'Dragon Sword',ja:'竜の 剣',v:16,t:7,w:[['dragon','竜'],['sword','剣']]}];
+const SHIELDS=[
+ {id:'wshield',en:'Wooden Shield',ja:'木の 盾',v:2,t:0,w:[['wooden','木の'],['shield','盾']]},
+ {id:'lshield',en:'Leather Shield',ja:'革の 盾',v:3,t:1,w:[['leather','革'],['shield','盾']]},
+ {id:'bshield',en:'Bronze Shield',ja:'青銅の 盾',v:5,t:2,w:[['bronze','青銅'],['shield','盾']]},
+ {id:'ishield',en:'Iron Shield',ja:'鉄の 盾',v:7,t:3,w:[['iron','鉄'],['shield','盾']]},
+ {id:'sshield',en:'Silver Shield',ja:'銀の 盾',v:9,t:4,w:[['silver','銀'],['shield','盾']]},
+ {id:'gshield',en:'Golden Shield',ja:'金の 盾',v:11,t:5,w:[['golden','金の'],['shield','盾']]},
+ {id:'cshield',en:'Crystal Shield',ja:'水晶の 盾',v:13,t:6,w:[['crystal','水晶'],['shield','盾']]},
+ {id:'dshield',en:'Dragon Shield',ja:'竜の 盾',v:16,t:7,w:[['dragon','竜'],['shield','盾']]}];
+const gdef=g=>(g.k==='w'?WEAPONS:SHIELDS).find(x=>x.id===g.id);
+const gname=g=>{const d=gdef(g);return d?d.en+(g.p?` +${g.p}`:''):''};
+function rollGear(f){const k=Math.random()<.5?'w':'s',L=k==='w'?WEAPONS:SHIELDS,mt=Math.min(7,1+Math.floor(f/4));let t=Math.floor(Math.random()*(mt+1));if(Math.random()<.5)t=Math.floor(t/2);
+  const c=L.filter(x=>x.t===t),d=c.length?pickL(c):L[0];const r=Math.random();return {k,id:d.id,p:r<.6?0:r<.88?1:r<.97?2:3}}
+const GR=()=>{const G=DG();G.gear=G.gear||[];G.eq=G.eq||{};return G};
+const eqOf=k=>{const G=GR(),u=G.eq[k];return u?G.gear.find(g=>g.u===u)||null:null};
+const wpn=()=>eqOf('w'),shd=()=>eqOf('s');
+const atkP=()=>2+(D?D.lv:1)+(wpn()?gdef(wpn()).v+wpn().p:0);
+const defP=()=>(shd()?gdef(shd()).v+shd().p:0)+Math.floor((D?D.lv:1)/2);
+const wTier=()=>wpn()?gdef(wpn()).t+Math.floor(wpn().p/2):0;
+function gearAdd(g){const G=GR();g.u=Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.gear.push(g);save();return g}
+function gearRows(){const G=GR();if(!G.gear.length)return '';
+  return `<p class="dglbl">⚔️ そうび（タップで つける・はずす）</p>${G.gear.map(g=>{const d=gdef(g),on=G.eq[g.k]===g.u;return d?`<button class="dgit ${on?'on':''}" data-gu="${g.u}"><span>${g.k==='w'?'🗡️':'🛡️'}</span><b>${esc(gname(g))}${on?' ✔ そうび中':''}</b><small><i class="dgien">${esc(d.ja)}</i> ${g.k==='w'?'こうげき':'まもり'} ${d.v+g.p}${g.k==='w'&&d.t?` ・ 問題 むずかしさ +${d.t}`:''}</small></button>`:''}).join('')}`}
+function bindGear(o){o.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>{const G=GR(),g=G.gear.find(x=>x.u===b.dataset.gu);if(!g)return;G.eq[g.k]=G.eq[g.k]===g.u?null:g.u;save();sf('pickup');C.closeOv();bag();try{mapTop()}catch(e){}})}
+/* 拾った 装備: 英語の 名前と その 単語の いみ */
+function gearFound(t,go){const g=t.g,d=gdef(g);tell('gear');try{H.say('es',d.en)}catch(e){}
+  const cur=eqOf(g.k),cd=cur&&gdef(cur);
+  card(g.k==='w'?'🗡️':'🛡️',`<span class="en">${esc(gname(g))}</span>`,`<p class="dggw">${d.w.map(([e,j])=>`<b>${esc(e)}</b>＝${esc(j)}`).join(' ・ ')}</p><p>${esc(d.ja)}${g.p?` ＋${g.p}`:''} ・ ${g.k==='w'?'こうげき':'まもり'} <b>${d.v+g.p}</b>${cd?` <small>（いま: ${cd.v+cur.p}）</small>`:''}</p>${g.k==='w'?`<p class="dghint">強い 武器ほど 大ダメージ。 でも こうげきの 問題も むずかしく なる</p>`:'<p class="dghint">強い 盾ほど うける ダメージが へる</p>'}`,
+    [['⚔️ そうびする',()=>{const n=gearAdd(g);D.got.gear.push(n.u);GR().eq[g.k]=n.u;save();sf('pickup');mapTop();go()}],['🎒 しまう',()=>{const n=gearAdd(g);D.got.gear.push(n.u);mapTop();go()},'sub']])}
+/* ことばを えらぶ（レベル・さいきん 出した ものは さける・まちがえた ことばは ときどき もう一度） */
+function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-12));
+  if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>!rec.has(id)&&C.info(id));if(m.length){const id=pickL(m);qLog(id);return id}}
+  let pool=C.W.filter(c=>c.lv===lv&&c.ja&&!rec.has(c.id));if(!pool.length)pool=C.W.filter(c=>c.lv===lv&&c.ja);const id=pickL(pool).id;qLog(id);return id}
+/* 答えた ことばの きろく（れんさ・まちがいノート・📿） */
+function tally(id,ok){D.q++;try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
+  if(ok){D.ok++;D.combo++;if(D.combo>D.cmax)D.cmax=D.combo;if(D.combo%5===0)comboGift();if(D.b.beads){setPhp(php()+3)}}
+  else{D.miss++;if(!D.missed.includes(id))D.missed.push(id);if(D.b.feather>0){D.b.feather--;D.fthr=1;flyTxt('🪶 金の 羽で セーフ！')}else{if(D.combo>=5)setTimeout(()=>flyTxt(`🔥${D.combo}れんさ おわり`,'bad'),300);D.combo=0}}}
+/* 問題の わく（十字ボタンの かわり） */
+function qPanel(head){const bt=$('dmbt'),pad=$('dmctl');if(!bt)return null;pad.hidden=true;bt.hidden=false;bt.className='dmbt';
+  bt.innerHTML=`<div class="dmhd">${head}</div><div id="dgq" class="dgqbox"></div>`;const box=$('dgq');D.qbox=box;return box}
+function qClose(){const bt=$('dmbt'),pad=$('dmctl');if(bt){bt.hidden=true;bt.innerHTML=''}if(pad)pad.hidden=false;if(D)D.qbox=null}
+const mHp=m=>`<span class="dmbar"><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></span>`;
+/* ⚔️ こうげき: 和訳 */
+function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
+  const box=qPanel(`⚔️ <b>こうげき！</b> ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
+  const q=C.quiz(id,{type:'mean'});C.ask(box,q,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
+    const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
+    m.hp-=dm;DMAP.hitMon(m);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?'knock':'tap');
+    qClose();mapTop();
+    if(m.hp<=0)return setTimeout(()=>{kill(m);done()},350);
+    setTimeout(done,250)},{tag:'和訳',fast:1,noHint:1})}
+/* 🛡️ ぼうぎょ: 英訳 */
+function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt(lv);
+  const box=qPanel(`🛡️ ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> の こうげき！ ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
+  const q=C.quiz(id,{type:'rev'});C.ask(box,q,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
+    const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
+    qClose();
+    if(ok){DMAP.fx(D.map.px,D.map.py,'🛡️'+dm,'#a0d8ff');setPhp(php()-dm);upd();sf('pickup')}else hurt(dm,'fight');
+    if(D.fallen)return;
+    if(php()<=0){if(itTake('dscale')){setPhp(pmax());upd();H.toast('🐉 竜の うろこが 光った！<small>HP まんたんで 立ちあがった</small>',3600)}else{D.fallen=1;setTimeout(collapse,900);return}}
+    lowHpWarn();mapTop();setTimeout(done,250)},{tag:'英訳',fast:1,noHint:1})}
+function lowHpWarn(){if(!D||D.hpTold||php()>pmax()/4)return;D.hpTold=1;setTimeout(()=>{if(D)H.toast('❤ HPが 少ないよ！<small>はなれて 歩くと 少しずつ 回復する。 🧪くすりも つかえる</small>',3200)},400)}
+/* たおした: 経験値・コイン・ときどき 原石や 装備 */
+function kill(m){if(!D)return;const f=D.floor,v=3+Math.floor(f*1.5)+Math.floor(Math.random()*4);D.got.coins+=v;D.exp+=m.exp;sf('coin');
+  let t=`+${m.exp}けいけん 🪙+${v}`;
+  if(Math.random()<.18){const id=oreWord(f,true);if(id){D.got.ore.push(id);t+=' 🪨';sf('pickup')}}
+  if(Math.random()<.07){D.map.ents.push({k:'thing',x:m.x,y:m.y,t:'gear',ico:'🗡️',g:rollGear(f),shown:1});t+=' 🗡️'}
+  flyTxt(t);
+  const G=DG();G.kills=(G.kills||0)+1;save();
+  while(D.exp>=expNeed(D.lv)){D.lv++;D.mhp+=5;setPhp(php()+5);const lv=D.lv;setTimeout(()=>{try{SFX.fanfare(1)}catch(e){}if(D)H.toast(`⬆️ レベル ${lv}！<small>HP ${pmax()} ・ こうげき ${atkP()}</small>`,2600)},500);if(lv===2)tell('lvup')}
+  upd();mapTop()}
+/* 1歩 あるくと: HPが 少し もどる・おなかが 少し へる（0で へとへと＝ぜんぶ もちかえる） */
+function walked(){if(!D)return;D.steps++;
+  if(D.steps%3===0&&php()<pmax())setPhp(php()+1+Math.floor(D.lv/4));
+  if(D.steps%8===0){const h=Math.max(0,hp()-1);setHp(h);if(h<=0){D.tired=1;return setTimeout(tired,300)}lowWarn()}
+  upd();mapTop()}
 const askType=I=>{let t;for(let k=0;k<6;k++){t=pickL(TYPES);if(t!==D.last)break}
   if(t==='listen'&&!ST.sound)t='mean';if(t==='spell'&&!/^[a-z]{3,}$/.test(I.h))t='rev';if(t==='arr'&&!(window.ORE&&ORE.okWord(I)))t='mean';D.last=t;return t};
 function askIn(box,id,cb){const I=C.info(id);D.qbox=box;const t=askType(I);
@@ -247,6 +325,7 @@ function askIn(box,id,cb){const I=C.info(id);D.qbox=box;const t=askType(I);
 function onTile(t,done){if(!D)return;
   const back=()=>{if(!D||D.fallen||D.tired)return;if(D.floor!==D.mapF){/* 落ちた・ワープした */if(D.floor>DG().best){DG().best=D.floor;save()}if(D.floor%CKS===0)DG().ck[D.floor]=1;return floor()}mapTop();done()};
   if(t.t==='mapsign')return mapSign(t,back);
+  if(t.t==='gear'){t.gone=true;return gearFound(t,back)}
   t.gone=true;const k=t.t;
   if(k==='story')D.storyRun=1;
   const run=()=>{if(!D||D.fallen)return;if(D.b.twin&&k!=='story'){D.b.twin=0;return EV[k](()=>{if(!D||D.fallen)return;flyTxt('🪞 もう 1回！');EV[k](back)})}EV[k](back)};
@@ -268,8 +347,8 @@ function onStairs(done){if(!D)return;const left=D.map.ents.filter(e=>e.k==='mon'
 
 /* 🔮 みらいの 水晶: のこりの できごとを 先に 決めて 見せる */
 function preRoll(from){D.pre=D.pre||[];for(let i=from;i<D.ws.length;i++)D.pre[i]=roll()}
-function hdr(){const p=D.path?pathOf(D.path):null,h=hp();return `<div class="qtop dgtop"><span></span><b>⛏️ 地下${D.floor}階 ${p?p.ico:''}</b><span class="qn dghp ${h<=15?'low':''}">❤${h}</span></div>
-  <div class="dglane">${D.map&&D.st==='floor'?`<em class="dmleft">👾×${D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length}</em>`:''}${D.map&&D.st==='floor'?'':[...Array(Math.max(5,D.ws.length)).keys()].map(i=>D.pre&&i>=D.wi?`<i class="pv ${i===D.wi?'now':''}" title="${D.pre[i]?esc(EVN[D.pre[i]][1]):'なにも ない'}">${D.pre[i]?EVN[D.pre[i]][0]:'・'}</i>`:`<i class="${i<D.wi?'ok':i===D.wi&&D.ws.length?'now':''} ${i===D.hl&&i>=D.wi?'hl':''}">${i===D.hl&&i>=D.wi?'❗':''}</i>`).join('')}${D.combo>=2?`<em class="dgcb ${D.combo>=10?'hot':''}">🔥${D.combo}</em>`:''}<span>${D.got.coins?`🪙${D.got.coins}`:''} ${D.got.ore.length?`🪨${D.got.ore.length}`:''} ${D.got.cards.length?`🎁${D.got.cards.length}`:''}</span></div>`}
+function hdr(){const p=D.path?pathOf(D.path):null,h=hp();return `<div class="qtop dgtop"><span></span><b>⛏️ 地下${D.floor}階 ${p?p.ico:''}</b><span class="qn dghp ${php()<=pmax()/4?'low':''}">${hpTxt()}</span></div>
+  <div class="dglane">${D.map&&D.st==='floor'?`<em class="dmleft">Lv${D.lv} ⚔️${atkP()} 🛡️${defP()} 👾×${D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length}</em>`:''}${D.map&&D.st==='floor'?'':[...Array(Math.max(5,D.ws.length)).keys()].map(i=>D.pre&&i>=D.wi?`<i class="pv ${i===D.wi?'now':''}" title="${D.pre[i]?esc(EVN[D.pre[i]][1]):'なにも ない'}">${D.pre[i]?EVN[D.pre[i]][0]:'・'}</i>`:`<i class="${i<D.wi?'ok':i===D.wi&&D.ws.length?'now':''} ${i===D.hl&&i>=D.wi?'hl':''}">${i===D.hl&&i>=D.wi?'❗':''}</i>`).join('')}${D.combo>=2?`<em class="dgcb ${D.combo>=10?'hot':''}">🔥${D.combo}</em>`:''}<span>${D.got.coins?`🪙${D.got.coins}`:''} ${D.got.ore.length?`🪨${D.got.ore.length}`:''} ${D.got.cards.length?`🎁${D.got.cards.length}`:''}</span></div>`}
 /* 11/23 ユーザー「持ち物を もっと 下に」: 🎒は 左上（← と まぎらわしい）から 下の 「帰る」の 列へ。 となりに 🎵 BGM */
 const footRow=(home='🏠 帰る',hid='dghome')=>`<div class="row dgfoot"><button class="sub dgbagb" id="dgbag">🎒 アイテム</button><button class="sub dgmusb ${mSong()?'on':''}" id="dgmus" aria-label="BGM">${mSong()?'🎵':'🔇'}</button><button class="sub dghomeb" id="${hid}">${home}</button></div>`;
 const toolsRow=()=>footRow();
@@ -316,16 +395,17 @@ function answered(id,ok){if(!D)return;onAnswer(id,ok);if(!D||D.fallen||D.tired)r
 function onAnswer(id,ok){if(!D)return;D.q++;if(D.qi)qLog(id);try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
   const sc=document.querySelector('.dgscene');
   if(ok){D.ok++;if(sc){sc.classList.remove('hit');void sc.offsetWidth;sc.classList.add('hit')}sf('knock');try{DGART.hit();DGART.crack(D.qi?3:1);if(D.qi)setTimeout(()=>{try{DGART.breakRock()}catch(e){}},260)}catch(e){}
-    dig();if(D.b.beads&&!D.tired){const a=hp();if(a<HPMAX){setHp(Math.min(HPMAX,a+3));upd();setTimeout(()=>flyTxt('📿 ❤ +3'),380)}}
+    if(D.b.beads&&!D.tired){setPhp(php()+3);upd()}
     D.combo++;if(D.combo>D.cmax)D.cmax=D.combo;if(D.combo%5===0)comboGift()}
   else{D.miss++;try{DGART.miss()}catch(e){}if(!D.missed.includes(id))D.missed.push(id);if(D.b.feather>0){D.b.feather--;flyTxt('🪶 金の 羽で セーフ！')}else{if(D.combo>=5)setTimeout(()=>flyTxt(`🔥${D.combo}れんさ おわり`,'bad'),420);D.combo=0;const dmg=5+Math.min(8,Math.floor(D.floor/8));hurt(dmg,'まちがえて')}}
   if(!D||D.fallen)return;
   if(D.tired)return setTimeout(tired,900);
   lowWarn();
   try{mapTop()}catch(e){}}
-function hurt(n,why){if(D)D.badT=Date.now();const h=Math.max(0,hp()-n);setHp(h);sf('wrong');flyTxt(`❤ -${n}`,'bad');const e=document.querySelector('.dghp');if(e){e.textContent='❤'+h;e.classList.toggle('low',h<=15)}
+/* しかけ・わなの ダメージは 鉱山の HP（30〜）に 合わせて 6わりに。 戦いの ダメージは そのまま（why='fight'） */
+function hurt(n,why){if(!D)return;if(why!=='fight')n=Math.max(1,Math.round(n*.6));D.badT=Date.now();setPhp(php()-n);const h=php();sf('wrong');if(D.map&&D.st==='floor'){try{DMAP.hurtMe();DMAP.fx(D.map.px,D.map.py,'-'+n,'#ff8080')}catch(e){}}else flyTxt(`❤ -${n}`,'bad');upd()
   const p=H.panel.querySelector('section');if(p){p.classList.remove('mnshake');void p.offsetWidth;p.classList.add('mnshake')}
-  if(h<=0&&itTake('dscale')){setHp(40);upd();sf('fanfare');try{SFX.fanfare(2)}catch(e){}setTimeout(()=>H.toast('🐉 竜の うろこが 光った！<small>❤40で 立ちあがった（うろこは くだけた）</small>',3600),300);return}
+  if(h<=0&&itTake('dscale')){setPhp(pmax());upd();sf('fanfare');try{SFX.fanfare(2)}catch(e){}setTimeout(()=>H.toast('🐉 竜の うろこが 光った！<small>HP まんたんで 立ちあがった（うろこは くだけた）</small>',3600),300);return}
   if(h<=0){D.fallen=1;setTimeout(collapse,900)}}
 /* ⛏️ ほる つかれ（正解の とき）。 0に なったら D.tired → tired() */
 function dig(){if(!D)return;const a=hp();if(a<=0)return;const h=Math.max(0,a-DIG);setHp(h);upd();setTimeout(()=>flyTxt(`⛏️ ❤ -${DIG}`,'dig'),120);
@@ -334,10 +414,10 @@ function dig(){if(!D)return;const a=hp();if(a<=0)return;const h=Math.max(0,a-DIG
 /* ❤20 を 切ったら ミオが 無線で 1回だけ 声を かける */
 function lowWarn(){if(!D||D.lowTold)return;const h=hp();if(h>20||h<=0)return;D.lowTold=1;const L=pickL(DIG_MIO_LOW);
   setTimeout(()=>{if(!D)return;H.toast(`📡 <b>ミオ</b> ${esc(L[0])}<small>${esc(L[1])}</small>`,4800);try{MIO.say(L[0])}catch(e){}},700)}
-const DIG_MIO_LOW=[["Boss, you sound tired. Come back soon, OK?","店長、 つかれた 声だよ。 そろそろ 帰ってきてね"],["Your heart is getting low! Eat something or come home!","❤が へってきたよ！ 何か 食べるか 帰ってきて！"],["Don't dig too hard! I made tea for you.","ほりすぎ ちゅうい！ お茶 いれて まってるよ"]];
+const DIG_MIO_LOW=[["Boss, you sound tired. Come back soon, OK?","店長、 つかれた 声だよ。 そろそろ 帰ってきてね"],["Your tummy is empty! Eat something or come home!","おなかが へってきたよ！ 何か 食べるか 帰ってきて！"],["Don't dig too hard! I made tea for you.","ほりすぎ ちゅうい！ お茶 いれて まってるよ"]];
 /* へとへと: たおれない。 ぜんぶ もちかえる */
 function tired(){if(!D)return;C.closeOv();const G=DG();G.tired=(G.tired||0)+1;save();setHp(5);
-  card('😮‍💨','もう へとへと…',`<p>つるはしが 重くて もう ふれない。 きょうは ここまで！</p><p class="dgmio">📡 ミオ「<b>Great work, boss! I'm coming to get you.</b>」<br><small>おつかれさま、 店長！ むかえに 行くね</small></p><p class="dghint">ほる つかれで ❤0 の ときは なにも なくさないよ</p>`,[['🎒 ぜんぶ もって 帰る',()=>finish('tired')]]);try{MIO.say("Great work, boss! I'm coming to get you.")}catch(e){}}
+  card('😮‍💨','もう へとへと…',`<p>おなかが ぺこぺこで もう 歩けない… きょうは ここまで！</p><p class="dgmio">📡 ミオ「<b>Great work, boss! I'm coming to get you.</b>」<br><small>おつかれさま、 店長！ むかえに 行くね</small></p><p class="dghint">🍙おなかが 0の ときは なにも なくさないよ</p>`,[['🎒 ぜんぶ もって 帰る',()=>finish('tired')]]);try{MIO.say("Great work, boss! I'm coming to get you.")}catch(e){}}
 function flyTxt(t,cls=''){const st=document.querySelector('.dmwrap')||document.querySelector('.dgscene')||H.panel;if(!st)return;const e=document.createElement('b');e.className='dgfly '+cls;e.textContent=t;st.appendChild(e);setTimeout(()=>e.remove(),1400)}
 function nextWord(){D.wi++;D.wi>=D.ws.length?stairs():ask()}
 
@@ -416,7 +496,7 @@ function encounter(go){const i=D.wi-1;let k;
 /* 「！」の 間 */
 function bang(k,then){const sc=document.querySelector('.dmwrap')||document.querySelector('.dgscene');const bad=/trap|flood|rush|ghost/.test(k),big=/story|golem|lost|cat|mapp/.test(k);
   try{SFX[bad?'rumble':big?'chance':'tease']()}catch(e){sf('pop')}
-  if(sc){const e=document.createElement('b');e.className='dgbang '+(bad?'bad':'');e.textContent=bad?'！？':k==='story'?'…！':'！';sc.appendChild(e);if(bad){sc.classList.remove('quake');void sc.offsetWidth;sc.classList.add('quake')}}
+  if(sc){const e=document.createElement('b');e.className='dgbang '+(bad?'bad':'');e.textContent=bad?'！？':k==='story'?'…！':'！';sc.appendChild(e);setTimeout(()=>e.remove(),1100);if(bad){sc.classList.remove('quake');void sc.offsetWidth;sc.classList.add('quake')}}
   setTimeout(then,bad?750:600)}
 /* 小さな 見つけ物: 画面の 上に うかぶだけで すすむ */
 function pop(t,go){flyTxt(t);try{DGART.burst(12,['#ffe080','#fff','#9fe0ff'])}catch(e){}setTimeout(go,650)}
@@ -443,7 +523,7 @@ const EV={
   if(!T.must&&(D.b.guard>0||itN('compass')>0)){if(D.b.guard>0)D.b.guard--;else itTake('compass');sf('pickup');return card('🛡️',`${T.n}… でも よけた！`,`<p>${D.b.guard>=0?'まもりの 道具の おかげ':''}</p>`,[['ふう…',go]])}
   if(itN('dice'))return card('⚠️',`${T.n}だ！`,`<p>🎲 やりなおしの サイコロで ふりなおす？</p><p class="dghint">べつの できごとに かわる（いいことか どうかは 運しだい）</p>`,[['🎲 ふりなおす',()=>{itTake('dice');sf('pickup');let k='trap';for(let t=0;t<8&&k==='trap';t++)k=roll()||'gem';flyTxt('🎲 コロコロ…');EV[k](go)}],['そのまま',()=>T.f(go),'sub']]);
   T.f(go)},
- spring:go=>{card('⛲','ふしぎな いずみ','<p>すきとおった 水が わいている。 のむ？</p>',[['のむ',()=>{if(Math.random()<.85){const a=hp();setHp(Math.min(HPMAX,a+12));sf('eat');card('💧','元気が 出た！',`<p>❤ ${a} → ${hp()}</p>`,[['つづける',go]])}else{hurt(5,'');if(!D.fallen)card('🤢','にがい！','<p>❤ -5 … ただの 鉱泉だった</p>',[['つづける',go]])}}],['のまない',go,'sub']])},
+ spring:go=>{card('⛲','ふしぎな いずみ','<p>すきとおった 水が わいている。 のむ？</p>',[['のむ',()=>{if(Math.random()<.85){const a=php();setPhp(a+12);sf('eat');card('💧','元気が 出た！',`<p>❤ ${a} → ${php()}</p>`,[['つづける',go]])}else{hurt(5,'');if(!D.fallen)card('🤢','にがい！','<p>❤ -5 … ただの 鉱泉だった</p>',[['つづける',go]])}}],['のまない',go,'sub']])},
  gamble:go=>{card('🎩','もぐらの 手品師','<p>"Which cup?" 3つの カップの どれかに 金貨が 1まい。</p>',[0,1,2].map(i=>[['🥤','🥤','🥤'][i]+' '+(i+1),()=>{const win=Math.random()<.34*luck();if(win){const v=20+D.floor*2;D.got.coins+=v;sf('coinIn');card('🪙','あたり！',`<p>"Lucky you!" 🪙 +${v}</p>`,[['つづける',go]])}else{sf('pop');card('💨','はずれ…','<p>"Better luck next time!"（また こんど！）</p>',[['つづける',go]])}},'sub']))},
  merchant:go=>{const id=itemPick(),t=DG_ITEMS[id],p=30+Math.floor(D.floor/2)+((t.r||1)-1)*10;
   card('🐹','行商人の ハムさん',`<p>"Want to buy ${t.ico}? Only ${p} coins!"</p><p>${t.n}: ${esc(t.s)}</p><small>（もちあるいている コイン 🪙${ST.coins}）</small>`,[[`🪙${p}で 買う`,()=>{if(ST.coins<p){sf('wrong');H.toast('🪙 コインが たりないよ');return go()}ST.coins-=p;H.head();itAdd(id);sf('buy');go()}],['"No, thanks."',go,'sub']])},
@@ -594,17 +674,17 @@ const ECHO=[["Keep going!","がんばって！"],["You can do it!","きみなら
 
 /* ================================================================ 🎒 アイテム（いつでも） */
 function bag(){const own=Object.keys(DG_ITEMS).filter(itN),F=window.FOOD?FOOD.bagList():[],T=window.MINE?MINE.toolList().filter(t=>TL_S[t.id]):[];
-  const o=C.ov(`<div class="dgbagov"><b>🎒 アイテム</b><p class="note">❤${hp()} / ${HPMAX}</p>
+  const o=C.ov(`<div class="dgbagov"><b>🎒 アイテム</b><p class="note">❤HP ${php()} / ${pmax()} ・ 🍙おなか ${hp()}</p>${gearRows()}
     ${own.length?`<p class="dglbl">⛏️ ここだけの アイテム</p>${own.map(id=>`<button class="dgit ${isSp(id)?'sp':''}" data-it="${id}"><span>${DG_ITEMS[id].ico}</span><b>${DG_ITEMS[id].n} ×${itN(id)}</b><small><i class="dgien">${esc(ITEM_EN[id]||'')}</i> ${esc(DG_ITEMS[id].s)}</small></button>`).join('')}`:''}
     ${T.length?`<p class="dglbl">🧰 道具</p>${T.map(t=>`<button class="dgit" data-tl="${t.id}"><span>${t.ico}</span><b>${t.n} ×${MINE.toolN(t.id)}</b><small>${TL_S[t.id]}</small></button>`).join('')}`:''}
     ${F.length?`<p class="dglbl">🥪 食べ物</p>${F.map(s=>`<button class="dgit" data-fd="${s.id}"><span>${s.ico}</span><b>${s.n} ×${FOOD.rec().bag[s.id]}</b><small>❤ +${s.hp||0}</small></button>`).join('')}`:''}
     ${!own.length&&!F.length&&!T.length?'<p>なにも ないよ。 鉱山で 見つけるか、 雑貨屋で 買おう</p>':''}
     <button id="dgbx" class="sub">とじる</button></div>`,'dgov');o.dataset.stay=1;
   o.querySelector('#dgbx').onclick=()=>{sf('back');C.closeOv()};
-  o.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>useIt(b.dataset.it));
+  o.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>useIt(b.dataset.it));bindGear(o);
   o.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const id=b.dataset.tl;if(!MINE.takeTool(id))return;C.closeOv();sf('pickup');
-    if(id==='helmet')D.b.guard++;else if(id==='lamp'||id==='note')D.b.luck=1;else if(id==='mag')D.b.mag=1;else if(id==='wood')setHp(Math.min(HPMAX,hp()+15));else if(id==='batt')setHp(Math.min(HPMAX,hp()+10));else if(id==='map')D.b.see=1;else if(id==='key'){MINE.addTool('key');H.toast('🗝️ かぎは 扉や 宝箱で 自動で つかうよ');return}H.toast(`${MINE_TOOLS[id].ico} ${MINE_TOOLS[id].n}を つかった`);upd()});
-  o.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const id=b.dataset.fd;if(!FOOD.take(id))return;const s=FOOD_SNACKS[id];setHp(Math.min(HPMAX,hp()+(s.hp||0)));C.closeOv();sf('eat');H.toast(`${s.ico} ${s.n}を 食べた！ ❤${hp()}`);upd()})}
+    if(id==='helmet')D.b.guard++;else if(id==='lamp'||id==='note')D.b.luck=1;else if(id==='mag')D.b.mag=1;else if(id==='wood')setPhp(php()+15);else if(id==='batt')setPhp(php()+10);else if(id==='map')D.b.see=1;else if(id==='key'){MINE.addTool('key');H.toast('🗝️ かぎは 扉や 宝箱で 自動で つかうよ');return}H.toast(`${MINE_TOOLS[id].ico} ${MINE_TOOLS[id].n}を つかった`);upd()});
+  o.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const id=b.dataset.fd;if(!FOOD.take(id))return;const s=FOOD_SNACKS[id];setHp(Math.min(FOOD.MAX||80,hp()+(s.hp||0)));C.closeOv();sf('eat');H.toast(`${s.ico} ${s.n}を 食べた！ 🍙おなか ${hp()}`);upd()})}
 const TL_S={helmet:'つぎの わなを 1回 ふせぐ',lamp:'この 階の 宝 2ばい',mag:'この 階の 宝石 1.5ばい',wood:'たき火で ❤ +15',batt:'📡 ミオの 無線で 元気 ❤ +10',map:'つぎの 分かれ道の 中身が 見える',note:'この 階の 宝 2ばい',key:'かぎの 扉・宝箱を あける（自動）'};
 function useIt(id){if(!D||!itN(id))return;
   if(id==='ladder'){if(!itTake(id))return;C.closeOv();sf('step');H.toast('🪜 なわばしごで 下へ！');D.floor++;return rest(true)}
@@ -616,9 +696,10 @@ function useIt(id){if(!D||!itN(id))return;
   if(id==='dice'){H.toast('🎲 もっているだけで OK<small>わなが 出たら ふりなおすか きいてくるよ</small>',3000);return}
   if(id==='orb'){if(!itTake(id))return;C.closeOv();sf('pickup');if(D.st==='floor'&&D.map){DMAP.reveal(true);H.toast('🔮 この 階が ぜんぶ 見えた！<small>わなも 宝も 地図に 出たよ</small>',2600)}else{D.b.orb=1;H.toast('🔮 つぎの 階で 見えるよ',2200)}tell('orb');return}
   if(!itTake(id))return;C.closeOv();sf('pickup');
-  ({compass:()=>{itAdd('compass');H.toast('🧭 コンパスは もっているだけで わなを 1回 よけるよ')},clover:()=>{D.b.clover+=3},mirror:()=>{D.b.twin=1;tell('mirror')},crown:()=>{D.b.crown=1},hglass:()=>{D.b.feather+=5},star:()=>{D.b.star=1},tear:()=>{setHp(HPMAX);D.b.beads=1},beads:()=>{D.b.beads=1},gpick:()=>{D.b.gpick=1},crystal:()=>setHp(HPMAX),candle:()=>{D.b.see=1;if(D.map&&D.st==='floor'){D.map.stairSeen=1;DMAP.draw()}},feather:()=>{D.b.feather+=3},okey:()=>{itAdd('okey');H.toast('🗝️ かぎは 扉や 宝箱で 自動で つかうよ')},potion:()=>setHp(Math.min(HPMAX,hp()+30)),charm:()=>{D.b.charm=1}}[id]||(()=>{}))();
+  ({compass:()=>{itAdd('compass');H.toast('🧭 コンパスは もっているだけで わなを 1回 よけるよ')},clover:()=>{D.b.clover+=3},mirror:()=>{D.b.twin=1;tell('mirror')},crown:()=>{D.b.crown=1},hglass:()=>{D.b.feather+=5},star:()=>{D.b.star=1},tear:()=>{setPhp(pmax());D.b.beads=1},beads:()=>{D.b.beads=1},gpick:()=>{D.b.gpick=1},crystal:()=>setPhp(pmax()),candle:()=>{D.b.see=1;if(D.map&&D.st==='floor'){D.map.stairSeen=1;DMAP.draw()}},feather:()=>{D.b.feather+=3},okey:()=>{itAdd('okey');H.toast('🗝️ かぎは 扉や 宝箱で 自動で つかうよ')},potion:()=>setPhp(php()+30),charm:()=>{D.b.charm=1}}[id]||(()=>{}))();
   if(id!=='compass'&&id!=='okey')H.toast(`${DG_ITEMS[id].ico} ${DG_ITEMS[id].n}を つかった`);upd()}
-function upd(){const e=document.querySelector('.dghp');if(e){const h=hp();e.textContent='❤'+h;e.classList.toggle('low',h<=15)}}
+function upd(){const e=document.querySelector('.dghp');if(e&&D){const h=php();e.innerHTML=hpTxt();e.classList.toggle('low',h<=pmax()/4)}}
+const hpTxt=()=>`❤${php()}/${pmax()} <small>🍙${hp()}</small>`;
 
 /* ================================================================ 階段 → 休憩所 */
 function stairs(){if(!D)return;D.pre=null;if(D.floor%5===0&&D.bossAt!==D.floor){D.bossAt=D.floor;return boss(()=>{if(!D||D.fallen)return;D.floor++;rest()})}D.floor++;rest()}
@@ -667,7 +748,7 @@ const RESTS=[
  {k:'radio',ico:'📡',n:'ミオの 無線基地',s:'ミオの 声が よく 聞こえる',w:18},
  {k:'well',ico:'🪣',n:'ふしぎな 井戸',s:'コインを 投げて 願いごと…',w:14}];
 function pickRest(){const tot=RESTS.reduce((a,r)=>a+r.w,0);let x=Math.random()*tot;for(const r of RESTS){if(x<r.w)return r;x-=r.w}return RESTS[0]}
-const heal=n=>{const a=hp();setHp(Math.min(HPMAX,a+n));return `❤ ${a} → ${hp()}`};
+const heal=n=>{const a=php();setPhp(a+n);upd();return `❤ ${a} → ${php()}`};
 const giveIt=id=>{id=id||itemPick();D.got.it[id]=(D.got.it[id]||0)+1;itAdd(id);return DG_ITEMS[id]};
 /* その 休憩所の 3つの えらびかた: [ico, 名前, せつめい, する こと(done)] */
 function restOpts(R,f){const cv=25+f*2;
@@ -711,15 +792,15 @@ function rest(skip){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b
     ${picked?`<p class="dgpicked">${picked}</p>`:`<p class="dglbl">ひとつだけ えらべる</p><div class="dgopts">${opts.map((o,i)=>`<button class="dgopt" data-o="${i}"><span>${o[0]}</span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></button>`).join('')}</div>`}
     <p class="dgsum">ここまで: 🪙${g.coins} ${g.ore.length?`・ 🪨原石 ${g.ore.length}`:''} ${g.cards.length?`・ 🎁宝カード ${g.cards.length}`:''} </p>${Object.keys(g.it).some(k=>g.it[k]>0)?`<div class="dgchips"><small>拾った アイテム（タップで せつめい）</small>${itChips(g.it)}</div>`:''}
     ${ore1?`<p class="dgore1">🪨 階段の わきで 原石を 見つけた！</p>`:''}${petL?`<p class="dgore1">${petL}</p>`:''}
-    <button id="dgdown" class="mngo"><span class="mngoi">⬇️</span><span class="mngot2">地下${f}階へ すすむ</span><small>❤ -${cost}</small></button>
+    <button id="dgdown" class="mngo"><span class="mngoi">⬇️</span><span class="mngot2">地下${f}階へ すすむ</span><small>🍙 -${cost}</small></button>
     ${footRow('🏠 帰る（ぜんぶ もちかえる）','dgback')}</section>`);
     bindTop();$('dgback').onclick=()=>{sf('step');finish('home')};try{DGART.mount(H.panel.querySelector('.dgrst'),{f,path:'',stage:1,pet:D.pet})}catch(e){}
     bindChips();
     H.panel.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{try{C.peek(b.dataset.sw,{from:'mine'})}catch(e){}});
     H.panel.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(picked||!D)return;const o=opts[+b.dataset.o];sf('step');
       const r=o[3](msg=>{if(!D||D.fallen)return;picked=`${o[0]} ${esc(o[1])}${msg?` → ${msg}`:''}`;draw()});if(r===false)return});
-    $('dgdown').onclick=()=>{if(hp()<=cost){sf('wrong');H.toast(`❤が たりないよ（すすむには ❤${cost+1}いじょう）<small>🎒の 食べ物で 回復するか、 🏠 帰ろう</small>`,4200);return}
-      const h=hp()-cost;setHp(h);sf('step');H.toast(`⬇️ 階段を おりた ❤ -${cost}`,1600);
+    $('dgdown').onclick=()=>{if(hp()<=cost){sf('wrong');H.toast(`🍙おなかが ぺこぺこ（すすむには 🍙${cost+1}いじょう）<small>🎒の 食べ物で 回復するか、 🏠 帰ろう</small>`,4200);return}
+      const h=hp()-cost;setHp(h);sf('step');H.toast(`⬇️ 階段を おりた 🍙 -${cost}`,1600);
       if(!G.stepTold){G.stepTold=1;save();const [,tx]=ML('dg_step',{n:cost});if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,5200),900)}
       branch()}}
   draw();
@@ -737,6 +818,7 @@ function collapse(){if(!D)return;C.closeOv();const g=D.got,lost={coins:0,ore:[],
   [g.ore,lost.ore]=half(g.ore);[g.cards,lost.cards]=half(g.cards);
   lost.cards.forEach(id=>{try{CARDS.take(id.slice(2))}catch(e){}});
   Object.keys(g.it).forEach(k=>{const n=Math.ceil(g.it[k]/2);lost.it[k]=n;g.it[k]-=n;for(let i=0;i<n;i++)itTake(k)});
+  {const [keep,gone]=half(g.gear||[]);g.gear=keep;lost.gear=gone;const G=GR();G.gear=G.gear.filter(x=>!gone.includes(x.u));['w','s'].forEach(k=>{if(gone.includes(G.eq[k]))G.eq[k]=null});save()}
   const G=DG();G.falls=(G.falls||0)+1;save();setHp(10);sf('wrong');
   finish('fall',lost)}
 
@@ -753,8 +835,8 @@ function finish(why,lost){if(!D)return;const d=D;D=null;C.closeOv();const g=d.go
   H.show('cg',`<section class="pnl cgp shp dgp">
     <div class="qtop"><span></span><b>${fall?'🏖️ 浜辺で 目が さめた…':tir?'😮‍💨 へとへとで 帰った':'🎒 もちかえった'}</b><span class="qn">地下${d.floor}階まで</span></div>
     ${fall?`<p class="dgfall">たおれている ところを ミオに 見つけてもらった。 ❤10で 気が ついた</p>
-      <div class="dglost"><b>なくした 物（半分）</b><p>${lost.coins?`🪙${lost.coins} `:''}${lost.ore.length?`🪨原石 ${lost.ore.length} `:''}${lost.cards.length?`🎁宝カード ${lost.cards.length} `:''}${Object.keys(lost.it).filter(k=>lost.it[k]).map(k=>DG_ITEMS[k].ico+'×'+lost.it[k]).join(' ')}${!lost.coins&&!lost.ore.length&&!lost.cards.length&&!Object.keys(lost.it).length?'なし':''}</p></div>`:''}
-    <div class="mnres"><p>🪜 地下${d.from}階 → 地下${d.floor}階 ・ ${d.q}問中 <b>${d.ok}</b>問 正解</p>${d.cmax>=3?`<p>🔥 さいこう ${d.cmax}れんさ${newC?' <b class="mnnew">NEW!</b>':''}</p>`:''}
+      <div class="dglost"><b>なくした 物（半分）</b><p>${lost.coins?`🪙${lost.coins} `:''}${lost.ore.length?`🪨原石 ${lost.ore.length} `:''}${lost.cards.length?`🎁宝カード ${lost.cards.length} `:''}${Object.keys(lost.it).filter(k=>lost.it[k]).map(k=>DG_ITEMS[k].ico+'×'+lost.it[k]).join(' ')}${(lost.gear||[]).length?` 🗡️そうび ${lost.gear.length}`:''}${!lost.coins&&!lost.ore.length&&!lost.cards.length&&!Object.keys(lost.it).length?'なし':''}</p></div>`:''}
+    <div class="mnres"><p>🪜 地下${d.from}階 → 地下${d.floor}階 ・ ⬆️Lv${d.lv||1} ・ ${d.q}問中 <b>${d.ok}</b>問 正解</p>${d.cmax>=3?`<p>🔥 さいこう ${d.cmax}れんさ${newC?' <b class="mnnew">NEW!</b>':''}</p>`:''}
       <p>${g.coins?`🪙 +${g.coins} `:''}${oreN?`🪨 原石 ${oreN}こ `:''}${g.cards.length?`🎁 宝カード ${g.cards.length}まい `:''}</p>${it.length?`<div class="dgchips">${itChips(g.it)}</div>`:''}</div>
     ${g.cards.length?`<div class="mnhand sm">${g.cards.map(id=>`<div class="mnt" data-id="${esc(id)}">${C.face(id,{mini:1,marks:false})}</div>`).join('')}</div>`:''}
     ${oreN?`<p class="note">🪨 原石は お店の 下の 作業台で みがくと カードに なるよ${polN?`<br>📖 そのうち ${polN}こは ブックの ことば（3問 みがくだけで 売れる）`:''}</p>`:''}
@@ -818,7 +900,10 @@ Object.assign(MINA_LINES,{
  dg_emmaEnd:[['wow','エマちゃんの 冒険、 さいごまで 見たんだね！ 「ことばこそ 本当の 宝物」… すてきな ことばだね'],['proud','星の 底まで… ほんとうに よく がんばったね。 星の 探検家さん！']],
  dg_upd5:[['wow','鉱山が 大へんしん！ 階の 中を 1マスずつ 歩いて 階段を さがすの。 英語の ことばを もった モンスターも いるよ'],['happy','新しい 鉱山は 探検だよ！ かべの 英語の 落書きを 読むと 階段の 場所が わかるの。 区切りも 5階ごとに なったよ']],
  dg_map:[['point','▲▼◀▶ か、 行きたい マスを タップで 歩けるよ。 自分が 1歩 うごくと モンスターも 1歩。 ⬇️ 階段を 見つけたら 下へ！'],['smile','🗺️ ボタンで 階の ぜんたいが 見られるよ。 まだ 行っていない 所は まっくら。 ぜんぶ 見て まわるか、 すぐ 階段に 行くかは 自由だよ']],
- dg_mon:[['point','ことばモンスター！ 上に 出ている 英語が その モンスターの ことば。 正解すると こうげき、 2回で たおせるよ'],['smile','モンスターを たおすと コインや、 まだ もっていない ことばなら 🪨原石が 出る ことも。 さけて 通っても いいからね']],
+ dg_mon:[['point','モンスターに ぶつかると こうげき！ 英語の いみを えらぶ（和訳）。 まちがえても 少しは 当たるよ。 強い 武器ほど 問題が むずかしく なるの'],['smile','たおすと 経験値と コイン。 レベルが 上がると HPと 力が ふえるよ。 鉱山を 出ると レベル1に もどるから、 1回ごとの 冒険だね']],
+ dg_def:[['point','モンスターの こうげき！ こんどは 日本語を 見て 英語を えらぶ（英訳）。 正解すると 盾で うけとめて ダメージが 少しだけに なるよ'],['think','防御の 問題は 相手が 強いほど むずかしく なるの。 強い 盾を 見つけたら そうびしよう']],
+ dg_gear:[['wow','そうびを 見つけたね！ 名前は 英語。 iron は 鉄、 sword は 剣、 shield は 盾 だよ'],['point','wooden（木の）→ stone（石）→ bronze（青銅）→ iron（鉄）→ silver（銀）→ golden（金の）… 名前の 材料で 強さが わかるの']],
+ dg_lvup:[['happy','レベルアップ！ HPと こうげきが 上がったよ。 たくさん 答えるほど 強く なるね'],['proud','レベル2！ 英語を 答えるほど 強く なる… 勉強と おなじだね']],
  dg_mapsign:[['point','north は 北（上）、 south は 南（下）、 east は 東（右）、 west は 西（左）。 地図は 上が 北だよ'],['smile','落書きの 英語が 読めると 階段の 場所が 地図に 出るの。 to the east で 「東の 方に」 だよ']],
  dg_ident:[['point','鉱山の アイテムは ラベルが 英語だけ。 名前を 読んで なにか あててみて。 まちがえても ちゃんと わかるから 大じょうぶ'],['smile','Potion（くすり）・Key（かぎ）・Candle（ろうそく）… ゲームで よく 見る 英語は じつは 毎日の ことばなの']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
