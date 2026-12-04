@@ -7,12 +7,12 @@
 (()=>{
 const W=192,Hh=64;
 const ZONES=[
- {to:30,n:'土の 坑道',ico:'🟫',sky:['#2a1c12','#4a3220'],wall:'#5a3e26',wall2:'#6e4c2e',rock:['#8a6a48','#6a5038','#a8865a'],deco:'roots',light:'#ffc870'},
- {to:60,n:'岩の 坑道',ico:'🪨',sky:['#1c1c24','#34343e'],wall:'#44444e',wall2:'#56565f',rock:['#7a7a86','#5a5a66','#9a9aa6'],deco:'torch',light:'#ffb050'},
- {to:100,n:'水晶の 洞くつ',ico:'💎',sky:['#1a1030','#2e1e4e'],wall:'#3a2a5a',wall2:'#4a3670',rock:['#6a5a8a','#4e406e','#8a7aaa'],deco:'crystal',light:'#c8a0ff'},
- {to:150,n:'地底湖',ico:'💧',sky:['#0c1a2a','#163048'],wall:'#1e3a52',wall2:'#284a66',rock:['#4a6a82','#3a5468','#6a8aa2'],deco:'lake',light:'#80d0ff'},
- {to:200,n:'溶岩の 道',ico:'🌋',sky:['#2a0c08','#481a10'],wall:'#3a1a14',wall2:'#52241a',rock:['#5a3a32','#42282a','#7a4a3a'],deco:'lava',light:'#ff7a30'},
- {to:300,n:'古代の 遺跡',ico:'🏛️',sky:['#1a1a10','#33301c'],wall:'#4a4430',wall2:'#5e5638',rock:['#8a8060','#6a6248','#aaa078'],deco:'ruin',light:'#ffe28a'},
+ {to:5,n:'土の 坑道',ico:'🟫',sky:['#2a1c12','#4a3220'],wall:'#5a3e26',wall2:'#6e4c2e',rock:['#8a6a48','#6a5038','#a8865a'],deco:'roots',light:'#ffc870'},
+ {to:10,n:'岩の 坑道',ico:'🪨',sky:['#1c1c24','#34343e'],wall:'#44444e',wall2:'#56565f',rock:['#7a7a86','#5a5a66','#9a9aa6'],deco:'torch',light:'#ffb050'},
+ {to:16,n:'水晶の 洞くつ',ico:'💎',sky:['#1a1030','#2e1e4e'],wall:'#3a2a5a',wall2:'#4a3670',rock:['#6a5a8a','#4e406e','#8a7aaa'],deco:'crystal',light:'#c8a0ff'},
+ {to:23,n:'地底湖',ico:'💧',sky:['#0c1a2a','#163048'],wall:'#1e3a52',wall2:'#284a66',rock:['#4a6a82','#3a5468','#6a8aa2'],deco:'lake',light:'#80d0ff'},
+ {to:31,n:'溶岩の 道',ico:'🌋',sky:['#2a0c08','#481a10'],wall:'#3a1a14',wall2:'#52241a',rock:['#5a3a32','#42282a','#7a4a3a'],deco:'lava',light:'#ff7a30'},
+ {to:40,n:'古代の 遺跡',ico:'🏛️',sky:['#1a1a10','#33301c'],wall:'#4a4430',wall2:'#5e5638',rock:['#8a8060','#6a6248','#aaa078'],deco:'ruin',light:'#ffe28a'},
  {to:1e9,n:'星の 底',ico:'🌌',sky:['#05051a','#101038'],wall:'#16163a',wall2:'#22224e',rock:['#3a3a6a','#2a2a52','#5a5a8a'],deco:'stars',light:'#b8c8ff'}];
 const zoneI=f=>{for(let i=0;i<ZONES.length;i++)if(f<=ZONES[i].to)return i;return ZONES.length-1};
 const zone=f=>ZONES[zoneI(f)];
