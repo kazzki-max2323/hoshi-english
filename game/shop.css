@@ -543,3 +543,46 @@
 .dkbox .row button{background:#ffc93c;border:2px solid #e0a420;color:#2a2340;font-weight:800;text-shadow:none}
 .dkbox .mhch button{background:#fff;border:2px solid #4a78b0;color:#2a2340;text-shadow:none}
 .dkbox .mhch button small{color:#5a5070}
+/* 12/4 鉱山の マップ（dungeon-map.js） */
+.dmwrap{position:relative;display:flex;justify-content:center;margin:2px 0 6px}
+.dmwrap .dgzn{position:absolute;left:6px;top:4px;z-index:2;font-size:.7rem;background:#000a;color:#fff6d8;padding:1px 6px;border-radius:8px;pointer-events:none}
+.dmap{width:100%;display:flex;justify-content:center}
+.dmcv{display:block;border-radius:10px;border:2px solid #5a4430;background:#07060a;touch-action:manipulation;image-rendering:auto}
+.dmwrap .dgfly{top:40%}
+.dmwrap .dgbang{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:2rem;font-weight:900;color:#ffe08a;z-index:3}
+.dmwrap .dgbang.bad{color:#ff6a6a}
+.dmpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,46px);gap:4px;justify-content:center;margin:2px auto 0;user-select:none;-webkit-user-select:none}
+.dmpad button{padding:0!important;min-height:0!important;font-size:1.2rem;border-radius:12px;touch-action:none}
+.dmpad [data-d="0,-1"]{grid-column:2;grid-row:1}.dmpad [data-d="-1,0"]{grid-column:1;grid-row:2}.dmpad .dmmap{grid-column:2;grid-row:2;font-size:1.1rem}.dmpad [data-d="1,0"]{grid-column:3;grid-row:2}.dmpad [data-d="0,1"]{grid-column:2;grid-row:3}
+.dmbt{background:#2a2340;border:2px solid #e8b84a;border-radius:12px;padding:8px 10px;color:#fff7e6;text-shadow:none}
+.dmfoe{display:flex;align-items:center;gap:10px}
+.dmfi{font-size:2.4rem;display:inline-block}
+.dmfi.hit{animation:dmhit .4s}
+@keyframes dmhit{0%{transform:translateX(0)}25%{transform:translateX(8px) rotate(8deg);filter:brightness(2)}60%{transform:translateX(-5px)}100%{transform:none}}
+.dmfoe p{margin:0;line-height:1.35}.dmfoe small{display:block;font-size:.8rem}.dmfoe .en{color:#ffe08a;font-size:1rem}
+.dmhp{font-size:.75rem;letter-spacing:1px;margin-left:6px}.dmfoe .dmja{display:inline;opacity:.8}
+.dmleft{font-style:normal;font-size:.85rem;font-weight:800}
+.dgien{font-style:normal;color:#ffe08a;font-weight:700}
+/* たたかいの 舞台（地図の かわり） */
+.dmbt.dgst{padding:0 0 8px;overflow:hidden}
+.dmbt.dgst .dmfoe,.dmbt.dgst .dgqbox{padding:0 10px}
+.dmbt.dgst .dmfoe{margin:6px 0 4px}
+.dmbt .dgact.dmfi{font-size:3.4rem}
+.dmbt .dgact.dmfi.dga-pop{animation:dgpop .55s cubic-bezier(.3,1.6,.5,1) both,dgbob 2s .6s ease-in-out infinite}
+.dmbt .dgact.dmfi.atk{animation:dmatk .45s}
+.dmbt .dgact.dmfi.dmdie{animation:dmdie .7s forwards}
+@keyframes dmatk{0%{transform:none}40%{transform:translateX(-38px) scale(1.15)}100%{transform:none}}
+@keyframes dmdie{0%{transform:none;opacity:1;filter:brightness(1)}30%{filter:brightness(3)}100%{transform:translateY(-10px) scale(.3) rotate(25deg);opacity:0}}
+.dmwd{position:absolute;right:16%;top:8%;transform:translateX(30%);background:#000c;color:#ffe08a;padding:2px 8px;border-radius:8px;font-size:.95rem;text-shadow:none;white-space:nowrap}
+.dmwrap[hidden]{display:none!important}
+/* 12/4 その場で 戦う（問題は 十字ボタンの 場所） */
+.dmbt{padding:6px 8px}
+.dmhd{font-size:.82rem;line-height:1.4;margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.dmhd .en{color:#ffe08a}
+.dmlv{margin-left:auto;font-style:normal;font-size:.7rem;background:#ffffff22;border-radius:8px;padding:0 6px}
+.dmbar{display:inline-block;width:54px;height:7px;background:#0008;border-radius:4px;overflow:hidden;vertical-align:middle}
+.dmbar i{display:block;height:100%;background:#6ee06e}
+.dmbt .cgq{padding:6px!important}.dmbt .cgqq{margin:2px 0 6px!important}.dmbt .cgqc button{min-height:40px}
+.dggw{font-size:.85rem}.dggw b{color:#ffe08a}
+.dgit.on{border-color:#ffe08a!important;background:#4a3a1a!important}
+.dghp small{font-size:.75rem;opacity:.9}
