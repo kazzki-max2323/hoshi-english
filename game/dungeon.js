@@ -127,7 +127,7 @@ function open(){const G=DG(),h=hp();
     <details class="shmore"><summary>鉱山の しくみ</summary><ol class="mncs">
       <li>階の 中を 1マスずつ 歩いて ⬇️階段を さがす。 自分が 1歩 うごくと モンスターも 1歩（▲▼◀▶ か、 行きたい マスを タップ）</li>
       <li>👾 ことばモンスターは 英語の ことばを もっている。 ぶつかると 1問ずつ 勝負（正解で こうげき・2回で たおす。 まちがえると ❤が へる）</li>
-      <li>📜 かべの 落書きの 英語（north・south・east・west）が 読めると 階段の 場所が わかる。 拾った アイテムは 英語の 名前だけ…</li>
+      <li>📜 かべの 落書きの 英文を 読んで 階段の 向きを 矢印で えらぶと 階段の 場所が わかる（深いほど 文が むずかしく なる）。 拾った アイテムは 英語の 名前だけ…</li>
       <li>階段を おりるたびに ❤が へる（深いほど 多い）</li>
       <li>休憩所は 毎回 ちがう（たき火・地底の泉・モグラの行商人・古いほこら・ふしぎな井戸・ミオの無線基地）。 3つの うち 1つだけ えらべる。 たき火では まちがえた ことばが けむりに うかぶ</li>
       <li>まちがえると ❤が へる。 ❤0で たおれると、 その回に 拾った 物の 半分を なくす（帰れば ぜんぶ もちかえれる）</li>
@@ -363,16 +363,37 @@ function onTile(t,done){if(!D)return;
   const run=()=>{if(!D||D.fallen)return;if(D.b.twin&&k!=='story'){D.b.twin=0;return EV[k](()=>{if(!D||D.fallen)return;flyTxt('🪞 もう 1回！');EV[k](back)})}EV[k](back)};
   if(SMALL.includes(k)&&k!=='echo')return run();
   bang(k,run)}
-/* 📜 かべの 落書き: 英語の 方角（north・south・east・west）。 読めたら 階段が 地図に 出る */
-const DIRS={north:['⬆️','北（上）'],south:['⬇️','南（下）'],east:['➡️','東（右）'],west:['⬅️','西（左）']};
-const MAPSIGN=[d=>[`The stairs are to the ${d}.`,'階段は {j}に ある。'],d=>[`Go ${d} to find the stairs.`,'階段を 見つけるには {j}へ 行け。'],d=>[`The way down is ${d}.`,'下への 道は {j}。'],d=>[`Head ${d}, and you will find the stairs.`,'{j}へ 向かえば 階段が 見つかる。']];
-function mapSign(t,go){tell('mapsign');const M=D.map,d=DMAP.dir(t.x,t.y,M.sx,M.sy),[en,ja]=pickL(MAPSIGN)(d),jj=ja.replace('{j}',DIRS[d][1].replace(/（.*/,''));
+/* 📜 かべの 落書き: 英文を 読んで 階段の 方向を 矢印で えらぶ（答えの ことばは ボタンに 出さない）。 深いほど 言いかえ・否定・向きの 文が ふえる */
+const DIRS={north:['⬆️','北','上'],south:['⬇️','南','下'],east:['➡️','東','右'],west:['⬅️','西','左']};
+const CW=['north','east','south','west'],OPP={north:'south',south:'north',east:'west',west:'east'};
+const MAPEDGE={north:['the top of the map','地図の 上の ほう'],south:['the bottom of the map','地図の 下の ほう'],east:['the right side of the map','地図の 右がわ'],west:['the left side of the map','地図の 左がわ']};
+const FACE=[['in front of you','前'],['on your right','右'],['behind you','うしろ'],['on your left','左']];
+const jn=k=>DIRS[k][1];
+const MAPSIGN=[
+  /* やさしい: 方角の ことばを 矢印に */
+  [0,d=>[`The stairs are to the ${d}.`,`階段は ${jn(d)}に ある。`]],
+  [0,d=>[`Go ${d} to find the stairs.`,`階段を 見つけるには ${jn(d)}へ 行け。`]],
+  [0,d=>[`The way down is ${d}.`,`下への 道は ${jn(d)}。`]],
+  /* ふつう: ほかの 方角も 出てくる・否定・地図の 言いかえ */
+  [3,d=>{const o=CW.filter(k=>k!==d);return[`The stairs are not to the ${o[0]}, ${o[1]}, or ${o[2]}.`,`階段は ${jn(o[0])}・${jn(o[1])}・${jn(o[2])} には ない（のこりは ${jn(d)}）。`]}],
+  [3,d=>[`Don't go ${OPP[d]}. Go the other way.`,`${jn(OPP[d])}へは 行くな。 反対へ 行け（＝${jn(d)}）。`]],
+  [3,d=>{const x=pickL(CW.filter(k=>k!==d));return[`The ${x} tunnel is a dead end. Try ${d} instead.`,`${jn(x)}の トンネルは 行き止まり。 かわりに ${jn(d)}へ。`]}],
+  [3,d=>{const x=pickL(CW.filter(k=>k!==d));return[`Not ${x}! The stairs are ${d} of here.`,`${jn(x)}じゃない！ 階段は ここから ${jn(d)}。`]}],
+  [3,d=>[`Walk toward ${MAPEDGE[d][0]}.`,`${MAPEDGE[d][1]}へ 歩け。`]],
+  /* むずかしい: 向きと 位置の ことば・太陽 */
+  [6,d=>{const f=pickL(CW.filter(k=>k!==d)),r=(CW.indexOf(d)-CW.indexOf(f)+4)%4;return[`If you face ${f}, the stairs are ${FACE[r][0]}.`,`${jn(f)}を 向くと 階段は ${FACE[r][1]}（＝${jn(d)}）。`]}],
+  [6,d=>d==='east'?['Walk toward the sunrise.','朝日の ほうへ 歩け（朝日は 東から のぼる）。']:d==='west'?['Follow the setting sun.','しずむ 夕日の ほうへ（夕日は 西に しずむ）。']:[`Turn your back to the ${OPP[d]}. Then walk straight.`,`${jn(OPP[d])}に 背を 向けて まっすぐ 歩け（＝${jn(d)}）。`]],
+];
+function mapSign(t,go){tell('mapsign');const M=D.map,d=DMAP.dir(t.x,t.y,M.sx,M.sy);
+  if(!t.en){const L=MAPSIGN.filter(s=>s[0]<=D.floor),hard=L.filter(s=>s[0]>0),[en,ja]=pickL(hard.length&&Math.random()<.7?hard:L)[1](d);t.en=en;t.ja=ja}
+  const en=t.en,jj=t.ja;
   if(t.read){card('📜','かべの 落書き',`<p class="en dgsign">${esc(en)}</p><p class="dghint">${esc(jj)}</p>`,[['つづける',go]]);return}
   try{H.say('es',en)}catch(e){}
-  card('📜','かべに 英語の 落書きが ある',`<p class="en dgsign">${esc(en)}</p><p class="dghint">階段は どっち？ （地図の 上が north）</p>`,
-    Object.keys(DIRS).map(k=>[`${DIRS[k][0]} ${k}`,()=>{t.read=1;if(k===d){sf('correct');M.stairSeen=1;DMAP.draw();const G=DG();G.signOk=(G.signOk||0)+1;save();
-      card('📜','読めた！',`<p>${DIRS[d][0]} 階段の 場所が 地図に 出たよ</p><p class="dghint">「${esc(en)}」＝ ${esc(jj)}</p>`,[['つづける',go]])}
-      else{sf('wrong');card('📜','おしい！',`<p class="dghint">「${esc(en)}」＝ ${esc(jj)}</p><p>${d} は ${DIRS[d][1]} だよ</p>`,[['つづける',go]])}}]))}
+  card('📜','かべに 英語の 落書きが ある',`<p class="en dgsign">${esc(en)}</p><p class="dghint">階段は どっち？ （地図の 上が 北）</p>`,
+    Object.keys(DIRS).map(k=>[`${DIRS[k][0]} ${DIRS[k][2]}`,()=>{t.read=1;const why=`<p class="dghint">「${esc(en)}」<br>＝ ${esc(jj)}</p><p>${DIRS[d][0]} ${d} ＝ ${jn(d)}（地図の ${DIRS[d][2]}）</p>`;
+      if(k===d){sf('correct');M.stairSeen=1;DMAP.draw();const G=DG();G.signOk=(G.signOk||0)+1;save();
+      card('📜','読めた！',`<p>${DIRS[d][0]} 階段の 場所が 地図に 出たよ</p>${why}`,[['つづける',go]])}
+      else{sf('wrong');card('📜','おしい！',why,[['つづける',go]])}}]))}
 function onStairs(done){if(!D)return;const left=D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length;
   card('⬇️','階段だ！',`<p>下の 階へ おりる？</p>${left?`<p class="dghint">👾 まだ ${left}ぴき いる（たおすと コインや 原石が 出るかも）</p>`:'<p class="dghint">👾 この 階の モンスターは ぜんぶ たおした！</p>'}`,
     [['⬇️ おりる',()=>{DMAP.stop();D.map=null;stairs()}],['まだ さがす',done,'sub']])}
@@ -936,7 +957,7 @@ Object.assign(MINA_LINES,{
  dg_def:[['point','モンスターの こうげき！ こんどは 日本語を 見て 英語を えらぶ（英訳）。 正解すると 盾で うけとめて ダメージが 少しだけに なるよ'],['think','防御の 問題は 相手が 強いほど むずかしく なるの。 強い 盾を 見つけたら そうびしよう']],
  dg_gear:[['wow','そうびを 見つけたね！ 名前は 英語。 iron は 鉄、 sword は 剣、 shield は 盾 だよ'],['point','wooden（木の）→ stone（石）→ bronze（青銅）→ iron（鉄）→ silver（銀）→ golden（金の）… 名前の 材料で 強さが わかるの']],
  dg_lvup:[['happy','レベルアップ！ HPと こうげきが 上がったよ。 たくさん 答えるほど 強く なるね'],['proud','レベル2！ 英語を 答えるほど 強く なる… 勉強と おなじだね']],
- dg_mapsign:[['point','north は 北（上）、 south は 南（下）、 east は 東（右）、 west は 西（左）。 地図は 上が 北だよ'],['smile','落書きの 英語が 読めると 階段の 場所が 地図に 出るの。 to the east で 「東の 方に」 だよ']],
+ dg_mapsign:[['point','north は 北（上）、 south は 南（下）、 east は 東（右）、 west は 西（左）。 地図は 上が 北だよ'],['smile','落書きは 最後まで 読んでね。 not や Don\'t が あると 逆の 意味に なるし、 behind you は 「うしろ」 だよ'],['think','深い 階の 落書きは ひねって あるの。 sunrise は 朝日… 太陽は どっちから のぼるんだっけ？']],
  dg_ident:[['point','鉱山の アイテムは ラベルが 英語だけ。 名前を 読んで なにか あててみて。 まちがえても ちゃんと わかるから 大じょうぶ'],['smile','Potion（くすり）・Key（かぎ）・Candle（ろうそく）… ゲームで よく 見る 英語は じつは 毎日の ことばなの']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
 
