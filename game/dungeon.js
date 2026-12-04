@@ -212,8 +212,8 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
 function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;DMAP.addMon(mkMon(pickL(MONS[Math.min(MONS.length-1,zi)]),D.floor))}
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
-    <div class="dmwrap">${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div></div>
-    <div id="dmctl" class="dmctl"></div><div id="dmbt" class="dmbt" hidden></div>
+    <div class="dmwrap">${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div id="dmbt" class="dmbt" hidden></div></div>
+    <div id="dmctl" class="dmctl"></div>
     ${toolsRow()}</section>`);
   bindTop();
   DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked})}
@@ -278,13 +278,14 @@ function tally(id,ok){D.q++;try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(i
   if(ok){D.ok++;D.combo++;if(D.combo>D.cmax)D.cmax=D.combo;if(D.combo%5===0)comboGift();if(D.b.beads){setPhp(php()+3)}}
   else{D.miss++;if(!D.missed.includes(id))D.missed.push(id);if(D.b.feather>0){D.b.feather--;D.fthr=1;flyTxt('🪶 金の 羽で セーフ！')}else{if(D.combo>=5)setTimeout(()=>flyTxt(`🔥${D.combo}れんさ おわり`,'bad'),300);D.combo=0}}}
 /* 問題の わく（十字ボタンの かわり） */
-function qPanel(head){const bt=$('dmbt'),pad=$('dmctl');if(!bt)return null;pad.hidden=true;bt.hidden=false;bt.className='dmbt';
-  bt.innerHTML=`<div class="dmhd">${head}</div><div id="dgq" class="dgqbox"></div>`;const box=$('dgq');D.qbox=box;return box}
-function qClose(){const bt=$('dmbt'),pad=$('dmctl');if(bt){bt.hidden=true;bt.innerHTML=''}if(pad)pad.hidden=false;if(D)D.qbox=null}
+/* 12/5 ユーザー「この 画面に 問題と 答えを」: 問題は 地図の 下半分に かさねる（自分は 上に よせる） */
+function qPanel(head){const bt=$('dmbt');if(!bt)return null;bt.hidden=false;bt.className='dmbt';try{DMAP.qmode(true)}catch(e){}
+  bt.innerHTML=`<div class="dmhd">${head}</div><div id="dgq" class="dgqbox"></div>`;const box=$('dgq');D.qbox=box;requestAnimationFrame(()=>{try{if(!bt.hidden)DMAP.qmode(true,bt.offsetHeight+8)}catch(e){}});return box}
+function qClose(){const bt=$('dmbt');if(bt){bt.hidden=true;bt.innerHTML=''}try{DMAP.qmode(false)}catch(e){}if(D)D.qbox=null}
 const mHp=m=>`<span class="dmbar"><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></span>`;
 /* ⚔️ こうげき: 和訳 */
 function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
-  const box=qPanel(`⚔️ <b>こうげき！</b> ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
+  const box=qPanel(`⚔️ <b>こうげき</b><em class="dmk">和訳</em> ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
   const q=C.quiz(id,{type:'mean'});C.ask(box,q,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
     const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
     m.hp-=dm;DMAP.hitMon(m);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?'knock':'tap');
@@ -293,7 +294,7 @@ function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),i
     setTimeout(done,250)},{tag:'和訳',fast:1,noHint:1})}
 /* 🛡️ ぼうぎょ: 英訳 */
 function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt(lv);
-  const box=qPanel(`🛡️ ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> の こうげき！ ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
+  const box=qPanel(`🛡️ <b>ぼうぎょ</b><em class="dmk def">英訳</em> ${m.ico} <b class="en">${esc(m.en)}</b> <small>${esc(m.ja)}</small> ${mHp(m)}<em class="dmlv">${LVJ[lv]}</em>`);if(!box)return done();
   const q=C.quiz(id,{type:'rev'});C.ask(box,q,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
     const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
     qClose();

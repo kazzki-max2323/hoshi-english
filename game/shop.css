@@ -586,3 +586,17 @@
 .dggw{font-size:.85rem}.dggw b{color:#ffe08a}
 .dgit.on{border-color:#ffe08a!important;background:#4a3a1a!important}
 .dghp small{font-size:.75rem;opacity:.9}
+/* 12/5 問題は 地図の 上に かさねる */
+.dmwrap .dmbt{position:absolute;left:50%;transform:translateX(-50%);width:min(calc(100% - 12px),424px);box-sizing:border-box;bottom:6px;z-index:4;max-height:calc(100% - 12px);overflow:auto;background:#1c1630ee;border:2px solid #e8b84a;border-radius:12px;padding:6px 8px;box-shadow:0 -4px 14px #0008}
+.dmwrap .dmbt[hidden]{display:none}
+.dmwrap .dmbt .cgq{background:none!important;border:0!important;padding:2px!important;margin:0!important}
+.dmwrap .dmbt .cgqq{font-size:1.25rem!important;margin:0 0 4px!important}
+.dmwrap .dmbt .cgqc{gap:5px!important}.dmwrap .dmbt .cgqc button{min-height:36px;padding:4px 6px!important}
+.dmwrap .dmbt .cgqf{display:none}
+.dmwrap .dmbt .cgqx p{margin:4px 0;font-size:.8rem}
+.dmwrap .dmhd{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:.78rem;margin-bottom:2px}
+.dmwrap .dmhd .dmbar{width:40px;flex:none}
+.dmwrap .dmbt .cgqt{font-size:.75rem!important;margin:0!important}
+.dmwrap .dmbt .cgqt{display:none}
+.dmwrap .dmbt .cgqq{font-size:1.15rem!important}
+.dmk{font-style:normal;font-size:.68rem;background:#f08a5a;color:#fff;border-radius:6px;padding:0 5px}.dmk.def{background:#4a8ad8}

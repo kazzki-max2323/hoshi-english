@@ -127,9 +127,9 @@ function mount(el,ctl,M,hooks){stopAuto();busy=false;
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);draw()}
 const onRs=()=>{if(S){size();draw()}};
 function key(e){if(!S||!S.c.isConnected)return;const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(K&&!document.querySelector('.dgov,.cgov')){e.preventDefault();step(...K)}}
-function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,rows=S.big?MH:(S.vr=(window.innerHeight||800)<740?7:VR),T=Math.floor(w/cols),d=Math.min(3,window.devicePixelRatio||1);
+function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,rows=S.big?MH:(S.vr=(window.innerHeight||800)<740?7:(window.innerHeight||800)<800?VR:11),T=Math.floor(w/cols),d=Math.min(3,window.devicePixelRatio||1);
   S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d}
-function cam(){if(S.big)return [0,0];const M=S.M;const vr=S.vr||VR;return [Math.max(0,Math.min(MW-VC,M.px-(VC>>1))),Math.max(0,Math.min(MH-vr,M.py-(vr>>1)))]}
+function cam(){if(S.big)return [0,0];const M=S.M;const vr=S.vr||VR,oy=S.q?Math.max(0,Math.min(vr>>1,Math.floor(((vr*S.T-(S.qh||S.T*5))/S.T-1)/2))):(vr>>1);return [Math.max(0,Math.min(MW-VC,M.px-(VC>>1))),Math.max(0,Math.min(MH-vr,M.py-oy))]}
 function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(S.t%((S.fx&&S.fx.length)||(S.M.ents.some(e=>e.dead||e.hitT&&Date.now()-e.hitT<400))?2:6)===0)draw()}
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255;return `rgb(${r*k|0},${g*k|0},${b*k|0})`};
 function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=cam(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
@@ -166,7 +166,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
     const X=(f.x-cx+.5)*T,Y=(f.y-cy+.2-k*.7)*T;g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.txt,X,Y);g.fillStyle=f.col;g.fillText(f.txt,X,Y);g.globalAlpha=1});
   g.restore()}
 
-window.DMAP={gen,fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
+window.DMAP={gen,qmode:(on,h)=>{if(S){S.q=!!on;S.qh=h||0;draw()}},fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
   cur:()=>S&&S.M,busy:b=>{busy=b},addMon:m=>{if(!S)return;const M=S.M,rs=M.rooms.filter(r=>r!==M.rooms[M.rm[M.py][M.px]]);const r=rs.length?pickR(rs):M.rooms[0];for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!monAt(M,x,y)&&!thingAt(M,x,y)&&!(x===M.px&&y===M.py)){M.ents.push(Object.assign({k:'mon',x,y,awake:true,hp:2,max:2},m));break}}draw()},
   mons:()=>S?S.M.ents.filter(e=>e.k==='mon'&&e.hp>0):[],dir:(x,y,tx,ty)=>{const dx=tx-x,dy=ty-y;return Math.abs(dx)>=Math.abs(dy)?(dx>0?'east':'west'):(dy>0?'south':'north')}};
 })();
