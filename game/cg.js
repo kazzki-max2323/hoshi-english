@@ -156,7 +156,13 @@ function face(id,opt={}){const I=typeof id==='string'?info(id):id;if(!I)return '
 
 /* ================================================================ quiz (used by the battle and the dojo) */
 /* other cards to mix in as wrong choices: same level, the same kind of word if possible */
-function others(I,n,key){const pool=I.k==='t'?TR().map(t=>({en:t.en,ja:t.ja,h:head(t.en),a:t.s})):W.filter(c=>c.lv===I.lv);
+/* 12/5 かんたんすぎる きほんの ことば（代名詞・a/the・be動詞・助動詞・前置詞・つなぎ）。 鉱山では 問題にも まちがいの 選択肢にも 出さない（opt.noEasy） */
+const EASY=new Set(('i you he she it we they my your his her its our their me him us them mine yours ours hers theirs myself yourself himself herself itself ourselves themselves '+
+ 'the a an am are is be was were been can could will would shall should may might must '+
+ 'this that these those to of and or but so for with at from in on by about into onto up down out off over under not no yes '+
+ 'if as than then because when where what who whom whose which why how there here').split(' ').concat('am / are / is'));
+const easy=c=>!!c&&EASY.has(c.h);
+function others(I,n,key,noEasy){const pool=I.k==='t'?TR().map(t=>({en:t.en,ja:t.ja,h:head(t.en),a:t.s})):W.filter(c=>c.lv===I.lv&&!(noEasy&&EASY.has(c.h)));
   const out=[],seen=new Set([I[key==='ja'?'ja':'h']]),sameA=pool.filter(c=>c.a===I.a);
   const take=src=>{for(let t=0;t<60&&out.length<n;t++){const c=pickL(src);const v=key==='ja'?c.ja:c.h;if(!c||seen.has(v)||c.ja===I.ja)continue;seen.add(v);out.push(c)}};
   take(sameA.length>8?sameA:pool);take(pool);return out}
@@ -181,13 +187,13 @@ function quiz(id,opt={}){const I=typeof id==='string'?info(id):id;const n=opt.n|
   if(t==='spell'){const wr=misspell(h);if(wr.length>=Math.min(3,n-1)){const ch=H.shuffle([h,...wr.slice(0,n-1)]);
     return {t,I,q:`<span class="qja">${esc(I.ja)}</span>`,ch,ans:ch.indexOf(h),hint:`さいしょは <b>${esc(h[0])}</b>、 ${h.length}文字`,tip,say}}t='mean'}
   if(t==='fill'){const c=pickL(combosWith(h)),other=c.a===h?c.b:c.a;const blank=c.p.replace(new RegExp('\\b'+h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i'),'＿＿＿');
-    if(blank!==c.p){const ws=others(I,n-1,'h').map(x=>x.h);const ch=H.shuffle([h,...ws]);
+    if(blank!==c.p){const ws=others(I,n-1,'h',opt.noEasy).map(x=>x.h);const ch=H.shuffle([h,...ws]);
       return {t,I,q:`<span class="qen">${esc(blank)}</span><span class="qja">${esc(c.j)}</span>`,ch,ans:ch.indexOf(h),hint:`${esc(other)} と いっしょに よく 使う ことば。 いみは「${esc(I.ja)}」`,tip:`<b>${esc(c.p)}</b> ＝ ${esc(c.j)}<br>`+tip,say,combo:c}}t='mean'}
-  if(t==='listen'){const ws=others(I,n-1,'h');const ch=H.shuffle([I.en,...ws.map(x=>x.en)]);
+  if(t==='listen'){const ws=others(I,n-1,'h',opt.noEasy);const ch=H.shuffle([I.en,...ws.map(x=>x.en)]);
     return {t,I,q:`<button class="qplay" data-play="1">🔊 もう いちど</button>`,ch,ans:ch.indexOf(I.en),hint:`いみは「${esc(I.ja)}」`,tip,say,auto:1}}
-  if(t==='rev'){const ws=others(I,n-1,'h');const ch=H.shuffle([I.en,...ws.map(x=>x.en)]);
+  if(t==='rev'){const ws=others(I,n-1,'h',opt.noEasy);const ch=H.shuffle([I.en,...ws.map(x=>x.en)]);
     return {t,I,q:`<span class="qja">${esc(I.ja)}</span>`,ch,ans:ch.indexOf(I.en),hint:`さいしょは <b>${esc(I.en[0])}</b>`,tip,say}}
-  const ws=others(I,n-1,'ja');const ch=H.shuffle([I.ja,...ws.map(x=>x.ja)]);
+  const ws=others(I,n-1,'ja',opt.noEasy);const ch=H.shuffle([I.ja,...ws.map(x=>x.ja)]);
   return {t:'mean',I,q:`<span class="qen">${esc(I.en)}</span>`,ch,ans:ch.indexOf(I.ja),hint:`${(ATTR[I.a]||[0,'🎁','宝'])[1]} ${(ATTR[I.a]||[0,0,'宝カード'])[2]}の ことば。 さいしょの 字は「${esc(I.ja[0])}」`,tip,say}}
 /* a word's little lesson (shown after a miss) */
 function explain(I){const h=I.h,out=[];
@@ -532,7 +538,7 @@ function sayCard(id){const I=info(id);if(!I||!I.en)return;try{H.say(I.k==='t'?'c
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cgc.big');if(!c||c.classList.contains('lock')||!c.dataset.id)return;
   if(!c.closest('.cgdv')||c.closest('.cbmenu'))return peek(c.dataset.id,{from:'big'});
   sayCard(c.dataset.id);c.classList.remove('tapsay');void c.offsetWidth;c.classList.add('tapsay')});
-window.CG={more,moreClosed,bindMore,open,sayCard,go,starter,info,face,art,quiz,formQuiz,formsOf,ask,ov,closeOv,detail,peek,peekIn,closeTop,count,owns,give,take,receive,reveal,record,star,kira,weak,forgot,power,
+window.CG={easy,more,moreClosed,bindMore,open,sayCard,go,starter,info,face,art,quiz,formQuiz,formsOf,ask,ov,closeOv,detail,peek,peekIn,closeTop,count,owns,give,take,receive,reveal,record,star,kira,weak,forgot,power,
   lvOpen,deckCombos,cleanDeck,comboOf,combosWith,wrongOf:(a,b)=>WRG[a+'|'+b]||null,anto:h=>ANTO[h]?[...ANTO[h]]:[],syn:h=>SYN[h]?[...SYN[h]]:[],
   derivOf,sentWords,cardOfHead,foundCombo,metWrong,pickL,hash,dnum,today,speak,bubble,
   W,BY,COMBO,WRONG,DERIV,SENT,LV,ATTR,DECK_N,rec:()=>CG,save:()=>save(),pay,myLv,hut,
