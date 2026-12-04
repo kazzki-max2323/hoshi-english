@@ -166,7 +166,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
     const X=(f.x-cx+.5)*T,Y=(f.y-cy+.2-k*.7)*T;g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.txt,X,Y);g.fillStyle=f.col;g.fillText(f.txt,X,Y);g.globalAlpha=1});
   g.restore()}
 
-window.DMAP={gen,qmode:(on,h)=>{if(S){S.q=!!on;S.qh=h||0;draw()}},fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
+window.DMAP={gen,px:(x,y)=>{if(!S)return null;const [cx,cy]=cam(),T=S.T;return {x:(x-cx+.5)*T,y:(y-cy+.5)*T,T}},qmode:(on,h)=>{if(S){S.q=!!on;S.qh=h||0;draw()}},fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
   cur:()=>S&&S.M,busy:b=>{busy=b},addMon:m=>{if(!S)return;const M=S.M,rs=M.rooms.filter(r=>r!==M.rooms[M.rm[M.py][M.px]]);const r=rs.length?pickR(rs):M.rooms[0];for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!monAt(M,x,y)&&!thingAt(M,x,y)&&!(x===M.px&&y===M.py)){M.ents.push(Object.assign({k:'mon',x,y,awake:true,hp:2,max:2},m));break}}draw()},
   mons:()=>S?S.M.ents.filter(e=>e.k==='mon'&&e.hp>0):[],dir:(x,y,tx,ty)=>{const dx=tx-x,dy=ty-y;return Math.abs(dx)>=Math.abs(dy)?(dx>0?'east':'west'):(dy>0?'south':'north')}};
 })();
