@@ -319,7 +319,7 @@ function bubbleQ(q,from,to,label,kind,lv,cb){const wrap=document.querySelector('
 function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
   const q=C.quiz(id,{type:'mean'});bubbleQ(q,{x:D.map.px,y:D.map.py},m,word(q.I),'atk',lv,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
     const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
-    m.hp-=dm;DMAP.hitMon(m);logm(ok?`${crit?'かいしんの いちげき！ ':''}${mnm(m)}に <em>${dm}</em> の ダメージ！`:`ことばが ずれた… ${mnm(m)}に <em>${dm}</em> の ダメージ`);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?'knock':'tap');
+    m.hp-=dm;DMAP.hitMon(m);logm(ok?`${crit?'かいしんの いちげき！ ':''}${mnm(m)}に <em>${dm}</em> の ダメージ！`:`ことばが ずれた… ${mnm(m)}に <em>${dm}</em> の ダメージ`);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?(crit?'mCrit':'mHit'):'mGraze');
     qClose();mapTop();
     if(m.hp<=0)return setTimeout(()=>{kill(m);done()},350);
     setTimeout(done,250)})}
@@ -329,13 +329,13 @@ function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt
     const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
     qClose();
     logm(ok?`${mnm(m)}の こうげき！ 🛡️ふせいで <em>${dm}</em> の ダメージ`:`${mnm(m)}の こうげき！ <em class="bad">${dm}</em> の ダメージを うけた`);
-    if(ok){DMAP.fx(D.map.px,D.map.py,'🛡️'+dm,'#a0d8ff');setPhp(php()-dm);upd();sf('pickup')}else hurt(dm,'fight');
+    if(ok){DMAP.fx(D.map.px,D.map.py,'🛡️'+dm,'#a0d8ff');setPhp(php()-dm);upd();sf('mGuard')}else hurt(dm,'fight');
     if(D.fallen)return;
     if(php()<=0){if(itTake('dscale')){setPhp(pmax());upd();H.toast('🐉 竜の うろこが 光った！<small>HP まんたんで 立ちあがった</small>',3600)}else{D.fallen=1;setTimeout(collapse,900);return}}
     lowHpWarn();mapTop();setTimeout(done,250)})}
 function lowHpWarn(){if(!D||D.hpTold||php()>pmax()/4)return;D.hpTold=1;setTimeout(()=>{if(D)H.toast('❤ HPが 少ないよ！<small>はなれて 歩くと 少しずつ 回復する。 🧪くすりも つかえる</small>',3200)},400)}
 /* たおした: 経験値・コイン・ときどき 原石や 装備 */
-function kill(m){if(!D)return;const f=D.floor,v=3+Math.floor(f*1.5)+Math.floor(Math.random()*4);D.got.coins+=v;D.exp+=m.exp;sf('coin');
+function kill(m){if(!D)return;const f=D.floor,v=3+Math.floor(f*1.5)+Math.floor(Math.random()*4);D.got.coins+=v;D.exp+=m.exp;sf('mKill');setTimeout(()=>sf('coin'),420);
   let t=`+${m.exp}けいけん 🪙+${v}`;
   if(Math.random()<.18){const id=oreWord(f,true);if(id){D.got.ore.push(id);t+=' 🪨';sf('pickup')}}
   if(Math.random()<.07){D.map.ents.push({k:'thing',x:m.x,y:m.y,t:'gear',ico:'🗡️',g:rollGear(f),shown:1});t+=' 🗡️'}
@@ -396,7 +396,7 @@ function mapSign(t,go){tell('mapsign');const M=D.map,d=DMAP.dir(t.x,t.y,M.sx,M.s
       else{sf('wrong');card('📜','おしい！',why,[['つづける',go]])}}]))}
 function onStairs(done){if(!D)return;const left=D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length;
   card('⬇️','階段だ！',`<p>下の 階へ おりる？</p>${left?`<p class="dghint">👾 まだ ${left}ぴき いる（たおすと コインや 原石が 出るかも）</p>`:'<p class="dghint">👾 この 階の モンスターは ぜんぶ たおした！</p>'}`,
-    [['⬇️ おりる',()=>{DMAP.stop();D.map=null;stairs()}],['まだ さがす',done,'sub']])}
+    [['⬇️ おりる',()=>{sf('mStairs');DMAP.stop();D.map=null;stairs()}],['まだ さがす',done,'sub']])}
 
 /* 🔮 みらいの 水晶: のこりの できごとを 先に 決めて 見せる */
 function preRoll(from){D.pre=D.pre||[];for(let i=from;i<D.ws.length;i++)D.pre[i]=roll()}
@@ -572,7 +572,7 @@ const EV={
  item:go=>{if(Math.random()<.05)return special(go);const id=itemPick();D.got.it[id]=(D.got.it[id]||0)+1;itAdd(id);sf('pickup');const t=DG_ITEMS[id];
   if(DG().itSeen&&DG().itSeen[id]){return pop(`${t.ico} ${t.n}を 拾った`,go)}DG().itSeen=Object.assign(DG().itSeen||{},{[id]:1});save();
   identify(id,go)},
- trap:go=>{const T=pickL(TRAPS);
+ trap:go=>{sf('mTrap');const T=pickL(TRAPS);
   if(!T.must&&(D.b.guard>0||itN('compass')>0)){if(D.b.guard>0)D.b.guard--;else itTake('compass');sf('pickup');return card('🛡️',`${T.n}… でも よけた！`,`<p>${D.b.guard>=0?'まもりの 道具の おかげ':''}</p>`,[['ふう…',go]])}
   if(itN('dice'))return card('⚠️',`${T.n}だ！`,`<p>🎲 やりなおしの サイコロで ふりなおす？</p><p class="dghint">べつの できごとに かわる（いいことか どうかは 運しだい）</p>`,[['🎲 ふりなおす',()=>{itTake('dice');sf('pickup');let k='trap';for(let t=0;t<8&&k==='trap';t++)k=roll()||'gem';flyTxt('🎲 コロコロ…');EV[k](go)}],['そのまま',()=>T.f(go),'sub']]);
   T.f(go)},
