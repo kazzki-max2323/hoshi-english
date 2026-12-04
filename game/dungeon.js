@@ -12,6 +12,8 @@
 const {S:ST,sfx:SFX}=BEACH;
 const H=HE,esc=H.esc,$=id=>document.getElementById(id);
 const C=CG,pickL=a=>a[Math.random()*a.length|0];
+/* 12/5 he・you・the などの かんたんすぎる ことばは 鉱山の 問題にも 選択肢にも 出さない（CG.easy） */
+const hard=c=>!C.easy||!C.easy(c),DQ=(id,o)=>C.quiz(id,{...o,noEasy:1});
 const sf=k=>{try{SFX[k]&&SFX[k]()}catch(e){}};
 const ML=(k,v)=>{try{return MINA.line(k,v||{})}catch(e){return ['smile','']}};
 const DG=()=>{const r=C.rec();if(!r.dg||typeof r.dg!=='object')r.dg={best:0,ck:{},runs:0,falls:0,it:{}};r.dg.ck=r.dg.ck||{};r.dg.it=r.dg.it||{};return r.dg};
@@ -100,7 +102,7 @@ const pathOf=k=>PATHS.find(p=>p.k===k)||PATHS[0];
 const LVS=['es','jh','hs','adv'];
 /* 12/4: 深さを ちぢめた（前の 100階ぶん ≒ いまの 10階）。 地下1〜10階 小学生／11〜25 小中／26〜40 中高／41〜 高校と ハイレベル */
 function lvAt(f){const r=Math.random();if(f<=10)return r<.85?'es':'jh';if(f<=25)return r<.5?'es':'jh';if(f<=40)return r<.5?'jh':'hs';if(f<=60)return r<.6?'hs':'adv';return r<.3?'hs':'adv'}
-function words5(f){const out=[],hs=new Set(),used=new Set(D?[...D.seenW,...(D.ws||[])]:[]);for(let t=0;t<80&&out.length<5;t++){const lv=lvAt(f),c=pickL(C.W.filter(x=>x.lv===lv));if(!c||hs.has(c.h)||!c.ja||(t<60&&used.has(c.id)))continue;hs.add(c.h);out.push(c.id)}return out}
+function words5(f){const out=[],hs=new Set(),used=new Set(D?[...D.seenW,...(D.ws||[])]:[]);for(let t=0;t<80&&out.length<5;t++){const lv=lvAt(f),c=pickL(C.W.filter(x=>x.lv===lv&&hard(x)));if(!c||hs.has(c.h)||!c.ja||(t<60&&used.has(c.id)))continue;hs.add(c.h);out.push(c.id)}return out}
 /* 原石に なる まだ ない ことば（その 深さの レベル） */
 /* 11/23: 📖ブックに 記録ずみの ことばも 原石に なる（4わり）。 お店で 少し みがく（3問）だけで 売れる カードに。 mix=true で まぜる */
 function polWord(f){if(!window.ORE)return null;const lv=lvAt(f),ok=c=>ORE.recd(c.id)&&!ORE.has(c.id)&&ORE.okWord(c)&&!D.got.ore.includes(c.id);
@@ -276,8 +278,8 @@ function gearFound(t,go){const g=t.g,d=gdef(g);tell('gear');try{H.say('es',d.en)
     [['⚔️ そうびする',()=>{const n=gearAdd(g);D.got.gear.push(n.u);GR().eq[g.k]=n.u;save();sf('pickup');mapTop();go()}],['🎒 しまう',()=>{const n=gearAdd(g);D.got.gear.push(n.u);mapTop();go()},'sub']])}
 /* ことばを えらぶ（レベル・さいきん 出した ものは さける・まちがえた ことばは ときどき もう一度） */
 function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-12));
-  if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>!rec.has(id)&&C.info(id));if(m.length){const id=pickL(m);qLog(id);return id}}
-  let pool=C.W.filter(c=>c.lv===lv&&c.ja&&!rec.has(c.id));if(!pool.length)pool=C.W.filter(c=>c.lv===lv&&c.ja);const id=pickL(pool).id;qLog(id);return id}
+  if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>!rec.has(id)&&C.info(id)&&hard(C.info(id)));if(m.length){const id=pickL(m);qLog(id);return id}}
+  let pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c)&&!rec.has(c.id));if(!pool.length)pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c));const id=pickL(pool).id;qLog(id);return id}
 /* 答えた ことばの きろく（れんさ・まちがいノート・📿） */
 function tally(id,ok){D.q++;try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
   if(ok){D.ok++;D.combo++;if(D.combo>D.cmax)D.cmax=D.combo;if(D.combo%5===0)comboGift();if(D.b.beads){setPhp(php()+3)}}
@@ -317,7 +319,7 @@ function bubbleQ(q,from,to,label,kind,lv,cb){const wrap=document.querySelector('
     setTimeout(()=>{L.remove();if(D)D.qbox=null;cb({ok,hint:false})},ok?650:1500)})}
 /* ⚔️ こうげき: 和訳 */
 function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
-  const q=C.quiz(id,{type:'mean'});bubbleQ(q,{x:D.map.px,y:D.map.py},m,word(q.I),'atk',lv,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
+  const q=DQ(id,{type:'mean'});bubbleQ(q,{x:D.map.px,y:D.map.py},m,word(q.I),'atk',lv,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
     const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
     m.hp-=dm;DMAP.hitMon(m);logm(ok?`${crit?'かいしんの いちげき！ ':''}${mnm(m)}に <em>${dm}</em> の ダメージ！`:`ことばが ずれた… ${mnm(m)}に <em>${dm}</em> の ダメージ`);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?(crit?'mCrit':'mHit'):'mGraze');
     qClose();mapTop();
@@ -325,7 +327,7 @@ function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),i
     setTimeout(done,250)})}
 /* 🛡️ ぼうぎょ: 英訳 */
 function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt(lv);
-  const q=C.quiz(id,{type:'rev'});bubbleQ(q,m,{x:D.map.px,y:D.map.py},String(q.I.ja).split(/[、,]/)[0],'def',lv,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
+  const q=DQ(id,{type:'rev'});bubbleQ(q,m,{x:D.map.px,y:D.map.py},String(q.I.ja).split(/[、,]/)[0],'def',lv,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
     const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
     qClose();
     logm(ok?`${mnm(m)}の こうげき！ 🛡️ふせいで <em>${dm}</em> の ダメージ`:`${mnm(m)}の こうげき！ <em class="bad">${dm}</em> の ダメージを うけた`);
@@ -352,7 +354,7 @@ const askType=I=>{let t;for(let k=0;k<6;k++){t=pickL(TYPES);if(t!==D.last)break}
   if(t==='listen'&&!ST.sound)t='mean';if(t==='spell'&&!/^[a-z]{3,}$/.test(I.h))t='rev';if(t==='arr'&&!(window.ORE&&ORE.okWord(I)))t='mean';D.last=t;return t};
 function askIn(box,id,cb){const I=C.info(id);D.qbox=box;const t=askType(I);
   if(t==='arr')return ORE.arrangeQ(I,box,Math.random()<.5?'arr2':'arr',ok=>cb(ok));
-  const q=C.quiz(id,{type:t});C.ask(box,q,r=>cb(r.ok&&!r.hint),{tag:'⛏️'})}
+  const q=DQ(id,{type:t});C.ask(box,q,r=>cb(r.ok&&!r.hint),{tag:'⛏️'})}
 /* 物・できごとの 上に のった */
 function onTile(t,done){if(!D)return;
   const back=()=>{if(!D||D.fallen||D.tired)return;if(D.floor!==D.mapF){/* 落ちた・ワープした */if(D.floor>DG().best){DG().best=D.floor;save()}if(D.floor%CKS===0)DG().ck[D.floor]=1;return floor()}mapTop();done()};
@@ -442,7 +444,7 @@ function ask(){if(!D)return;const id=D.ws[D.wi],I=C.info(id);if(!I)return nextWo
   bindTop();const box=$('dgq');D.qbox=box;
   try{DGART.mount(H.panel.querySelector('.dgscene'),{f:D.floor,path:D.path,pet:D.pet,crack:D.qi?1:0,fresh:D.qi===0&&D.wi>0&&D.brk})}catch(e){}D.brk=0;
   if(t==='arr')return ORE.arrangeQ(I,box,Math.random()<.5?'arr2':'arr',ok=>answered(id,ok));
-  const q=C.quiz(id,{type:t});C.ask(box,q,r=>answered(id,r.ok&&!r.hint),{tag:'⛏️'})}
+  const q=DQ(id,{type:t});C.ask(box,q,r=>answered(id,r.ok&&!r.hint),{tag:'⛏️'})}
 function answered(id,ok){if(!D)return;onAnswer(id,ok);if(!D||D.fallen||D.tired)return;
   setTimeout(()=>{if(!D)return;D.qi++;if(D.qi<2)return ask();D.qi=0;D.wi++;D.brk=1;encounter(()=>{if(!D)return;D.wi>=D.ws.length?stairs():ask()})},ok?500:900)}
 function onAnswer(id,ok){if(!D)return;D.q++;if(D.qi)qLog(id);try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
@@ -491,14 +493,14 @@ function tell(k){const G=DG();G.told=G.told||{};if(G.told[k])return;G.told[k]=1;
 /* 11/23 ユーザー「同じ 単語が 何度も 出てくる」: しかけの 問題は 「さいきん 出した 8つ」を さけ、 1回の 鉱山で 同じ ことばは 2回まで。
    ふくしゅう（この 回に 答えた ことば）が つきたら 新しい ことばを まぜる */
 const qLog=id=>{D.qlog=D.qlog||[];D.qlog.push(id);if(D.qlog.length>8)D.qlog.shift()};
-function revW(){D.rc=D.rc||{};const rec=new Set(D.qlog||[]),ok=id=>!rec.has(id)&&(D.rc[id]||0)<2&&C.info(id);
+function revW(){D.rc=D.rc||{};const rec=new Set(D.qlog||[]),ok=id=>!rec.has(id)&&(D.rc[id]||0)<2&&C.info(id)&&hard(C.info(id));
   let pool=[...new Set([...D.seenW,...D.ws])].filter(ok);
   if(pool.length<2)pool=pool.concat(words5(D.floor).filter(ok));
   if(!pool.length)pool=words5(D.floor);
   const m=Math.min(...pool.map(id=>D.rc[id]||0));pool=pool.filter(id=>(D.rc[id]||0)===m);
   const id=pickL(pool);D.rc[id]=(D.rc[id]||0)+1;qLog(id);return id}
 function quickQ(box,cb,id){if(id)qLog(id);else id=revW();const I=C.info(id);if(!I){cb(true);return}
-  const t=pickL(['mean','rev','rev',...(ST.sound?['listen']:[])]);const q=C.quiz(id,{type:t});
+  const t=pickL(['mean','rev','rev',...(ST.sound?['listen']:[])]);const q=DQ(id,{type:t});
   C.ask(box,q,r=>{const ok=r.ok&&!r.hint;try{C.record(id,ok)}catch(e){}cb(ok)},{tag:'⛏️',fast:1})}
 /* しかけ用の 画面（上に 絵と 説明・下に 問題や ボタン） */
 /* 11/23 ユーザー「鉱山 ショボい・イベントも 楽しくない」: できごとは 「舞台」で。 上に その 階の ドット絵（鉱夫と 景色）、 右に 主役が 登場する。
@@ -645,7 +647,7 @@ const EV={
   ORE.arrangeQ(I,g.q,'arr',ok=>{try{C.record(id,ok)}catch(e){}C.closeOv();if(ok){const v=Math.round((20+D.floor*1.5)*luck());D.got.coins+=v;let it='';if(Math.random()<.35){const t=giveIt();it=` ・ ${t.ico} ${t.n}`}sf('coinIn');card('🦴','きれいに ほりだせた！',`<p class="en">${esc(word(I))}</p><p>${esc(String(I.ja).split(/[、,]/)[0])}</p><p>🪙 +${v}${it}</p>`,[['つづける',go]])}
     else card('🦴','くだけちゃった…',`<p class="en">${esc(word(I))}</p><p>${esc(String(I.ja).split(/[、,]/)[0])}</p>`,[['ざんねん',go]])},{quiet:1})},
  /* 🔤 古代文字の かべ: 正しい つづりの 石を おすと かくし金庫が ひらく */
- rune:go=>{tell('rune');const id=revW(),I=C.info(id);if(!I)return go();const q=C.quiz(id,{type:/^[a-z]{3,}$/.test(I.h)?'spell':'rev'});
+ rune:go=>{tell('rune');const id=revW(),I=C.info(id);if(!I)return go();const q=DQ(id,{type:/^[a-z]{3,}$/.test(I.h)?'spell':'rev'});
   const g=gov('🔤','古代文字の かべ','<p>石が 4つ。 正しい つづりの 石を おせ…</p>','rune');
   C.ask(g.q,q,r=>{const ok=r.ok&&!r.hint;try{C.record(id,ok)}catch(e){}C.closeOv();if(ok){sf('correct');card('🔤','ゴゴゴ… かべが ひらいた！','<p>かくし金庫だ！</p>',[['あける',()=>chestOpen(2,go)]])}else{hurt(4,'');if(!D.fallen)card('🏹','ヒュッ！ 矢が とんできた','<p>❤ -4</p>',[['いたた…',go]])}},{tag:'🔤',fast:1})},
  story:go=>storyEv(go),
@@ -698,7 +700,7 @@ function storyEv(go){const k=DG().emma||0,S=STORY[k];if(!S)return go();
   talkSeq(g,S.lines,()=>{
     if(S.task==='q')return quickQ(g.q,ok=>fin(ok));
     if(S.task==='q2'){let ok=0;return quickQ(g.q,a=>{ok+=a?1:0;setTimeout(()=>quickQ(g.q,b=>{ok+=b?1:0;fin(ok===2)}),250)})}
-    if(S.task==='listen'){const id=revW(),I=C.info(id);if(!I)return fin(true);const q=C.quiz(id,{type:ST.sound?'listen':'rev'});return C.ask(g.q,q,r=>{const ok=r.ok&&!r.hint;try{C.record(id,ok)}catch(e){}fin(ok)},{tag:'💎',fast:1})}
+    if(S.task==='listen'){const id=revW(),I=C.info(id);if(!I)return fin(true);const q=DQ(id,{type:ST.sound?'listen':'rev'});return C.ask(g.q,q,r=>{const ok=r.ok&&!r.hint;try{C.record(id,ok)}catch(e){}fin(ok)},{tag:'💎',fast:1})}
     if(S.task==='arr'){const id=revW(),I=C.info(id);if(!I||!window.ORE||!ORE.okWord(I))return quickQ(g.q,ok=>fin(ok));return ORE.arrangeQ(I,g.q,'arr',ok=>{try{C.record(id,ok)}catch(e){}fin(ok)},{quiet:1})}
     if(S.task==='choice')return btnsIn(g.b,S.ch.map(c=>[`"${esc(c[0])}"<small>${esc(c[1])}</small>`,()=>{g.b.innerHTML='';const box=g.body.querySelector('.dgtalk');box.insertAdjacentHTML('beforeend',`<div class="dgln me"><span class="dgwho">🙋 じぶん</span><p class="en">${esc(c[0])}</p></div>`);S.ok=c[2];S.okj=c[3];fin(true)},'sub']));
     if(S.task==='riddle')return btnsIn(g.b,S.ch.map(c=>[`"${esc(c[0])}"<small>${esc(c[1])}</small>`,()=>{g.b.innerHTML='';sf(c[2]?'correct':'wrong');fin(!!c[2])},'sub']));
