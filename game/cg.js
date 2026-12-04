@@ -141,11 +141,14 @@ const lvTag=I=>I.k==='w'?LV[I.lv].k:I.k==='t'?['','N','R','SR','SSR','UR'][I.r]:
 const attrIco=I=>I.k==='t'?'🎁':I.k==='p'?'🧩':I.k==='s'?'📜':(ATTR[I.a]||ATTR.learn)[1];
 
 /* one card. opt: {ja:show the meaning, lock:silhouette, big, mini, n:count, sel, pw:power override, nm:name override} */
+/* 12/4 自動の 絵文字が 単語に 合わない カードだけ Gemini の ドット絵（assets/words/<単語>.png、 空白は _） */
+const WPIC=new Set(['roof','snack','luggage','sandals','belt','tie','necklace','pocket','button','knife','rope','string','tape','marker','envelope','stamp','flute','orchestra','galaxy','coral','jellyfish','wheat','greenhouse','parade','wallet','grandma','grandpa','starfish','seagull','flag','firewood','lantern','firework','sunscreen','flame','smoke','moth','acorn','cream','sauce','cocoa','syrup','pasta','dough','vanilla','caramel','toast','jelly','pancake','salmon','tuna','oven','fridge','mug','blanket','bench','apron','bandana','rug','pearl','sleeve','cheek','forehead','tongue','chin','curtain','carpet','closet','drawer','pot','pan','bowl','towel','shelf','lamp','air_conditioner','microwave','lighthouse','tide','eclipse','sail','fisherman','harvest','bill','board_game','brass_band','kendo','track_and_field','chorus','parking_lot','band','melody','channel','website','organ','virus','vaccine','vitamin','protein','tunnel','palace','lifeguard','automobile','cash','container','drone','app','password','textile','orchard','livestock','monument','signature','vehicle','infant','kidney','equipment','ruins','furniture','leftover','guidebook','prescription','supplement','notification','brochure','flyer','aisle']);
+function picOf(I){if(!I||(I.k!=='w'&&I.k!=='t'))return '';const h=head(I.en).replace(/ /g,'_');return WPIC.has(h)?h:''}
 function face(id,opt={}){const I=typeof id==='string'?info(id):id;if(!I)return '';const [m,s]=art(I),st=(I.k==='w'||I.k==='t')&&!opt.lock?star(I.id):0;
   const lock=opt.lock,pw=opt.pw!=null?opt.pw:power(I.id),nm=opt.nm||(I.k==='w'?head(I.en)===I.en.toLowerCase()?I.en:I.en.split(',')[0]:I.en);
   return `<div class="cgc ${I.k} ${lock?'lock':''} ${opt.big?'big':''} ${opt.mini?'mini':''} ${!lock&&kira(I.id)&&st?'kira':''} ${opt.sel?'sel':''} ${opt.cls||''}" data-id="${esc(I.id)}" style="--ac:${colOf(I)};--lc:${lvCol(I)};background-image:${lock?'none':pat(I)},linear-gradient(160deg,color-mix(in srgb,var(--ac) 45%,#fff) ,var(--ac) 62%,color-mix(in srgb,var(--ac) 60%,#000))">
     <div class="cgt"><span class="cgcost">${I.cost}</span><span class="cglv">${lvTag(I)}</span></div>
-    <div class="cgart"><span class="cgm">${m}</span>${s?`<span class="cgs">${s}</span>`:''}</div>
+    <div class="cgart">${picOf(I)?`<img class="cgm cgpic" src="assets/words/${picOf(I)}.png" alt="" draggable="false">`:`<span class="cgm">${m}</span>${s?`<span class="cgs">${s}</span>`:''}`}</div>
     <div class="cgn"><b>${lock?'？？？':esc(nm)}</b>${opt.ja&&!lock?`<small>${esc(I.ja)}</small>`:''}</div>
     <div class="cgb"><span>${attrIco(I)}</span>${I.k==='p'||I.k==='w'||I.k==='t'?'':`<span class="cgpw">⚔${pw}</span>`}</div>
     ${!lock&&opt.marks!==false&&I.k!=='p'&&forgot(I.id)?'<i class="cgmk fg" title="わすれかけ">💤</i>':''}
