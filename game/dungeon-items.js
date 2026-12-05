@@ -350,6 +350,6 @@ try{Object.assign(MINA_LINES,{
 
 window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,loseAll,bagHtml,bagBind,boxBtn,boxBind,
   quiet:()=>ringOn('quiet'),atkB:()=>{const d=D();return (d&&d.str||0)+(ringOn('strong')?3:0)},defB:()=>ringOn('hard')?3:0,coinK:()=>ringOn('lucky')?1.5:1,
-  rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn,
+  askName:(en,ja,pool,cb)=>quiz(en,ja,pool,'🍽️ これは なに？',cb),rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn,
   _i:{inv,label,quiz,takeOut,aim,dmg,done,icoOf,know,onMap}};
 })();
