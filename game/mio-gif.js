@@ -10,10 +10,11 @@ const BASE='assets/mio/',prev=MIO.draw;MIO.gif0=prev;
 const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',shy:'stand',oops:'stand',happy:'wave'};
 let IDX=null,cur=null,curN=null,fail=false,t0=0;const LK={};   // LK[見た目][動き] = {m: json, im: Image, ok}
 function pref(){try{return localStorage.getItem('hoshi_mioGif')||''}catch(e){return ''}}
+function inSeason(k){const L=IDX&&IDX.looks[k];return !!L&&(!L.mon||L.mon.includes(new Date().getMonth()+1))}
 function dayN(){const d=new Date();return d.getFullYear()*400+d.getMonth()*31+d.getDate()}
 function has(k,mo){return ((IDX.looks[k]||{}).motions||[]).includes(mo)}
 function pickLook(){if(!IDX)return null;const ks=Object.keys(IDX.looks||{}).filter(k=>has(k,'stand')&&!IDX.looks[k].night);if(!ks.length)return null;
-  const p=pref();if(p==='off')return null;if(ks.includes(p))return p;
+  const p=pref();if(p==='off')return null;if(ks.includes(p)&&inSeason(p))return p;   // 👗 えらんだ 服（季節の 服は その 時期だけ）
   /* 日がわり: 歩きも そろった 見た目だけ（立ち姿のまま すべって 歩かない ように）。 rot:false＝ためしの 見た目は 出さない。 still:true＝立ちだけの 見た目も 出す（その日は お店で 歩かない。 MIOGIF.still）。 base（いつもの）は 半分くらいの 日 */
   const mon=new Date().getMonth()+1,dt=new Date().getDate(),inMon=k=>!IDX.looks[k].mon||IDX.looks[k].mon.includes(mon);
   /* mon:[12]＝その月だけ（サンタ服）。 xmas:true は 12/24・25 は かならず */
@@ -30,8 +31,17 @@ function loadMotion(look,k){const o=(LK[look]=LK[look]||{})[k]={ok:0};
   fetch(BASE+look+'/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{o.m=m;const im=new Image();
     im.onload=()=>{o.im=im;o.ok=1};im.onerror=()=>{o.ok=-1};im.src=BASE+look+'/'+(m.img||k+'.png')}).catch(()=>{o.ok=-1})}
 function loadLook(look){if(!look||LK[look])return;const L=IDX.looks[look];['stand'].concat(L.motions.filter(k=>k!=='stand')).forEach(k=>loadMotion(look,k))}
-function start(){if(IDX||t0)return;t0=Date.now();
-  fetch(BASE+'index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{IDX=j;cur=pickLook();curN=pickNight();if(!cur){fail=true;return}loadLook(cur)}).catch(()=>{fail=true})}
+let idxP=null;
+function start(){if(idxP)return idxP;t0=Date.now();
+  return idxP=fetch(BASE+'index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{IDX=j;cur=pickLook();curN=pickNight();if(!cur){fail=true;return IDX}loadLook(cur);return IDX}).catch(()=>{fail=true;return null})}
+/* 👗 12/5 服を えらぶ（カードショップの 👗服 ボタン）: k＝見た目、 ''＝おまかせ（日がわり）。 hoshi_mioGif に のこす。
+   新しい 服の 立ち絵が 読めるまでは 前の 服の まま（とちゅうで 前の ドット絵が 出ない ように） */
+let swapT=0;
+function set(k){try{k?localStorage.setItem('hoshi_mioGif',k):localStorage.removeItem('hoshi_mioGif')}catch(e){}
+  return start().then(()=>{if(!IDX)return;const nx=pickLook();if(!nx||nx===cur)return;loadLook(nx);clearInterval(swapT);const t=Date.now();
+    swapT=setInterval(()=>{const M=LK[nx]||{};if(ok(M,'stand')||Date.now()-t>8000||(M.stand&&M.stand.ok===-1)){clearInterval(swapT);if(ok(M,'stand'))cur=nx}},120)})}
+/* えらべる 服: 夜の 服（パジャマ）は 2階・夜だけ なので 出さない。 季節の 服は 時期の 外は 🔒（sea＝そのとき 着られるか） */
+function choices(){if(!IDX)return [];return Object.keys(IDX.looks).filter(k=>has(k,'stand')&&!IDX.looks[k].night).map(k=>{const L=IDX.looks[k];return {k,name:L.name,mon:L.mon||null,sea:inSeason(k),still:!has(k,'walk')}})}
 /* 見た目の 名前・服の ひとこと（MIOPX.look）も GIF の 服に あわせる（index.json の pix ＝ mio-pix.js の 服の id） */
 if(window.MIOPX&&MIOPX.look){const lk=MIOPX.look;MIOPX.look=night=>{const id=night&&curN?curN:cur;if(id&&!fail){const L=IDX.looks[id],o=L.pix&&(MIOPX.OUT||[]).concat(MIOPX.SUMMER||[]).find(x=>x.id===L.pix);if(o)return o;
     if(L.en)return Object.assign({},lk(night),{id,n:L.name,en:L.en,ja:L.ja,w:L.w})}return lk(night)}}
@@ -57,7 +67,7 @@ function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   c.restore();
   if(pose==='doze'){c.fillStyle='#cfe3ff';c.font='5px monospace';c.fillText(f%2?'z':'Z',x+16,y-12-(f%2)*2)}}
 MIO.draw=draw;
-window.MIOGIF={start,has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get still(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&!has(cur,'walk'))},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
+window.MIOGIF={start,set,choices,get pick(){const p=pref();return p&&p!=='off'&&IDX&&IDX.looks[p]&&inSeason(p)?p:''},has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get still(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&!has(cur,'walk'))},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
 })();
 /* ミナ先生の ひとこと（お店で 動く ミオを 見た あと） */
 (()=>{if(!window.MINA_LINES)return;
@@ -104,3 +114,11 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['smile','水着の 上に はおる 服は cover-up。 「a cover-up」で 「水着の 上に 着る 服」。 夏の 浜辺らしいね'],
   ['wink','のびを する ことは stretch。 「Mio is stretching.」で 「ミオさんが のびを して いる」。 体の ストレッチと 同じ ことばだよ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioSea',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='seatee_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+/* 12/5 👗 服を えらんだ ときの ミナ先生の ひとこと（カードショップの 👗服 ボタン） */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioDress:[['smile','ミオさんの 服、 えらんで あげたの？ 服を えらぶは pick an outfit。 「I picked her outfit.」で 「かのじょの 服を えらんだ」だよ'],
+  ['happy','服を ほめる ときは 「That looks good on you!」。 on you で 「あなたが 着ると」って いう 気持ち。 ミオさんに 言って みてね'],
+  ['wink','着がえるは change、 または get changed。 「I\'ll go get changed.」で 「着がえて くるね」。 ミオさんも きっと そう 言ってたよ'],
+  ['think','上から下まで そろえた 服の くみあわせは outfit。 cloth（布）・clothes（服）・outfit（コーデ）、 にてるけど ちがうんだ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioDress',1,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.pick?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+(window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).mioDress={act:e=>['x_mioDress',{}],desc:e=>`ミオの 服を えらんだ（${e.ja||''}）`};

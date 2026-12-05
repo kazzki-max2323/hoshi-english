@@ -93,6 +93,34 @@ function bgm(say){const own=songs(),cur=H.shopSongId,ln=say||pickL(MIO_BGM[!own.
   bindBubble();speak(ln[0]);$('shb').onclick=()=>{sf('back');open()};
   H.panel.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{const id=b.dataset.bg||null;sf('pop');H.shopSong(id);try{RECENT.add('bgm',{id,ja:id?songName(id):''})}catch(e){}bgm(pickL(MIO_BGM[id?'on':'off']))})}
 
+/* ================================================================ 👗 ミオの 服（12/5。 game/mio-gif.js の MIOGIF.set。 おまかせ＝日がわり） */
+const MIO_DRESS={
+  ask:[["What should I wear today, boss? You can pick!","きょうは 何を 着ようかな。 店長、 えらんで いいですよ！"],["Want to choose my outfit? I have lots of clothes upstairs.","わたしの 服、 えらびます？ 2階に いっぱい あるんです。"],["I usually pick by my mood… but today, it's your call!","いつもは 気分で えらぶけど… きょうは 店長に おまかせ！"]],
+  pick:[["OK, I'll change! …Ta-da! How do I look?","じゃあ 着がえて きます！ …じゃーん！ どうですか？"],["Good choice! I like this one too.","いい えらび方！ わたしも これ 好きなんです。"],["Hehe, you have good taste, boss.","えへへ、 店長、 センス いいですね。"],["Changed! I feel ready to work.","着がえました！ はたらく 元気 でてきた。"]],
+  auto:[["OK! I'll pick by my mood again, day by day.","はーい！ また その日の 気分で えらびますね。"],["Leave it to me! Tomorrow's outfit is a secret.","まかせて！ あしたの 服は ひみつです。"]],
+  same:[["That's what I'm wearing now!","それ、 いま 着てますよ！"]],
+  lock:[["That one is for summer! June to September only.","それは 夏の 服！ 6月から 9月だけですよ。"]],
+  lockX:[["That one is for December!","それは 12月の 服ですよ！"]]};
+const MONS=m=>m.length>1?`${m[0]}〜${m[m.length-1]}月だけ`:`${m[0]}月だけ`;
+function dress(say){if(!window.MIOGIF)return open();
+  const draw=()=>{const L=MIOGIF.choices(),I=MIOGIF.index||{looks:{}},pk=MIOGIF.pick,now=MIOGIF.look,ln=say||pickL(MIO_DRESS.ask);
+    const th=k=>{return `<i class="shdrth" style="background-image:url(assets/mio/${k}/stand.png)" data-th="${k}"></i>`};
+    H.show('cg',`<section class="pnl cgp shp shdr">${top('👗 ミオの 服','')}
+      ${bubble(ln[0],ln[1],'smile',say?'peace':'')}
+      <button class="shdrauto ${pk?'':'on'}" data-dr=""><span>🎲</span><b>おまかせ（日がわり）</b><small>${pk?'ミオが 気分で えらぶ':'✔ いまは おまかせ'}</small></button>
+      <div class="shdrg">${L.map(c=>`<button class="shdri ${c.k===pk?'on':''} ${c.sea?'':'lk'}" data-dr="${c.k}">${th(c.k)}<b>${esc(c.name.replace(/・ボブ.*$/,'').replace('・',' ＋'))}</b><small>${!c.sea?'🔒 '+MONS(c.mon):c.k===pk?'✔ えらんでいる':c.k===now&&!pk?'きょうの 服':c.mon?MONS(c.mon):c.still?'立ちすがた だけ':''}</small></button>`).join('')}</div>
+      <p class="note">えらんだ 服は かえるまで そのまま。 季節の 服は その 時期だけ、 夜の 2階では パジャマに なるよ</p>
+    </section>`);
+    bindBubble();speak(ln[0]);$('shb').onclick=()=>{sf('back');open()};
+    /* 立ち絵の 1コマ目だけ 見せる（絵の 横の コマ数で 背景の 大きさを あわせる） */
+    H.panel.querySelectorAll('[data-th]').forEach(e=>fetch(`assets/mio/${e.dataset.th}/stand.json`).then(r=>r.json()).then(m=>{e.style.backgroundSize=`${m.n*100}% 100%`;e.style.aspectRatio=`${m.w}/${m.h}`}).catch(()=>{}));
+    H.panel.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const k=b.dataset.dr,c=L.find(x=>x.k===k);
+      if(c&&!c.sea){sf('pop');return dress(pickL(c.mon.includes(12)?MIO_DRESS.lockX:MIO_DRESS.lock))}
+      if(k===pk){sf('pop');return dress(pickL(k?MIO_DRESS.same:MIO_DRESS.auto))}
+      sf('pop');MIOGIF.set(k).then(()=>{try{RECENT.add('mioDress',{ja:k?(c.name||''):'おまかせ'})}catch(e){}
+        const Lk=k&&I.looks[k],ln2=k?(Lk&&Lk.en&&Math.random()<.5?[Lk.en,Lk.ja]:pickL(MIO_DRESS.pick)):pickL(MIO_DRESS.auto);dress(ln2)})})};
+  if(MIOGIF.index)draw();else{const p=MIOGIF.start();p&&p.then?p.then(()=>MIOGIF.index?draw():open()):open()}}
+
 /* the first visit: Mio says hello, and the starter cards */
 function intro(){const S=SH();let i=0;
   const step=()=>{const t=MIO_FIRST[i];
@@ -488,9 +516,9 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
 const mioUp=T=>{if(T&&T.down)return false;try{const s=MIOHOME.state();return s==='free'||s==='sleep'}catch(e){return false}};
 const refreshNav=T=>{const nv=H.panel.querySelector('.shnav');if(nv&&T.alive){nv.innerHTML=navBtns();bindNav(T)}};
 function navBtns(){const S=SH(),n=window.MIOC&&MIOC.newN&&MIOC.newN();
-  return `<button data-n="floor"><span>🏷️</span>売り場<small>${S.floor.length}/${FLOOR_N}</small></button>${window.SHMN?`<button data-n="mnshelf"><span>⛏️</span>鉱山たな<small>${SHMN.n()}/${SHMN.N}</small></button>`:''}<button data-n="store"><span>📦</span>倉庫</button><button data-n="book"><span>📖</span>ブック</button><button data-n="talk"><span>💬</span>ミオ${n?'<i class="dot"></i>':''}</button>${window.MIOHOME?'<button data-n="home"><span>🏠</span>2階</button>':''}<button data-n="gift"><span>🎁</span>あげる</button><button data-n="bgm"><span>🎵</span>BGM</button>${window.HORROR?HORROR.frontBtn():''}`}
+  return `<button data-n="floor"><span>🏷️</span>売り場<small>${S.floor.length}/${FLOOR_N}</small></button>${window.SHMN?`<button data-n="mnshelf"><span>⛏️</span>鉱山たな<small>${SHMN.n()}/${SHMN.N}</small></button>`:''}<button data-n="store"><span>📦</span>倉庫</button><button data-n="book"><span>📖</span>ブック</button><button data-n="talk"><span>💬</span>ミオ${n?'<i class="dot"></i>':''}</button>${window.MIOHOME?'<button data-n="home"><span>🏠</span>2階</button>':''}<button data-n="gift"><span>🎁</span>あげる</button>${window.MIOGIF?'<button data-n="dress"><span>👗</span>服</button>':''}<button data-n="bgm"><span>🎵</span>BGM</button>${window.HORROR?HORROR.frontBtn():''}`}
 function bindNav(T){const P=()=>pause(T);
-  const A={floor:()=>{P();floor()},mnshelf:()=>{P();SHMN.screen(()=>counter(true))},store:()=>{P();store()},book:()=>{P();CBOOK.open()},mine:()=>{T.alive=false;MINE.open()},talk:()=>{P();MIOC.open(open)},gift:()=>{P();GIFT.pick({to:'mio',back:open})},bgm:()=>{P();bgm()},home:()=>{P();MIOHOME.open(open)}};
+  const A={floor:()=>{P();floor()},mnshelf:()=>{P();SHMN.screen(()=>counter(true))},store:()=>{P();store()},book:()=>{P();CBOOK.open()},mine:()=>{T.alive=false;MINE.open()},talk:()=>{P();MIOC.open(open)},gift:()=>{P();GIFT.pick({to:'mio',back:open})},bgm:()=>{P();bgm()},dress:()=>{P();dress()},home:()=>{P();MIOHOME.open(open)}};
   H.panel.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{sf('step');A[b.dataset.n]()});
   if(window.HORROR){const hb=$('hrbk');if(hb){HORROR.frontBind(open);const g=hb.onclick;hb.onclick=()=>{P();g&&g()}}}}
 const hrMina=k=>{try{if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()&&Math.random()<.35){const [ex,tx]=ML(k);if(tx)setTimeout(()=>MINA.say('m',ex,tx,6000),2500)}}catch(e){}};
