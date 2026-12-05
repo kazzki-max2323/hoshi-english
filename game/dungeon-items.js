@@ -260,7 +260,7 @@ function act(o,it){const box=o.querySelector('#dgiact');if(!box)return;sf('pop')
   if(it.c==='pot'&&it.id==='mix')B.push(['🔀 まぜる',()=>mixPick(o,box,it)]);
   if(window.DGP&&onMap()){B.push(['🤾 なげる',()=>DGP.throwIt(it),'sub']);B.push(['⬇️ おく',()=>DGP.drop(it),'sub'])}
   B.push(['🗑️ すてる',()=>{takeOut(it);C().closeOv();log(`${label(it)} を すてた`);K().upd()},'sub']);
-  box.innerHTML=`<div class="dgiact"><b>${label(it)}</b><p>${esc(jaOf(it))}<br><small>${esc(sOf(it))}</small><br><small class="dgiuse">${USE[it.c]||''}</small>${it.c==='pot'&&it.in&&it.in.length?`<br><small>中: ${it.in.map(label).join('、 ')}</small>`:''}</p><div class="row">${B.map((b,i)=>`<button data-ia="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
+  box.innerHTML=`<div class="dgiact"><b>${label(it)}</b>${it.c==='pot'&&it.in&&it.in.length?`<p><small>中: ${it.in.map(label).join('、 ')}</small></p>`:''}<div class="row">${B.map((b,i)=>`<button data-ia="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
   box.querySelectorAll('[data-ia]').forEach(e=>e.onclick=()=>B[+e.dataset.ia][1]());box.scrollIntoView({block:'nearest'})}
 function pickFor(o,box,t,L,cb){if(!L.length){HE.toast('えらべる 物が ないよ');return}
   box.innerHTML=`<div class="dgiact"><b>${t}</b><div class="dgiv">${L.map((x,i)=>`<button class="dgiv1" data-pk="${i}">${label(x)}</button>`).join('')}</div></div>`;box.querySelectorAll('[data-pk]').forEach(e=>e.onclick=()=>cb(L[+e.dataset.pk]))}
