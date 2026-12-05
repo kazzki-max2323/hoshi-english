@@ -166,21 +166,27 @@ const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n
 function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=camF(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
   g.setTransform(d,0,0,d,0,0);g.fillStyle='#07060a';g.fillRect(0,0,T*cols,T*rows);
   let sx=0;if(Date.now()-S.shake<200)sx=(S.t%2?2:-2);g.save();g.translate(sx,0);
+  /* 12/5 Gemini の タイル（game/dungeon-tiles.js）。 ないときは 前の 色 */
+  const TI=window.DTILE?DTILE.tiles(window.DGART?DGART.zoneI(M.f):0):null;g.imageSmoothingEnabled=true;
   const fx0=Math.floor(cx),fy0=Math.floor(cy),sxo=Math.round((cx-fx0)*T)/T,syo=Math.round((cy-fy0)*T)/T;for(let Y=fy0;Y<=fy0+rows;Y++)for(let X=fx0;X<=fx0+cols;X++){if(Y>=MH||X>=MW)continue;const x=X-fx0-sxo,y=Y-fy0-syo;if(!M.seen[Y]||!M.seen[Y][X])continue;const v=isVis(M,X,Y),k=v?1:.45;
+    if(TI){const TS=DTILE.TS,hh=(X*7+Y*13+((X*Y)>>1))%17;let ti;
+      if(M.g[Y][X])ti=hh<12?hh%6:0;else{const bl=Y+1<MH&&M.g[Y+1][X];ti=bl?(hh%5===0?7:hh%4===0?8:6):9}
+      g.drawImage(TI,ti*TS,0,TS,TS,Math.floor(x*T),Math.floor(y*T),Math.ceil(T)+1,Math.ceil(T)+1);
+      const dk=(M.g[Y][X]===2?.12:0)+(v?0:.5)+(ti===9&&!S.big?.15:0);if(dk){g.fillStyle=`rgba(0,0,0,${Math.min(.8,dk)})`;g.fillRect(Math.floor(x*T),Math.floor(y*T),Math.ceil(T)+1,Math.ceil(T)+1)}continue}
     if(M.g[Y][X]){g.fillStyle=shade(((X+Y)&1)?z.rock[0]:z.rock[1],k*(M.g[Y][X]===2?.8:1));g.fillRect(x*T,y*T,T,T);
       if(!S.big&&((X*7+Y*13)%5===0)){g.fillStyle=shade(z.rock[2],k);g.fillRect(x*T+T*.3,y*T+T*.6,T*.12,T*.1)}}
     else{g.fillStyle=shade(z.wall,k);g.fillRect(x*T,y*T,T,T);g.fillStyle=shade(z.wall2,k);g.fillRect(x*T,y*T,T,T*.3)}}
   const emo=(ch,x,y,s=.78,a=1)=>{g.globalAlpha=a;g.font=`${Math.round(T*s)}px ${EMO}`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,(x-cx+.5)*T,(y-cy+.55)*T);g.globalAlpha=1};
   /* 階段 */
-  if(M.seen[M.sy][M.sx]||M.stairSeen){const X=(M.sx-cx)*T,Y=(M.sy-cy)*T;g.fillStyle='#1a1410';g.fillRect(X+T*.1,Y+T*.1,T*.8,T*.8);g.fillStyle=z.light;for(let i=0;i<3;i++)g.fillRect(X+T*.18+i*T*.08,Y+T*(.22+i*.22),T*(.64-i*.16),T*.12);
-    if(M.stairSeen&&!M.seen[M.sy][M.sx]&&!S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(X+1,Y+1,T-2,T-2)}}
+  if(M.seen[M.sy][M.sx]||M.stairSeen){const X=(M.sx-cx)*T,Y=(M.sy-cy)*T;if(TI){g.drawImage(TI,10*DTILE.TS,0,DTILE.TS,DTILE.TS,X,Y,T,T);if(M.stairSeen&&!M.seen[M.sy][M.sx]&&!S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(X+1,Y+1,T-2,T-2)}}else{g.fillStyle='#1a1410';g.fillRect(X+T*.1,Y+T*.1,T*.8,T*.8);g.fillStyle=z.light;for(let i=0;i<3;i++)g.fillRect(X+T*.18+i*T*.08,Y+T*(.22+i*.22),T*(.64-i*.16),T*.12);
+    if(M.stairSeen&&!M.seen[M.sy][M.sx]&&!S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(X+1,Y+1,T-2,T-2)}}}
   /* 物 */
   M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;emo(e.ico,e.x,e.y,.7,isVis(M,e.x,e.y)?1:.55)});
   /* モンスター（見えている ときだけ）。 上に もっている ことば */
   const blind=S.h.blind&&S.h.blind();M.ents.forEach(e0=>{if(e0.k!=='mon'||!isVis(M,e0.x,e0.y)||(blind&&!S.big&&Math.abs(e0.x-M.px)+Math.abs(e0.y-M.py)>1))return;const [ix,iy]=lerpP(e0,e0.x,e0.y),e=Object.create(e0,{x:{value:ix},y:{value:iy}});const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
     const now=Date.now(),fresh=e.atkT&&now-e.atkT<400,hit=e.hitT&&now-e.hitT<350,dead=e.dead?Math.min(1,(now-e.dead)/500):0;
     let ox=0;if(hit)ox=(S.t%2?.12:-.12);if(fresh){const dx=Math.sign(M.px-e.x),dy=Math.sign(M.py-e.y);ox+=dx*.25;g.save();g.translate(0,dy*.25*T)}
-    g.save();g.translate(ox*T,0);emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8,1-dead);if(hit){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect((e.x-cx+.1)*T,(e.y-cy+.1)*T,T*.8,T*.8);g.globalAlpha=1}g.restore();if(fresh)g.restore();
+    g.save();g.translate(ox*T,0);const MI=window.DTILE&&DTILE.mon(e.en);if(MI){const s=(fresh?1.08:.98)*T,w=s*Math.min(1.3,MI.width/MI.height);g.globalAlpha=1-dead;g.fillStyle='#0005';g.beginPath();g.ellipse((e.x-cx+.5)*T,(e.y-cy+.9)*T,T*.32,T*.09,0,0,7);g.fill();if(e.flip||(e.x<M.px)){g.save();g.translate((e.x-cx+.5)*T,0);g.scale(-1,1);g.drawImage(MI,-w/2,(e.y-cy+.95)*T-s+bob,w,s);g.restore()}else g.drawImage(MI,(e.x-cx+.5)*T-w/2,(e.y-cy+.95)*T-s+bob,w,s);g.globalAlpha=1}else emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8,1-dead);if(hit){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect((e.x-cx+.1)*T,(e.y-cy+.1)*T,T*.8,T*.8);g.globalAlpha=1}g.restore();if(fresh)g.restore();
     if(e.max&&e.hp<e.max&&e.hp>0&&!S.big){const X=(e.x-cx+.12)*T,Y=(e.y-cy+.92)*T;g.fillStyle='#000a';g.fillRect(X,Y,T*.76,T*.09);g.fillStyle=e.hp/e.max>.4?'#6ee06e':'#ff7070';g.fillRect(X,Y,T*.76*e.hp/e.max,T*.09)}
     if((!e.awake||e.sleep>0)&&!S.big){g.fillStyle='#cfe0ff';g.font=`bold ${Math.round(T*.3)}px sans-serif`;g.fillText('z',(e.x-cx+.85)*T,(e.y-cy+.15)*T)}
     if(!S.big&&e.label){g.font=`bold ${Math.max(9,Math.round(T*.32))}px "Hiragino Sans","Noto Sans JP",sans-serif`;const w=g.measureText(e.label).width+8,X=(e.x-cx+.5)*T,Y=(e.y-cy)*T-1;
@@ -188,7 +194,12 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   /* じぶん */
   const [pfx,pfy]=lerpP(S,M.px,M.py);let PX=(pfx-cx)*T,PY=(pfy-cy)*T;
   if(S.swing&&S.sw){const k=(Date.now()-S.swing)/240;if(k<1){const a=Math.sin(Math.PI*Math.min(1,k))*.38*T;PX+=S.sw[0]*a;PY+=S.sw[1]*a}}
-  if(minerImg.complete&&minerImg.naturalWidth){const fw=169,fh=213,hh=T*1.15,ww=hh*fw/fh;g.save();g.imageSmoothingEnabled=true;
+  /* 12/5 Gemini の 主人公（4方向・歩くと コマが すすむ）。 ないときは 前の 鉱夫 */
+  const fd=M.fd||[M.flip?-1:1,0],hdir=fd[1]<0?'up':fd[1]>0?'down':'side',HR=window.DTILE&&DTILE.hero(hdir);
+  if(HR){const j=HR.j,now=Date.now(),mov=(S.mv&&now-S.mv.b<MV+60)||(S.swing&&now-S.swing<260)||auto;S.wf=mov?((S.wf||0)+1):0;const fi=mov?Math.floor(now/70)%j.n:0,hh=T*1.25,ww=hh*j.w/j.h;
+    g.fillStyle='#0006';g.beginPath();g.ellipse(PX+T/2,PY+T*.9,T*.3,T*.09,0,0,7);g.fill();
+    g.save();if(hdir==='side'&&fd[0]<0){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(HR.im,fi*j.w,0,j.w,j.h,PX+T/2-ww*j.fx/j.w,PY+T*.95-hh*j.fy/j.h,ww,hh);g.restore()}
+  else if(minerImg.complete&&minerImg.naturalWidth){const fw=169,fh=213,hh=T*1.15,ww=hh*fw/fh;g.save();g.imageSmoothingEnabled=true;
     if(M.flip){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(minerImg,0,0,fw,fh,PX+T/2-ww*64/fw,PY+T-hh+T*.05,ww,hh);g.restore()}
   else emo('⛏️',M.px,M.py);
   if(S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(PX,PY,T,T)}
