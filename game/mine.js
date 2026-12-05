@@ -643,7 +643,7 @@ Object.assign(MINA_LINES,{
 });
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_mnType',1,()=>{try{return SHOP.rec().met&&MN().dives>0?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{open()}]],
- ['x_mnTool',1,()=>{try{return MN().dives>1&&!MN().toolBuy&&!toolList().length&&window.ZAKKA?{}:null}catch(e){return null}},()=>['🏚️ 雑貨屋へ',()=>ZAKKA.open('tool')]]);
+ ['x_mnTool',1,()=>{try{return null/* 12/5 ⛏️ 鉱山たなは なくした */}catch(e){return null}},()=>['🏚️ 雑貨屋へ',()=>ZAKKA.open('tool')]]);
 
 window.MINE={pick:pickFloor,need:needOf,takeTool,open,rec:MN,course,addTool,toolN,toolList,bagRows,goMine,tools:MINE_TOOLS,floor:()=>D?D.floor:0};
 })();

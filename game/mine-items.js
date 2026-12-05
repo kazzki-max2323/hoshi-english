@@ -58,6 +58,16 @@ setTimeout(function swapOld(){if(!window.MINE||!MINE.rec)return setTimeout(swapO
   Object.keys(MINE_TOOL_OLD).forEach(o=>{if(T[o]>0){T[MINE_TOOL_OLD[o]]=(T[MINE_TOOL_OLD[o]]||0)+T[o];n+=T[o]}delete T[o]});
   if(n){CG.save();HE.toast(`⛏️ 鉱山の 道具が 新しく なったよ<small>前の 道具 ${n}こは 🪵たきぎ・📒手帳・🗺️地図 に かえたよ</small>`,4200)}}catch(e){}},5000);
 if(typeof ZAKKA_GOODS!=='undefined')ZAKKA_GOODS.tool=MINE_TOOLS;
+/* 12/5 ユーザー「鉱山たなを なくして」: ⛏️ 鉱山の 道具（🔦🪵⛑️🔋🔍📒🗺️🗝️）は いまの 鉱山では つかわないので 雑貨屋の たなから 外した。
+   もっていた 道具は ノラさんが 買った ねだんで ぜんぶ 引きとって コインに（1回だけ）。 🌙 夜の 道具（hr:1）は のこる */
+setTimeout(function toolBack(){if(!window.MINE||!MINE.rec||!window.HE)return setTimeout(toolBack,2000);try{
+  const T=MINE.rec().tools||{};let n=0,c=0;
+  Object.keys(T).forEach(id=>{const t=MINE_TOOLS[id];if(t&&t.hr)return;const k=Math.max(0,T[id]|0);n+=k;c+=k*((t&&t.p)||100);delete T[id]});
+  CG.save();if(!n)return;HE.addCoins(c);
+  const tell=()=>{if(window.MINA&&MINA.canAnnounce&&!MINA.canAnnounce())return setTimeout(tell,8000);
+    HE.toast(`🏚️ ノラさんが 鉱山の 道具を 引きとってくれたよ<small>${n}こ → 🪙 +${c.toLocaleString()}（買った ねだんの まま）</small>`,5200);
+    try{const [ex,tx]=MINA.line('zk_toolBack',{n,c});if(tx)setTimeout(()=>MINA.say('m',ex,tx,9000),5400)}catch(e){}};
+  setTimeout(tell,1500)}catch(e){}},6000);
 
 /* ふえた いい できごと（MINE_EVENT は game/shop-data.js） */
 if(typeof MINE_EVENT!=='undefined')MINE_EVENT.push(
@@ -103,6 +113,7 @@ Object.assign(MINA_LINES,{
  mn_badGuard:[['proud','⛑️ ヘルメットで ふせいだね！ 英語で "Safety first!"'],['happy','ヘルメット、 役に たったね！']],
  mn_swap:[['happy','5まい 入れかえたね！ 新しい 単語は 和訳から はじめるよ'],['smile','新しい 5まいで 心機一転！ 英語で "a fresh start"']],
  mn_lowHp:[['worry','❤が へってきたよ。 🎒から 食べ物を 食べると 元気に なるよ'],['smile','つかれたら むりしないでね。 🎒で ひとやすみ']],
+ zk_toolBack:[['smile','鉱山の 道具、 いまの 鉱山では つかわないから ノラさんが ぜんぶ 引きとってくれたよ。 🪙{c}まい もどったの。 これで 食べ物を 買って 鉱山に もっていこう'],['point','「refund（返金）」って 英語、 知ってた？ ノラさんが 道具の ぶん、 買った ねだんで かえしてくれたよ']],
  zk_endTool:[['happy','{t}、 買えたね！ 鉱山で ほっている とちゅうに 🎒から つかってね'],['proud','{t}を 英語で 買えたね。 道具の 名前も 英語で 言えるかな？']],
  x_mnTool:[['smile','雑貨屋の 「⛏️ 鉱山」の たなが 新しく なったよ。 たきぎ・電池・地図は 休憩所で つかう 道具なの'],['think','鉱山で ❤が 足りなく なったら、 食べ物を 🎒に 入れておくと とちゅうで 食べられるよ']],
  mn_map:[['happy','地図に 8まい のってるよ。 いちばん おぼえたい 5まいを えらんでね'],['think','知らない ことばと、 知ってるけど 自信の ない ことばを まぜると いいよ'],['point','カードを タップすると 声が 聞けるよ。 気に なる 音の ことばを えらぶのも あり']],

@@ -52,7 +52,29 @@ function add(id,n=1){if(!SN[id])return;FD.bag[id]=(FD.bag[id]||0)+n;save()}
 function take(id){if(!FD.bag[id])return false;FD.bag[id]--;if(FD.bag[id]<=0)delete FD.bag[id];save();return true}
 /* rows for the 🎒 もちもの screen (game/zakka.js bag()) */
 function bagRows(row){const L=bagList();if(!L.length)return [];
-  return [`<div class="fdbagh">🍪 食べもの ${hpLine()}</div>`,...L.map(s=>row(s.ico,`${esc(s.n)} <small>×${FD.bag[s.id]}</small>`,`🍙+${s.hp}・あげても いいよ`,`<button data-fe="${s.id}">食べる</button>`))]}
+  return [`<div class="fdbagh">🍪 食べもの ${hpLine()}</div>`,...L.map(s=>row(s.ico,`${esc(s.n)} <small>×${FD.bag[s.id]}</small>`,`${fxTxt(s)}・あげても いいよ`,`<button data-fe="${s.id}">食べる</button>`))]}
+/* ================================================================ ⛏️ 鉱山での はたらき と 🧺 もっていく 食べ物（12/5 ユーザー「食べ物も 今に 合うように」）
+   - どれも 🍙おなかが もどる（浜辺でも 鉱山でも）。 鉱山では さらに: あまい物＝❤HP +半分・くだもの＝❤HP +8わり（すぐ 元気）。 しょっぱい物・ごはん＝おなか だけ（そのぶん 多い）
+   - 鉱山の 中で 食べる まえに 英語の 名前を 1問 → 正解で 🍙 +10（鉱山で 拾う 食べ物と 同じ）
+   - 鉱山には 🎒の 食べ物を 3つまで もっていく（入口で えらぶ・FD.pack）。 帰ると のこりは 🎒へ。 たおれると なくなる（鉱山の ルール） */
+const FRUIT=['banana','apple','mikan','watermelon','grapes'];
+const PACK_N=3;
+function mineFx(s){if(!s)return {hp:0,k:''};if(FRUIT.includes(s.id))return {hp:Math.round(s.hp*.8),k:'fr'};if((s.tg||[]).includes('sweet'))return {hp:Math.round(s.hp/2),k:'sw'};return {hp:0,k:'ml'}}
+const fxTxt=s=>{const m=mineFx(s);return `🍙+${s.hp}${m.hp?` ・ ⛏️❤+${m.hp}`:''}`};
+/* the snacks to take: the saved choice (only what is still in the bag). First time: the 3 that fill the most */
+function packList(){const L=bagList();if(!L.length)return [];
+  if(!Array.isArray(FD.pack))return L.sort((a,b)=>b.hp-a.hp).slice(0,PACK_N).map(s=>s.id);
+  const out=[];FD.pack.forEach(id=>{if(out.length<PACK_N&&(FD.bag[id]||0)>out.filter(x=>x===id).length)out.push(id)});return out}
+function packHtml(){const L=bagList();if(!L.length)return '';const P=packList();
+  return `<div class="fdpack"><p class="fdpkh">🧺 もっていく 食べ物 <small>${P.length}/${PACK_N} ・ タップで 入れる／出す。 たおれると なくなるよ</small></p>
+    <div class="fdpkl">${L.map(s=>{const n=P.filter(x=>x===s.id).length;return `<button class="fdpk ${n?'on':''}" data-pk="${s.id}"><span>${s.ico}</span><b>${esc(s.n)}${n?` <i>×${n}</i>`:''}</b><small>${fxTxt(s)}</small><em>のこり ${FD.bag[s.id]-n}</em></button>`}).join('')}</div></div>`}
+function packBind(again){document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk,P=packList(),n=P.filter(x=>x===id).length;
+  if(n&&(n>=(FD.bag[id]||0)||P.length>=PACK_N)){FD.pack=P.filter(x=>x!==id)}else if(P.length<PACK_N){FD.pack=[...P,id]}else{sf('wrong');H.toast(`🧺 もっていけるのは ${PACK_N}つまで<small>入っている 物を タップして 出してね</small>`);return}
+  save();sf('pop');again()})}
+/* when the dive starts: the chosen snacks leave the bag → {id:n} */
+function packTake(){const P=packList(),out={};P.forEach(id=>{if(take(id))out[id]=(out[id]||0)+1});if(P.length&&!FD.packTold){FD.packTold=1;save()}return out}
+/* coming home: what is left goes back to the bag */
+function packBack(m){Object.keys(m||{}).forEach(id=>{if(m[id]>0)add(id,m[id])})}
 /* for 🎁 プレゼント (game/gift.js items()) */
 const giftItems=()=>bagList().map(s=>({ref:'f:'+s.id,key:'f:'+s.id,ico:s.ico,n:s.n,w:s.en,src:'f',cnt:FD.bag[s.id]}));
 const giftUse=it=>take(it.key.slice(2));
@@ -511,13 +533,13 @@ const MAKA_LINES=[["Boss, you look so tired! Here, I made you a rice ball. It's 
  ["You can't dig on an empty stomach! Here's a rice ball. I put in a lot of love… and salmon!","おなか ぺこぺこじゃ ほれませんよ！ おにぎりです。 愛を たっぷり… と さけを 入れました！"]];
 function maka(){if(!makaOk())return null;FD.maka=today();const [a,b]=gain(MAKA);save();return [a,b]}
 /* the box at the mine's door (game/mine.js open()) */
-function mineBox(){const h=hp(),L=bagList();if(h>=MAX)return '';
+function mineBox(){const h=hp(),L=bagList();if(h>=MAX)return packHtml();
   const low=h<20,mio=low&&makaOk()&&window.MIO;const l=pickL(MAKA_LINES);
   return `<div class="fdmine ${low?'low':''}">${hpLine()}
-    ${h<1?`<p class="note">へとへとで ほれない… ${mio?'':`あと ${nextMin()}分で 1 もどるよ`}</p>`:''}
+    ${h<1?`<p class="note">おなかが ぺこぺこで 入れない… ${mio?'':'何か 食べよう'}</p>`:''}
     ${mio?`<div class="kmina fdmio"><span class="lface">${MIO.face('smile')}</span><p>${esc(l[0])}<small>${esc(l[1])}</small></p></div><button id="fdmaka" data-en="${esc(l[0])}">🍙 ミオの まかないを 食べる（🍙+${MAKA}）</button>`:''}
-    <div class="row">${L.length?`<button id="fdmeat" class="sub">🍪 もちものを 食べる</button>`:''}<button id="fdmdin" class="sub">🍽️ 食堂へ</button></div></div>`}
-function mineBind(again){const m=$('fdmaka');if(m){try{MIO.say(m.dataset.en)}catch(e){}m.onclick=()=>{const r=maka();if(!r)return again();sf('eat');setTimeout(()=>sf('gulp'),500);H.toast(`🍙 ミオの おにぎり！ 🍙 ${r[0]} → <b>${r[1]}</b>`,2600);again()}}
+    <div class="row">${L.length?`<button id="fdmeat" class="sub">🍪 もちものを 食べる</button>`:''}<button id="fdmdin" class="sub">🍽️ 食堂へ</button></div></div>${packHtml()}`}
+function mineBind(again){packBind(again);const m=$('fdmaka');if(m){try{MIO.say(m.dataset.en)}catch(e){}m.onclick=()=>{const r=maka();if(!r)return again();sf('eat');setTimeout(()=>sf('gulp'),500);H.toast(`🍙 ミオの おにぎり！ 🍙 ${r[0]} → <b>${r[1]}</b>`,2600);again()}}
   const e=$('fdmeat');if(e)e.onclick=()=>{sf('open');eatPick(again)};
   const g=$('fdmdin');if(g)g.onclick=()=>{sf('shop');open()}}
 
@@ -545,8 +567,9 @@ Object.assign(MINA_LINES,{
  fd_book:[['smile','{n}品 食べて、 {c}か国の 味を 知ったね。 うんちくは 話の ネタに なるよ'],['point','うんちくの 英語は 🔊で 聞けるよ。 「Did you know ～?」で だれかに 話してみて']],
  fd_bookNone:[['smile','まだ なにも 食べてないね。 食堂で 注文すると、 ここに うんちくが たまっていくよ'],['happy','浜辺の しおかぜ食堂に 行ってみよう。 世界の 料理が 毎日 かわるんだって']],
  fd_tired:[['worry','おなかが へってるね。 食べると いっきに もどるよ'],['think','おなか すいた？ しおかぜ食堂で ごはんか、 もちものの 食べ物を 食べよう']],
- zk_endFood:[['smile','{t}、 いい えらび方！ パンや くだものは 鉱山の おともに ぴったりだよ'],['point','くだものの 英語は 数え方に 注意。 「a bunch of grapes」（ぶどう 1ふさ）、 「a slice of watermelon」（すいか 1切れ）って 言うんだよ'],['happy','{t}、 買えたね！ 🎒 もちものに 入ってるよ。 鉱山で つかれたら 食べてね'],['smile','{t}は 持ち帰り用。 だれかに プレゼントしても よろこばれるよ'],['point','食べものの 英語、 おぼえた？ 「Do you want one?」「Yes, please!」 かんたんだけど よく つかうよ']],
+ zk_endFood:[['smile','{t}、 いい えらび方！ ごはんや パンは 🍙おなかが たくさん、 あまい物と くだものは 鉱山で ❤HPも もどるよ'],['point','くだものの 英語は 数え方に 注意。 「a bunch of grapes」（ぶどう 1ふさ）、 「a slice of watermelon」（すいか 1切れ）って 言うんだよ'],['happy','{t}、 買えたね！ 🎒 もちものに 入ってるよ。 鉱山の 入口で 🧺に 入れると もっていけるよ'],['smile','{t}は 持ち帰り用。 だれかに プレゼントしても よろこばれるよ'],['point','食べものの 英語、 おぼえた？ 「Do you want one?」「Yes, please!」 かんたんだけど よく つかうよ']],
  x_fdNew:[['wow','浜辺に 食堂が できたの、 見た？ 元・船の コックさんが 世界の 料理を 出してくれるんだって'],['happy','新しい お店、 しおかぜ食堂！ 英語で 注文すると、 料理の うんちくを 教えてくれるよ']],
+ x_fdPack:[['point','鉱山に 食べ物を もっていけるように なったよ。 入口の 🧺で 3つまで えらべるの。 {n}とか どう？'],['smile','鉱山では 食べる まえに 英語の 名前を 当てると おなか ボーナス。 あまい物と くだものは ❤HPも もどるよ。 でも たおれると なくなるから 気をつけてね']],
  x_fdTired:[['worry','🍙が {n}しか ないよ。 しおかぜ食堂で ごはんに しない？'],['think','鉱山で がんばったね。 🍙 {n}… ごはんを 食べると たくさん もどるよ']],
  x_fdMenu:[['smile','いまの 時間は {b}の お品書き。 おすすめは {d}だって'],['point','食堂の お品書きは 毎日、 時間でも かわるよ。 いまは {b}。 {d}が おすすめ！'],['happy','{b}の 時間だね。 {d}、 英語で 注文してみない？']],
  x_fdTrivia:[['think','{d}の うんちく、 おぼえてる？ 「{t}」'],['smile','マルコさんの 話、 おもしろかったね。 {d}… 「{t}」']],
@@ -561,6 +584,7 @@ Object.assign(MINA_LINES,{
  x_fdShop:[['smile','雑貨屋の 🥪食べ物の たなは 毎日 かわるよ。 パンや くだもの、 おかしも あるの。 鉱山の おともに 1つ どう？'],['point','ノラさんの お店で 食べ物が 買えるよ。 持ち帰って あとで 食べたり、 プレゼントしたり できるの']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_hpChip',2,()=>{try{return MINE.rec().dives>0&&!FD.chipTap?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]],
+ ['x_fdPack',3,()=>{try{return !FD.packTold&&bagList().length&&window.DUNGEON&&DUNGEON.rec().runs>0?{n:pickL(bagList()).n}:null}catch(e){return null}},()=>['⛏️ 鉱山の 入口へ',()=>{try{DUNGEON.open()}catch(e){}}]],
  ['x_fdNew',3,()=>!FD.v?{}:null,()=>['🍽️ 食堂を のぞく',open]],
  ['x_fdTired',3,()=>{const h=hp();try{return h<30&&MINE.rec().dives>0?{n:h}:null}catch(e){return null}},()=>['🍽️ 食堂へ',open]],
  ['x_fdMenu',2,()=>{if(!FD.v)return null;const M=menu();return {b:BANDS[M.b][1],d:M.sp.n}},()=>['🍽️ お品書きを 見る',open]],
@@ -619,5 +643,5 @@ document.addEventListener('pointerdown',e=>{const pop=$('hpPop');if(pop&&!e.targ
     const hide=!!q&&q.height>0&&q.top<cb;if(chip.hidden!==hide){chip.hidden=hide;if(hide){const pop=$('hpPop');if(pop)pop.remove()}}};
   setInterval(fit,250);fit()})();
 
-window.FOOD={hp,setHp,gain,MAX,nextMin,fullMin,hpLine,add,take,count,bagList,bagRows,eat,eatPick,giftItems,giftUse,open,book,menu,band,mineBox,mineBind,rec:()=>FD,dishes:DISH};
+window.FOOD={mineFx,fxTxt,packHtml,packBind,packTake,packBack,PACK_N,snack,hp,setHp,gain,MAX,nextMin,fullMin,hpLine,add,take,count,bagList,bagRows,eat,eatPick,giftItems,giftUse,open,book,menu,band,mineBox,mineBind,rec:()=>FD,dishes:DISH};
 })();

@@ -151,6 +151,8 @@ const bindBag=()=>H.panel.querySelectorAll('[data-ite]').forEach(b=>b.onclick=e=
 function start(f){try{SHOP.leave()}catch(e){}const G=DG();G.runs++;save();
   D={hp:30,mhp:30,lv:1,exp:0,steps:0,floor:f,from:f,path:null,ws:[],wi:0,qi:0,last:'',got:{coins:0,gems:{},ore:[],cards:[],it:{},gear:[]},b:{guard:0,luck:0,feather:0,see:0,charm:0,mag:0,clover:0,twin:0,beads:0,gpick:0,orb:0},pre:null,st:'',zi:null,pet:null,vault:0,bossAt:0,brk:0,seenW:[],combo:0,cmax:0,q:0,ok:0,miss:0,missed:[],events:[],alive:true};
   {const E=GR().eq;D.carry=[E.w,E.s].filter(Boolean)}
+  /* 12/5 🧺 もっていく 食べ物（入口で えらんだ 3つまで。 帰ると のこりは 🎒へ・たおれると なくなる） */
+  D.lunch=window.FOOD&&FOOD.packTake?FOOD.packTake():{};
   try{RECENT.add('mine0',{})}catch(e){}
   if(window.DGI)DGI.start(D);
   floor()}
@@ -174,7 +176,7 @@ function branch(){if(!D)return;const n=Math.random()<.35?3:2;let L=[...PATHS].fi
   H.panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=pathOf(b.dataset.p);if(p.key&&!useKey()){sf('wrong');H.toast('🔒 かぎが かかっている<small>🗝️ かぎが あれば あけられる</small>');return}sf('step');D.path=p.k;floor()})}
 function blast(){if(!itTake('bomb'))return;sf('wrong');const p=H.panel.querySelector('section');if(p){p.classList.remove('mnshake');void p.offsetWidth;p.classList.add('mnshake')}
   tell('bomb');card('💥','ドカーン！',`<p>かべの 向こうに かくし部屋が あった！</p><p class="dgmio">📡 ミオ「<b>Whoa! What was that sound?!</b>」<br><small>いまの 音 なに？！</small></p>`,[['入る！',()=>{D.path='secret';floor()}]],'boom');try{MIO.say('Whoa! What was that sound?!')}catch(e){}}
-const hasKey=()=>itN('okey')>0||(window.MINE&&MINE.toolN('key')>0);
+const hasKey=()=>itN('okey')>0;   // 12/5 雑貨屋の 🗝️古い かぎ は なくなった（コインで 引きとり）
 const useKey=()=>itTake('okey')||(window.MINE&&MINE.takeTool('key'));
 
 /* ================================================================ 1つの 階 */
@@ -645,8 +647,8 @@ const EV={
   if(G.mp>=3){G.mp=0;save();D.vault=1;try{SFX.fanfare(2)}catch(e){}return card('🗺️','地図が そろった！','<p>3まいの かけらを ならべると… <b>宝の へや</b>の 場所が わかった！</p><p class="dghint">つぎの 分かれ道に 🗺️ が 出るよ</p>',[['いそごう！',go]])}
   card('🗺️','宝の 地図の かけら',`<p>古い 地図の 切れはし。 <b>${G.mp} / 3</b></p><p class="dghint">3まい そろうと 宝の へやへ 行ける（帰っても のこる）</p>`,[['しまう',go]])},
  /* 🐈 坑道ねこ: 食べ物を あげると ついてくる。 階段の たびに なにか くわえてくる */
- cat:go=>{tell('cat');let F=[];try{F=FOOD.bagList()}catch(e){}try{H.say('es','Meow?')}catch(e){}
-  card('🐈','坑道ねこが こっちを 見ている','<p class="en">"Meow?"</p><p>おなかが すいている みたい…</p>',[...(F.length?[[`${F[0].ico} ${esc(F[0].n)}を あげる`,()=>{FOOD.take(F[0].id);D.pet='cat';try{DGART.setPet('cat')}catch(e){}sf('eat');
+ cat:go=>{tell('cat');let F=[];try{F=lunchL()}catch(e){}try{H.say('es','Meow?')}catch(e){}
+  card('🐈','坑道ねこが こっちを 見ている','<p class="en">"Meow?"</p><p>おなかが すいている みたい…</p>',[...(F.length?[[`${F[0].ico} ${esc(F[0].n)}を あげる`,()=>{lunchTake(F[0].id);D.pet='cat';try{DGART.setPet('cat')}catch(e){}sf('eat');
       card('🐈','ねこが ついてきた！','<p>この 回は いっしょに 下りてくれる。 階段の たびに なにか 見つけてくるよ</p><p class="dgmio">📡 ミオ「<b>A cat? So cute! What\'s its name?</b>」<br><small>ねこ？ かわいい！ 名前は？</small></p>',[['よろしくね',go]]);try{MIO.say("A cat? So cute! What's its name?")}catch(e){}}]]:[]),
     ['なでる',()=>{const v=5+Math.floor(D.floor/4);D.got.coins+=v;sf('coin');card('🐈','ゴロゴロ…',`<p>ねこは 🪙${v}を おいて どこかへ 行った</p>${F.length?'':'<p class="dghint">食べ物が あったら ついてきたかも</p>'}`,[['またね',go]])},'sub']])},
  /* ⏱️ 落盤カウントダウン: 3問を 時間内に。 ぜんぶ 正解で 大きな 宝石 */
@@ -676,7 +678,7 @@ const SIGNS=[["Gold is on the left.","金は 左に ある。",'L'],["Danger! Do
 const COLORS=[['red','赤','#e84a4a'],['blue','青','#3f6fe0'],['green','緑','#3fb860'],['yellow','黄色','#f0d040'],['white','白','#f6f6f6'],['black','黒','#1c1c1c'],['pink','ピンク','#f590c8'],['purple','むらさき','#9a5ae0'],['orange','オレンジ','#f08a20'],['brown','茶色','#8a5a2a']];
 /* エマの おねがい（has() = わたせる 物 {ico,n,give} か null） */
 const LOST_ASK=[
- {en:"I'm so hungry… Do you have any food?",ja:"おなかが ぺこぺこ… 何か 食べ物 ある？",has:()=>{try{const L=FOOD.bagList();if(!L.length)return null;const s=L[0];return {ico:s.ico,n:s.n,give:()=>FOOD.take(s.id)}}catch(e){return null}}},
+ {en:"I'm so hungry… Do you have any food?",ja:"おなかが ぺこぺこ… 何か 食べ物 ある？",has:()=>{try{const L=lunchL();if(!L.length)return null;const s=L[0];return {ico:s.ico,n:s.n,give:()=>lunchTake(s.id)}}catch(e){return null}}},
  {en:"My lamp went out. Do you have a candle?",ja:"ランプが 消えちゃった。 ろうそく ある？",has:()=>itN('candle')?{ico:'🕯️',n:'青い ろうそく',give:()=>itTake('candle')}:null},
  {en:"I hurt my leg… Do you have any medicine?",ja:"足を けがしちゃった… くすり ある？",has:()=>itN('potion')?{ico:'🧪',n:'元気の くすり',give:()=>itTake('potion')}:itN('crystal')?{ico:'💠',n:'いやしの 結晶',give:()=>itTake('crystal')}:null},
  {en:"I'm lost. Do you have a compass?",ja:"道に まよったの。 コンパス もってる？",has:()=>itN('compass')?{ico:'🧭',n:'まよけの コンパス',give:()=>itTake('compass')}:null}];
@@ -728,7 +730,7 @@ function mimic(go){tell('mimic');try{SFX.boom()}catch(e){sf('wrong')}if(D)D.badT
     else{hurt(8,'');if(!D.fallen)card('🦷','ガブッ！','<p>❤ -8。 ミミックは にげていった…</p><p class="dghint">🗝️ かぎで あけた 宝箱は ミミックに ならないよ</p>',[['いたた…',go]])}})}
 function chestOpen(tier,go){const got=[];const v=Math.round((25+D.floor*2)*tier*luck());D.got.coins+=v;got.push(`🪙 ${v}`);
   if(Math.random()<(tier>1?.6:.25)){const id=itemPick();D.got.it[id]=(D.got.it[id]||0)+1;itAdd(id);got.push(`${DG_ITEMS[id].ico} ${DG_ITEMS[id].n}`)}
-  if(window.FOOD&&typeof FOOD_SNACKS!=='undefined'&&Math.random()<.35){const ids=Object.keys(FOOD_SNACKS).filter(k=>FOOD_SNACKS[k].lv!=='hs');const f=pickL(ids);if(f){FOOD.add(f);got.push(`${FOOD_SNACKS[f].ico} ${FOOD_SNACKS[f].n}`)}}
+  if(window.FOOD&&typeof FOOD_SNACKS!=='undefined'&&Math.random()<.35){const ids=Object.keys(FOOD_SNACKS).filter(k=>FOOD_SNACKS[k].lv!=='hs');const f=pickL(ids);if(f){D.lunch=D.lunch||{};D.lunch[f]=(D.lunch[f]||0)+1;got.push(`${FOOD_SNACKS[f].ico} ${FOOD_SNACKS[f].n}`)}}
   if(tier>1&&Math.random()<.4){const id=oreWord(D.floor,true);if(id){D.got.ore.push(id);got.push('🪨 原石')}}
   if(tier>1&&Math.random()<.04){const sid=pickL(SPECIAL);D.got.it[sid]=(D.got.it[sid]||0)+1;itAdd(sid);got.push(`✨ ${DG_ITEMS[sid].ico} ${DG_ITEMS[sid].n}（とくべつな 品！）`);tell('special')}
   try{SFX.fanfare(tier)}catch(e){sf('coinIn')}card(tier>1?'🎆':'🎉',tier>1?'ごうかな 宝箱の 中身！':'宝箱の 中身',got.map(g=>`<p class="dgloot">${g}</p>`).join(''),[['やった！',go]],tier>1?'boom':'')}
@@ -746,19 +748,23 @@ const TRAPS=[
 const ECHO=[["Keep going!","がんばって！"],["You can do it!","きみなら できる！"],["Who's there?","だれか いるの？"],["Deeper, deeper…","もっと 深く…"],["Don't give up!","あきらめないで！"],["The treasure is close.","宝は 近い。"],["Watch your step.","足もとに 気をつけて。"],["Turn back!","引きかえせ！"],["I'm hungry…","おなかが すいた…"],["It's so dark here.","ここは とても 暗い。"],["Is it raining outside?","外は 雨？"],["Take a break.","ひと休み しよう。"],["I lost my key.","かぎを なくした。"],["See you later!","またね！"]];
 
 /* ================================================================ 🎒 アイテム（いつでも） */
-function bag(){const own=Object.keys(DG_ITEMS).filter(itN),F=window.FOOD?FOOD.bagList():[],T=window.MINE?MINE.toolList().filter(t=>TL_S[t.id]):[];
+const lunchL=()=>D&&D.lunch&&window.FOOD?Object.keys(D.lunch).filter(id=>D.lunch[id]>0&&FOOD.snack(id)).map(FOOD.snack):[];
+const lunchTake=id=>{if(!D||!D.lunch||!(D.lunch[id]>0))return false;D.lunch[id]--;if(D.lunch[id]<=0)delete D.lunch[id];return true};
+function bag(){const own=Object.keys(DG_ITEMS).filter(itN),F=lunchL();
   const o=C.ov(`<div class="dgbagov"><b>🎒 アイテム</b><p class="note">❤HP ${php()} / ${pmax()} ・ 🍙おなか ${hp()}</p>${window.DGI?DGI.bagHtml():''}${gearRows()}
     ${own.length?`<p class="dglbl">⛏️ ここだけの アイテム</p>${own.map(id=>`<button class="dgit ${isSp(id)?'sp':''}" data-it="${id}"><span>${DG_ITEMS[id].ico}</span><b>${DG_ITEMS[id].n} ×${itN(id)}</b><small><i class="dgien">${esc(ITEM_EN[id]||'')}</i> ${esc(DG_ITEMS[id].s)}</small></button>`).join('')}`:''}
-    ${T.length?`<p class="dglbl">🧰 道具</p>${T.map(t=>`<button class="dgit" data-tl="${t.id}"><span>${t.ico}</span><b>${t.n} ×${MINE.toolN(t.id)}</b><small>${TL_S[t.id]}</small></button>`).join('')}`:''}
-    ${F.length?`<p class="dglbl">🥪 食べ物</p>${F.map(s=>`<button class="dgit" data-fd="${s.id}"><span>${s.ico}</span><b>${s.n} ×${FOOD.rec().bag[s.id]}</b><small>❤ +${s.hp||0}</small></button>`).join('')}`:''}
-    ${!own.length&&!F.length&&!T.length&&!(window.DGI&&DGI.n())?'<p>なにも ないよ。 鉱山で 見つけるか、 雑貨屋で 買おう</p>':''}
+    ${F.length?`<p class="dglbl">🧺 もってきた 食べ物</p>${F.map(s=>`<button class="dgit" data-fd="${s.id}"><span>${s.ico}</span><b>${s.n} ×${D.lunch[s.id]}</b><small>${FOOD.fxTxt(s)} ・ 🍴 食べる まえに 1問 正解で 🍙 +10</small></button>`).join('')}`:''}
+    ${!own.length&&!F.length&&!(window.DGI&&DGI.n())?'<p>なにも ないよ。 鉱山で 見つけるか、 雑貨屋で 買おう</p>':''}
     <button id="dgbx" class="sub">とじる</button></div>`,'dgov');
   o.querySelector('#dgbx').onclick=()=>{sf('back');C.closeOv()};
   o.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>useIt(b.dataset.it));bindGear(o);if(window.DGI)DGI.bagBind(o);
-  o.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const id=b.dataset.tl;if(!MINE.takeTool(id))return;C.closeOv();sf('pickup');
-    if(id==='helmet')D.b.guard++;else if(id==='lamp'||id==='note')D.b.luck=1;else if(id==='mag')D.b.mag=1;else if(id==='wood')setPhp(php()+15);else if(id==='batt')setPhp(php()+10);else if(id==='map')D.b.see=1;else if(id==='key'){MINE.addTool('key');H.toast('🗝️ かぎは 扉や 宝箱で 自動で つかうよ');return}H.toast(`${MINE_TOOLS[id].ico} ${MINE_TOOLS[id].n}を つかった`);upd()});
-  o.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const id=b.dataset.fd;if(!FOOD.take(id))return;const s=FOOD_SNACKS[id];setHp(Math.min(FOOD.MAX||80,hp()+(s.hp||0)));C.closeOv();sf('eat');H.toast(`${s.ico} ${s.n}を 食べた！ 🍙おなか ${hp()}`);upd()})}
-const TL_S={helmet:'つぎの わなを 1回 ふせぐ',lamp:'この 階の 宝 2ばい',mag:'この 階の 宝石 1.5ばい',wood:'たき火で ❤ +15',batt:'📡 ミオの 無線で 元気 ❤ +10',map:'つぎの 分かれ道の 中身が 見える',note:'この 階の 宝 2ばい',key:'かぎの 扉・宝箱を あける（自動）'};
+  o.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const id=b.dataset.fd;if(!D||!(D.lunch[id]>0))return;C.closeOv();lunchEat(id)})}
+/* 12/5 🧺 もってきた 食べ物を 食べる: 英語の 名前を 1問（正解で 🍙+10）→ 🍙おなか ＋ あまい物・くだものは ❤HPも */
+function lunchEat(id){const s=FOOD.snack(id);if(!s)return;
+  const go=ok=>{if(!D||!lunchTake(id))return;const fx=FOOD.mineFx(s),h=s.hp+(ok?10:0),a=hp();setHp(Math.min(FOOD.MAX||80,a+h));if(fx.hp)setPhp(php()+fx.hp);sf('eat');
+    const t=`${s.ico} ${esc(s.n)}（${esc(s.en)}）を 食べた！ 🍙 +${hp()-a}${fx.hp?` ・ ❤ +${fx.hp}`:''}${ok?'（ことば ボーナス +10）':''}`;
+    try{logm(t)}catch(e){H.toast(t)}upd();tell('lunch')};
+  if(window.DGI&&DGI.askName)DGI.askName(s.en,s.n,Object.values(FOOD_SNACKS).map(x=>x.n),ok=>go(ok===true));else go(false)}
 function useIt(id){if(!D||!itN(id))return;
   if(id==='ladder'){if(!itTake(id))return;C.closeOv();sf('step');H.toast('🪜 なわばしごで 下へ！');D.floor++;return rest(true)}
   if(id==='firefly'){const box=D.qbox;const q=box&&box._q;if(!q||!box.isConnected||box.querySelector('.cgqc button:disabled')){H.toast('🫙 えらぶ 問題の ときに つかおう');return}if(!itTake(id))return;C.closeOv();
@@ -943,12 +949,15 @@ function collapse(){if(!D)return;C.closeOv();const g=D.got,lost={coins:g.coins,o
   Object.keys(g.it).forEach(k=>{for(let i=0;i<g.it[k];i++)itTake(k)});
   {const G=GR(),gone=carried();lost.gear=gone;G.gear=G.gear.filter(x=>!gone.includes(x.u));['w','s'].forEach(k=>{if(gone.includes(G.eq[k]))G.eq[k]=null});save()}
   if(window.DGI)lost.inv=DGI.loseAll();
+  lost.lunch=Object.values(D.lunch||{}).reduce((a,n)=>a+n,0);D.lunch={};
   D.got={coins:0,gems:{},ore:[],cards:[],it:{},gear:[]};
   const G=DG();G.falls=(G.falls||0)+1;save();sf('wrong');
   finish('fall',lost)}
 
 /* ================================================================ 帰る（もちかえり） */
-function finish(why,lost){if(!D)return;const d=D;if(window.DGI)try{DGI.store(d)}catch(e){}D=null;C.closeOv();const g=d.got,G=DG();
+function finish(why,lost){if(!D)return;const d=D;if(window.DGI)try{DGI.store(d)}catch(e){}
+  /* 12/5 🧺 のこった 食べ物は 🎒へ もどす（たおれた ときは collapse で 空に なっている） */
+  const lunchBack=Object.values(d.lunch||{}).reduce((a,n)=>a+n,0);try{FOOD.packBack(d.lunch)}catch(e){}D=null;C.closeOv();const g=d.got,G=DG();
   if(d.floor>G.best)G.best=d.floor;const newC=d.cmax>=5&&d.cmax>(G.bestC||0);if(d.cmax>(G.bestC||0))G.bestC=d.cmax;
   if(g.coins)H.addCoins(g.coins);
   let oreN=0,polN=0;g.ore.forEach(id=>{try{const p=isPol(id);if(window.ORE&&ORE.fromMine(id)){oreN++;if(p)polN++}}catch(e){}});
@@ -960,9 +969,9 @@ function finish(why,lost){if(!D)return;const d=D;if(window.DGI)try{DGI.store(d)}
   H.show('cg',`<section class="pnl cgp shp dgp">
     <div class="qtop"><span></span><b>${fall?'🏖️ 浜辺で 目が さめた…':tir?'😮‍💨 へとへとで 帰った':'🎒 もちかえった'}</b><span class="qn">地下${d.floor}階まで</span></div>
     ${fall?`<p class="dgfall">たおれている ところを ミオに 見つけてもらった。 拾った 物も もっていった 物も ぜんぶ なくしちゃった… 📦倉庫の 物は 無事</p>
-      <div class="dglost"><b>なくした 物（ぜんぶ）</b><p>${lost.coins?`🪙${lost.coins} `:''}${lost.ore.length?`🪨原石 ${lost.ore.length} `:''}${lost.cards.length?`🎁宝カード ${lost.cards.length} `:''}${Object.keys(lost.it).filter(k=>lost.it[k]).map(k=>DG_ITEMS[k].ico+'×'+lost.it[k]).join(' ')}${(lost.gear||[]).length?` 🗡️そうび ${lost.gear.length}`:''}${lost.inv?` 🎒もちもの ${lost.inv}`:''}${!lost.coins&&!lost.ore.length&&!lost.cards.length&&!Object.keys(lost.it).length?'なし':''}</p></div>`:''}
+      <div class="dglost"><b>なくした 物（ぜんぶ）</b><p>${lost.coins?`🪙${lost.coins} `:''}${lost.ore.length?`🪨原石 ${lost.ore.length} `:''}${lost.cards.length?`🎁宝カード ${lost.cards.length} `:''}${Object.keys(lost.it).filter(k=>lost.it[k]).map(k=>DG_ITEMS[k].ico+'×'+lost.it[k]).join(' ')}${(lost.gear||[]).length?` 🗡️そうび ${lost.gear.length}`:''}${lost.inv?` 🎒もちもの ${lost.inv}`:''}${lost.lunch?` 🧺食べ物 ${lost.lunch}`:''}${!lost.coins&&!lost.ore.length&&!lost.cards.length&&!Object.keys(lost.it).length&&!lost.lunch&&!lost.inv&&!(lost.gear||[]).length?'なし':''}</p></div>`:''}
     <div class="mnres"><p>🪜 地下${d.from}階 → 地下${d.floor}階 ・ ⬆️Lv${d.lv||1} ・ ${d.q}問中 <b>${d.ok}</b>問 正解</p>${d.cmax>=3?`<p>🔥 さいこう ${d.cmax}れんさ${newC?' <b class="mnnew">NEW!</b>':''}</p>`:''}
-      <p>${g.coins?`🪙 +${g.coins} `:''}${oreN?`🪨 原石 ${oreN}こ `:''}${g.cards.length?`🎁 宝カード ${g.cards.length}まい `:''}</p>${it.length?`<div class="dgchips">${itChips(g.it)}</div>`:''}</div>
+      <p>${g.coins?`🪙 +${g.coins} `:''}${oreN?`🪨 原石 ${oreN}こ `:''}${g.cards.length?`🎁 宝カード ${g.cards.length}まい `:''}</p>${lunchBack?`<p class="note">🧺 のこった 食べ物 ${lunchBack}こは 🎒へ もどしたよ</p>`:''}${it.length?`<div class="dgchips">${itChips(g.it)}</div>`:''}</div>
     ${g.cards.length?`<div class="mnhand sm">${g.cards.map(id=>`<div class="mnt" data-id="${esc(id)}">${C.face(id,{mini:1,marks:false})}</div>`).join('')}</div>`:''}
     ${oreN?`<p class="note">🪨 原石は お店の 下の 作業台で みがくと カードに なるよ${polN?`<br>📖 そのうち ${polN}こは ブックの ことば（3問 みがくだけで 売れる）`:''}</p>`:''}
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
@@ -1038,6 +1047,7 @@ Object.assign(MINA_LINES,{
  dg_smith:[['point','Which is harder, A or B? は 「A と B、 どちらが かたい？」。 hard → harder、 heavy → heavier。 er を つけると 「もっと」 だよ'],['smile','くらべる 文は 素材の ことばと いっしょに おぼえよう。 iron（鉄）は wood（木）より harder！']],
  dg_rust:[['think','さびちゃったね… rust は 「さび・さびる」。 水の モンスター（crab・octopus…）や しずくの わなに 気をつけて。 ⚒️鍛冶屋や 巻物で 強く しなおせるよ'],['point','Cover my shield with gold.（金メッキの 巻物）を 読めば もう さびないの']],
  dg_starve:[['wow','おなかが ぺこぺこ！ このままだと HPが へって たおれちゃう。 🎒の 食べ物か 🌿草を 食べて！ hungry は 「おなかが すいた」 だよ']],
+ dg_lunch:[['smile','もってきた 食べ物、 英語の 名前が わかると おなか ボーナス！ あまい物と くだものは ❤HPも もどるよ'],['point','eat は 「食べる」、 snack は 「おやつ」。 鉱山の おやつは だいじに 食べてね']],
  dg_fall2:[['sad','たおれると 拾った 物も もっていった そうびも ぜんぶ なくなっちゃうの。 大事な 物は 📦倉庫に のこしておこうね']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
 
