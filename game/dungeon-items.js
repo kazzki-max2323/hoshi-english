@@ -240,7 +240,7 @@ function potMix(pot,a,b){const G=K().GR(),ga=G.gear.find(x=>x.u===a),gb=G.gear.f
 /* ---------------------------------------------------------------- 🎒 バッグの 画面 */
 const C=()=>CG;
 function bagHtml(){if(!D())return '';const L=inv();
-  return `<p class="dglbl">🎒 もちもの <small>${L.length}/${CAP}</small></p>${L.length?`<div class="dgiv">${L.map(it=>`<button class="dgiv1 ${D().ring===it.u?'on':''}" data-iv="${it.u}">${label(it)}${D().ring===it.u?' <i>そうび</i>':''}</button>`).join('')}</div>`:'<p class="note">まだ なにも ない。 階に おちている 物の 上を 歩くと 拾うよ</p>'}<div id="dgiact"></div>`}
+  return `<p class="dglbl">🎒 もちもの <small>${L.length}/${CAP}</small></p>${L.length?`<div class="dgiv">${L.map(it=>`<button class="dgiv1 ${D().ring===it.u?'on':''}" data-iv="${it.u}">${label(it)}${D().ring===it.u?' <i>そうび</i>':''}<small>${esc(jaOf(it))}</small>${descOf(it)}</button>`).join('')}</div>`:'<p class="note">まだ なにも ない。 階に おちている 物の 上を 歩くと 拾うよ</p>'}<div id="dgiact"></div>`}
 function bagBind(o){o.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{const it=inv().find(x=>x.u===b.dataset.iv);if(it)act(o,it)})}
 function act(o,it){const box=o.querySelector('#dgiact');if(!box)return;sf('pop');
   const B=[];const verb={herb:'🍴 食べる',food:'🍴 食べる',scroll:'📖 読む',staff:'🪄 ふる',arrow:'🏹 うつ',ring:D().ring===it.u?'はずす':'💍 つける'}[it.c];
@@ -248,7 +248,7 @@ function act(o,it){const box=o.querySelector('#dgiact');if(!box)return;sf('pop')
   if(it.c==='pot'&&it.id==='keep'){B.push(['⬇️ 入れる',()=>pickFor(o,box,'入れる 物は？',inv().filter(x=>x.c!=='pot'),x=>{C().closeOv();potPut(it,x)})]);if(it.in.length)B.push(['⬆️ とりだす',()=>pickFor(o,box,'とりだす 物は？',it.in,x=>{C().closeOv();potOut(it,x)})])}
   if(it.c==='pot'&&it.id==='mix')B.push(['🔀 まぜる',()=>mixPick(o,box,it)]);
   B.push(['🗑️ すてる',()=>{takeOut(it);C().closeOv();log(`${label(it)} を すてた`);K().upd()},'sub']);
-  box.innerHTML=`<div class="dgiact"><b>${label(it)}</b><p>${esc(jaOf(it))}<br><small>${esc(sOf(it))}</small>${it.c==='pot'&&it.in&&it.in.length?`<br><small>中: ${it.in.map(label).join('、 ')}</small>`:''}</p><div class="row">${B.map((b,i)=>`<button data-ia="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
+  box.innerHTML=`<div class="dgiact"><b>${label(it)}</b><p>${esc(jaOf(it))}<br><small>${esc(sOf(it))}</small><br><small class="dgiuse">${USE[it.c]||''}</small>${it.c==='pot'&&it.in&&it.in.length?`<br><small>中: ${it.in.map(label).join('、 ')}</small>`:''}</p><div class="row">${B.map((b,i)=>`<button data-ia="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
   box.querySelectorAll('[data-ia]').forEach(e=>e.onclick=()=>B[+e.dataset.ia][1]());box.scrollIntoView({block:'nearest'})}
 function pickFor(o,box,t,L,cb){if(!L.length){HE.toast('えらべる 物が ないよ');return}
   box.innerHTML=`<div class="dgiact"><b>${t}</b><div class="dgiv">${L.map((x,i)=>`<button class="dgiv1" data-pk="${i}">${label(x)}</button>`).join('')}</div></div>`;box.querySelectorAll('[data-pk]').forEach(e=>e.onclick=()=>cb(L[+e.dataset.pk]))}
@@ -306,13 +306,16 @@ function loseAll(){const L=inv(),n=L.length;D().inv=[];D().ring=null;return n}
 const bx=it=>`${icoOf(it)} ${esc(enOf(it))}${cnt(it)}`;
 const boxBtn=()=>`<button id="dgbox" class="sub dgboxb">📦 倉庫 <small>${box().length}こ ・ もっていく ${box().filter(x=>x.take).length}</small></button>`;
 function boxBind(back){const b=document.getElementById('dgbox');if(!b)return;b.onclick=()=>{sf('open');const B=box();
-  const draw=()=>{const n=B.filter(x=>x.take).length;o.querySelector('.dgbxl').innerHTML=B.length?B.map((it,i)=>`<button class="dgiv1 ${it.take?'on':''}" data-bx="${i}">${bx(it)}<small>${esc(jaOfK(it))}</small>${it.take?' <i>もっていく</i>':''}</button>`).join(''):'<p class="note">まだ 空っぽ。 鉱山から 帰ると もちものが ここに 入るよ</p>';
+  const draw=()=>{const n=B.filter(x=>x.take).length;o.querySelector('.dgbxl').innerHTML=B.length?B.map((it,i)=>`<button class="dgiv1 ${it.take?'on':''}" data-bx="${i}">${bx(it)}<small>${esc(jaOfK(it))}</small>${descOf(it)}${it.take?' <i>もっていく</i>':''}</button>`).join(''):'<p class="note">まだ 空っぽ。 鉱山から 帰ると もちものが ここに 入るよ</p>';
     o.querySelector('.dgbxn').textContent=`もっていく ${n}/${CAP}`;o.querySelectorAll('[data-bx]').forEach(e=>e.onclick=()=>{const it=B[+e.dataset.bx];if(!it.take&&B.filter(x=>x.take).length>=CAP){HE.toast(`もっていけるのは ${CAP}こ まで`);return}it.take=!it.take;sf('tap');K().save();draw()})};
-  const gdraw=()=>{const G=K().GR(),el=o.querySelector('.dgbxg');el.innerHTML=G.gear.length?G.gear.map(g=>{const on=G.eq[g.k]===g.u,d=K().gdef(g);return d?`<button class="dgiv1 ${on?'on':''}" data-bg="${g.u}">${g.k==='w'?'🗡️':'🛡️'} ${esc(K().gname(g))}<small>${esc(d.ja)} ・ ${g.k==='w'?'こうげき':'まもり'} ${d.v+(g.p||0)}</small>${on?' <i>そうびして もっていく</i>':''}</button>`:''}).join(''):'<p class="note">そうびは まだ ない</p>';
+  const gdraw=()=>{const G=K().GR(),el=o.querySelector('.dgbxg');el.innerHTML=G.gear.length?G.gear.map(g=>{const on=G.eq[g.k]===g.u,d=K().gdef(g);return d?`<button class="dgiv1 ${on?'on':''}" data-bg="${g.u}">${g.k==='w'?'🗡️':'🛡️'} ${esc(K().gname(g))}<small>${esc(d.ja)} ・ ${g.k==='w'?'こうげき':'まもり'} ${d.v+(g.p||0)}${g.coat?' ・ さびない':''}</small><span class="dgides">${d.w.map(([e,j])=>`${esc(e)}＝${esc(j)}`).join(' ・ ')}</span><span class="dgiuse">${g.k==='w'?'🗡️ つけると こうげきが 上がる（強いほど 問題も むずかしく）':'🛡️ つけると うける ダメージが へる'}</span>${on?' <i>そうびして もっていく</i>':''}</button>`:''}).join(''):'<p class="note">そうびは まだ ない</p>';
     el.querySelectorAll('[data-bg]').forEach(e=>e.onclick=()=>{const G=K().GR(),g=G.gear.find(x=>x.u===e.dataset.bg);G.eq[g.k]=G.eq[g.k]===g.u?null:g.u;K().save();sf('tap');gdraw()})};
   const o=C().ov(`<div class="dgbagov"><b>📦 倉庫</b><p class="note">もちかえった 物が ここに たまる（${BOXCAP}こ まで）。 タップで 「もっていく」に すると つぎの 鉱山で もちものに 入る</p><p class="dglbl">⚔️ そうび（つけた 物だけ もっていく）</p><div class="dgiv dgbxg"></div><p class="dglbl dgbxn"></p><div class="dgiv dgbxl"></div><p class="note">⚠️ たおれると、 もっていった 物と 拾った 物は ぜんぶ なくなる。 倉庫に のこした 物は 安全</p><button class="sub" id="dgbxx">とじる</button></div>`,'dgov');
   o.querySelector('#dgbxx').onclick=()=>{sf('back');C().closeOv();back()};tell('box');draw();gdraw()}}
 /* 倉庫の 中は 正体が わかっている（もちかえった 物） */
+/* 12/5 ユーザー「アイテムの 説明が ほしい」: 使い方の ひとこと */
+const USE={herb:'🍴 食べて つかう',food:'🍴 食べて つかう（食べる まえに 1問 正解で おなか +10）',scroll:'📖 読んで つかう（英文の いみを 正しく えらぶと 効く）',staff:'🪄 ふって つかう（いちばん 近い モンスターへ）',ring:'💍 つけて いる あいだ 効く（1つだけ）',pot:'🏺 物を 入れる・まぜる（前置詞 in / out of / with）',arrow:'🏹 うって つかう（いちばん 近い モンスターへ）'};
+const descOf=it=>`<span class="dgides">${esc(sOf(it))}</span><span class="dgiuse">${USE[it.c]||''}</span>`;
 function jaOfK(it){switch(it.c){case 'herb':return HERBS[it.id].ja;case 'scroll':return SCROLLS[it.id].n;case 'staff':return STAFFS[it.id].n;case 'ring':return RINGS[it.id].n;case 'pot':return POTS[it.id].ja;case 'arrow':return '矢';case 'food':return FOODS[it.id].ja}return ''}
 
 /* ---------------------------------------------------------------- ミナ先生の ひとこと */
