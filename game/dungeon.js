@@ -213,10 +213,9 @@ function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
     <div class="dmwrap"><div class="dmst" id="dmst">${stLine()}</div>${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div class="dmlog" id="dmlog"></div><div id="dmbt" class="dmbt" hidden></div></div>
-    <div id="dmctl" class="dmctl"></div>
-    ${toolsRow()}</section>`);
-  bindTop();
-  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked,quiet:()=>!!(window.DGI&&DGI.quiet())});if(!D.map.hi){D.map.hi=1;setTimeout(()=>logm(`地下 <em>${D.floor}</em> 階に ついた。 👾ことばモンスターに ぶつかると こうげき！`),300)}}
+    <div id="dmctl" class="dmctl"></div></section>`);
+  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked,quiet:()=>!!(window.DGI&&DGI.quiet())});
+  padSide();bindTop();DMAP.fit();if(!D.map.hi){D.map.hi=1;setTimeout(()=>logm(`地下 <em>${D.floor}</em> 階に ついた。 👾ことばモンスターに ぶつかると こうげき！`),300)}}
 /* 上の 数字（のこりの モンスター・拾った 物） */
 /* 12/5 ユーザー「トルネコの 動画に できるだけ 近づけて」: 地図の 上に 階・Lv・HP・おなかの 1行、 下に メッセージ窓 */
 function stLine(){if(!D)return '';const r=php()/pmax();return `<b>B${D.floor}F</b><span>Lv<b>${D.lv}</b></span><span>HP<b class="${r<=.25?'low':''}">${php()}</b>/${pmax()}<i class="dmhpb"><i style="width:${Math.max(0,Math.min(100,r*100))}%;background:${r>.5?'#6ee06e':r>.25?'#ffd24a':'#ff6060'}"></i></i></span><span>🍙<b>${hp()}</b></span><span>🪙<b>${D.got.coins}</b></span>`}
@@ -408,6 +407,9 @@ function hdr(){const p=D.path?pathOf(D.path):null,h=hp();return `<div class="qto
 /* 11/23 ユーザー「持ち物を もっと 下に」: 🎒は 左上（← と まぎらわしい）から 下の 「帰る」の 列へ。 となりに 🎵 BGM */
 const footRow=(home='🏠 帰る',hid='dghome')=>`<div class="row dgfoot"><button class="sub dgbagb" id="dgbag">🎒 アイテム</button><button class="sub dgmusb ${mSong()?'on':''}" id="dgmus" aria-label="BGM">${mSong()?'🎵':'🔇'}</button><button class="sub dghomeb" id="${hid}">${home}</button></div>`;
 const toolsRow=()=>footRow();
+/* 12/5 ユーザー「アイテムボタンを 十字の 左上に・スクロールしない 画面に」: 地図の 画面では 🎒は ▲の 左、 🏠帰る は ▲の 右、 🎵 は ▼の 右（十字ボタンの あき） */
+function padSide(){const pd=document.querySelector('#dmctl .dmpad');if(!pd)return;const s=mSong();
+  pd.classList.add('dmside');pd.insertAdjacentHTML('beforeend',`<button class="sub dmsb dgbagb" id="dgbag"><i>🎒</i>アイテム</button><button class="sub dmsb dghomeb" id="dghome"><i>🏠</i>帰る</button><button class="sub dmsb dgmusb ${s?'on':''}" id="dgmus" aria-label="BGM"><i>${s?'🎵':'🔇'}</i>BGM</button>`)}
 function bindTop(){const b=$('dgbag');if(b)b.onclick=()=>{sf('open');bag()};const m=$('dgmus');if(m)m.onclick=()=>{sf('open');music()};const hb=$('dghome');if(hb)hb.onclick=()=>{sf('step');finish('home')}}
 
 /* ================================================================ 🎵 鉱山の BGM（11/23 ユーザー「BGMの ON・OFF、 曲を 変えたい」）
@@ -433,7 +435,7 @@ function music(){const L=mSongs(),cur=mSong(),own=new Set(ST.music||[]);
   o.querySelector('#dgbx').onclick=()=>{sf('back');C.closeOv()};
   o.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{const id=b.dataset.mu;DG().bgm=id;save();sf('pop');C.closeOv();
     try{H.musAt()}catch(e){}
-    const mb=$('dgmus');if(mb){const on=!!mSong();mb.textContent=on?'🎵':'🔇';mb.classList.toggle('on',on)}
+    const mb=$('dgmus');if(mb){const on=!!mSong();const mi=mb.querySelector('i');(mi||mb).textContent=on?'🎵':'🔇';mb.classList.toggle('on',on)}
     const ln=pickL(MIO_MUS[id==='off'?'off':'on']);H.toast(`${id==='off'?'🔇 BGM オフ':'🎵 '+esc(trName(id))}<small>📡 ミオ「${esc(ln[1])}」</small>`,3000);
     try{MIO.say(ln[0])}catch(e){}
     const G=DG();if(!G.musTold&&id!=='off'){G.musTold=1;save();const [,tx]=ML('dg_music');if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,5200),1600)}})}
