@@ -218,7 +218,8 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
   if(D.b.orb){D.b.orb=0;DMAP.reveal(true);H.toast('🔮 水晶で この 階が ぜんぶ 見えた！',2400)}
   if(D.b.seeMap){D.b.seeMap=0;const M=D.map;M.stairSeen=1;DMAP.draw();H.toast('🕯️ 階段の 場所が わかった！',2000)}
   if(newZ){try{SFX.fanfare(1)}catch(e){}tell('z'+zi)}
-  const G=DG();if(!G.mapTold){G.mapTold=1;save();const [,tx]=ML('dg_map');if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,7000),700)}}
+  const G=DG();if(!G.mapTold){G.mapTold=1;save();const [,tx]=ML('dg_map');if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,7000),700)}
+  /* 12/5 Gemini の 絵に なったよ（1回だけ） */else if(!G.artTold&&window.DTILE&&!DTILE.off()){G.artTold=1;save();const [,tx]=ML('dg_art');if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,7000),700)}}
 function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;DMAP.addMon(mkMon(pickL(MONS[Math.min(MONS.length-1,zi)]),D.floor))}
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
@@ -999,6 +1000,7 @@ Object.assign(MINA_LINES,{
  dg_ck:[['point','区切りに ついたね！ ここで 帰れば 拾った 物は ぜんぶ もちかえり。 もっと 深くまで 行くと ボーナスが ふえるけど、 たおれたら ぜんぶ なくすよ。 欲ばる？ それとも 帰る？'],['think','greedy は 「欲ばり」。 ちょっとだけ greedy に なってみる？']],
  dg_escape:[['smile','区切りまで 行けば ぜんぶ もちかえれるよ。 でも つかれた ときは 帰っても いいの。 safe（安全）が いちばん']],
  dg_upd5:[['wow','鉱山が 大へんしん！ 階の 中を 1マスずつ 歩いて 階段を さがすの。 英語の ことばを もった モンスターも いるよ'],['happy','新しい 鉱山は 探検だよ！ かべの 英語の 落書きを 読むと 階段の 場所が わかるの。 5階ごとの 区切りで 帰るか 進むか えらべるよ']],
+ dg_art:[['smile','鉱山が 新しい 絵に なったよ！ たいまつ は torch、 水晶 は crystal、 階段 は stairs。 見つけたら 英語でも 言ってみてね'],['point','モンスターの 絵も 新しく なったよ。 bat は コウモリ、 spider は クモ、 skeleton は がいこつ。 見た目と いっしょに 覚えちゃおう']],
  dg_map:[['point','▲▼◀▶ か、 行きたい マスを タップで 歩けるよ。 自分が 1歩 うごくと モンスターも 1歩。 ⬇️ 階段を 見つけたら 下へ！'],['smile','🗺️ ボタンで 階の ぜんたいが 見られるよ。 まだ 行っていない 所は まっくら。 ぜんぶ 見て まわるか、 すぐ 階段に 行くかは 自由だよ']],
  dg_mon:[['point','モンスターに ぶつかると こうげき！ 英語の いみを えらぶ（和訳）。 まちがえても 少しは 当たるよ。 強い 武器ほど 問題が むずかしく なるの'],['smile','たおすと 経験値と コイン。 レベルが 上がると HPと 力が ふえるよ。 鉱山を 出ると レベル1に もどるから、 1回ごとの 冒険だね']],
  dg_def:[['point','モンスターの こうげき！ こんどは 日本語を 見て 英語を えらぶ（英訳）。 正解すると 盾で うけとめて ダメージが 少しだけに なるよ'],['think','防御の 問題は 相手が 強いほど むずかしく なるの。 強い 盾を 見つけたら そうびしよう']],

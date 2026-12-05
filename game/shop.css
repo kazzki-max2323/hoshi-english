@@ -719,3 +719,14 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .mndet .mnp{color:#ffe14a;font-weight:700}
 .mnrep{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
 .mnrep span{background:#3a2c20;border-radius:8px;padding:2px 6px;font-size:.7rem}
+/* 12/5 鉱山の 地図を Gemini の くっきりドット絵に（案C）: 窓は 黒地＋白い 二重わく・角は 小さく */
+.dgmapp .dmcv{border-color:#3a3a4c;border-radius:6px;background:#000}
+.dgmapp .dmwrap .dmlog{background:#05050cf2;border:3px solid #f2f2f2;border-radius:6px;box-shadow:inset 0 0 0 2px #05050c,inset 0 0 0 3px #7a80a0;padding:6px 12px}
+.dgmapp .dmwrap .dmst{background:#05050cd0;border:2px solid #f2f2f2;border-radius:5px;padding:2px 8px;text-shadow:none;top:5px}
+.dgmapp .dmwrap .dgzn{background:#05050cd0;border:1px solid #f2f2f2aa;border-radius:4px}
+.dgmapp .dmpad button{background:#14141f!important;border:2px solid #d8d8e8!important;color:#fff!important;border-radius:8px;box-shadow:inset 0 0 0 1px #000}
+.dgmapp .dmpad button:active{background:#2c2c44!important}
+.dgmapp .dmwrap .dmbt{background:#05050cf2;border:3px solid #f2f2f2;border-radius:6px;box-shadow:inset 0 0 0 2px #05050c,inset 0 0 0 3px #7a80a0}
+#cardOv.dgov .dgev,#cardOv.dgov .dgbagov{background:#05050c!important;border:3px solid #f2f2f2;border-radius:6px;box-shadow:inset 0 0 0 2px #05050c,inset 0 0 0 3px #7a80a0,0 6px 20px #000a}
+#cardOv.dgov .dgev button,#cardOv.dgov .dgbagov button{border-radius:6px}
+#cardOv.dgov .dgev button.sub,#cardOv.dgov .dgbagov button.sub{background:#14141f;border:2px solid #d8d8e8;color:#fff}
