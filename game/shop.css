@@ -690,6 +690,8 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .dgsealp{font-size:.8rem;line-height:1.5;background:#ffffff12;border-radius:8px;padding:4px 8px;margin:4px 0}
 .dgsteal{margin-top:6px;width:100%}
 .dgit .dgtags,.dgit .dgtags span{grid-row:auto;font-size:.62rem;align-self:auto}.dgit .dgtags{display:flex;font-size:inherit}
+/* 12/5 区切り（5階ごと）: 帰る？ 進む？ */
+.dgcks{font-size:.8rem;line-height:1.5;background:#ffffff10;border:1px dashed #ffffff40;border-radius:8px;padding:4px 8px;margin:4px 0}
 /* ⛏️ 鉱山たな（game/shop-mine.js） */
 .mnshelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
 .mnslot{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px!important;min-height:92px;border-radius:10px;background:#3a2c20;border:2px solid #8a6a40;color:#fff;text-shadow:none;font-weight:400}

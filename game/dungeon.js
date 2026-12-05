@@ -6,7 +6,7 @@
    - ローグライク: 階ごとに 分かれ道（明るい道・暗い道・水の道・トロッコ・光る 穴・かぎの 扉）。 ことば 1つごとに できごと
      （宝石・宝箱・🪨原石＝まだ ない カード・🎁宝カード（どの 階でも）・ここだけの アイテム・さけられない わな・しかけ・運だめし・行商人）
    - 🎒 アイテムは いつでも つかえる（問題の とちゅうでも）。 ここだけの アイテム 10種（DG_ITEMS）と 雑貨屋の 道具・食べ物
-   - 5階ごとに 「区切り」が ひらく。 次から コインを はらって そこから はじめられる
+   - 12/5 毎回 地下1階から。 5階ごとの 「区切り」で ここで 帰る？ もっと 進む？ を えらぶ（区切りで 帰れば ぜんぶ もちかえり＋ボーナス、 とちゅうで 帰ると 半分 おいていく）
    記録: C.rec().dg = {best, ck:{100:1}, runs, falls, it:{id:n}} */
 (()=>{
 const {S:ST,sfx:SFX}=BEACH;
@@ -31,6 +31,14 @@ const php=()=>D?D.hp:0,pmax=()=>D?D.mhp:20,setPhp=n=>{if(D)D.hp=Math.max(0,Math.
 const word=I=>String(I.en).split(',')[0].trim();
 /* 12/4: 区切りは 5階ごと（地下5階 15コイン・10階 30…）。 前は 100階ごとで ほぼ とどかなかった */
 const CKS=5;const ckCost=f=>f*3;
+/* 区切りで 帰った ときの ボーナス（地下5階 10% ・ 10階 20% …） */
+const ckPct=f=>Math.floor(f/CKS)*10;
+/* 🏠 帰る: 区切りの 休憩所なら ぜんぶ＋ボーナス、 それ以外は 🪙と 🪨の 半分を おいていく（たしかめる） */
+function goHome(){if(!D)return;const g=D.got,f=D.floor;
+  if(D.st==='rest'&&f%CKS===0){const b=Math.round(g.coins*ckPct(f)/100);if(b){g.coins+=b;D.ckBonus=b}return finish('home')}
+  const lc=Math.floor(g.coins/2),lo=Math.floor(g.ore.length/2),nx=Math.ceil(Math.max(1,f)/CKS)*CKS;tell('escape');
+  card('🏃','とちゅうで 帰る？',`<p>区切り（地下${nx}階の 休憩所）まで 行けば ぜんぶ もちかえれるよ。</p><p class="dghint">いま 帰ると ${lc?`🪙${lc}`:''}${lc&&lo?' と ':''}${lo?`🪨原石 ${lo}こ`:''}${lc||lo?' を おいていく':'… おいていく 物は ない'}（そうび・もちものは もちかえる）</p>`,
+    [['🏃 帰る',()=>{if(!D)return;g.coins-=lc;g.ore.splice(0,lo);D.esc={c:lc,o:lo};C.closeOv();finish('home')}],['もう少し がんばる',()=>{},'sub']])}
 
 /* ================================================================ ここだけの アイテム */
 const DG_ITEMS={
@@ -125,7 +133,6 @@ function open(){const G=DG(),h=hp();
     <!-- 12/5 ユーザー「この表示を消して」: 📖エマの冒険の進み・🔥・🎒ここだけのアイテムの列は 入口に 出さない -->
     ${window.FOOD?FOOD.mineBox():''}
     <button id="dggo" class="mngo" ${h>0?'':'disabled'}><span class="mngoi">⛏️</span><span class="mngot2">地下1階から</span><small>🍙おなか ${h}</small></button>
-    ${cks.slice(-3).map(f=>`<button class="dgck sub" data-ck="${f}" ${h>0?'':'disabled'}>🪜 地下${f}階から <b>🪙${ckCost(f)}</b></button>`).join('')}
     ${window.DGI?DGI.boxBtn():''}
     <details class="shmore"><summary>鉱山の しくみ</summary><ol class="mncs">
       <li>階の 中を 1マスずつ 歩いて ⬇️階段を さがす。 自分が 1歩 うごくと モンスターも 1歩（▲▼◀▶ か、 行きたい マスを タップ）</li>
@@ -137,7 +144,7 @@ function open(){const G=DG(),h=hp();
       <li>⬇️ おりると 休憩所。 毎回 ちがう（🏕️たき火・🎣単語つり・🐹行商人・⛩️ほこら・📡無線・🪣井戸・🔮うらない・🎟️宝くじ・⚒️鍛冶屋）。 3つの うち 1つだけ えらべる</li>
       <li>HPは 歩くと もどる。 🍙おなかは 歩くと へる（0に なると HPが へっていく）。 HP0で たおれると、 拾った 物も もっていった そうび・もちものも ぜんぶ なくす（📦倉庫の 物は 安全）。 入るたび レベル1から（帰れば ぜんぶ もちかえれる）</li>
       <li>深く なると 景色が かわる（土 → 岩 → 水晶 → 地底湖 → 溶岩 → 遺跡 → 星の 底）</li>
-      <li>地下1〜10階は 小学生・11〜25階は 小学と 中学・26〜40階は 中学と 高校・その下は 高校と ハイレベル。 5階ごとに 区切りが ひらいて、 次から そこから はじめられる</li></ol></details>
+      <li>地下1〜10階は 小学生・11〜25階は 小学と 中学・26〜40階は 中学と 高校・その下は 高校と ハイレベル。 毎回 地下1階から。 5階ごとの 区切りで 帰れば ぜんぶ もちかえり（深いほど ボーナスが ふえる）。 とちゅうで 帰ると 🪙と 🪨の 半分を おいていく</li></ol></details>
   </section>`);
   $('dgx').onclick=()=>{sf('back');H.home()};   // 12/5 入口は 浜辺（game/mine-gate.js）なので 浜辺へ
   if(window.FOOD)FOOD.mineBind(open);
@@ -431,7 +438,7 @@ const toolsRow=()=>footRow();
 /* 12/5 ユーザー「アイテムボタンを 十字の 左上に・スクロールしない 画面に」: 地図の 画面では 🎒は ▲の 左、 🏠帰る は ▲の 右、 🎵 は ▼の 右（十字ボタンの あき） */
 function padSide(){const pd=document.querySelector('#dmctl .dmpad');if(!pd)return;const s=mSong();
   pd.classList.add('dmside');pd.insertAdjacentHTML('beforeend',`<button class="sub dmsb dgbagb" id="dgbag"><i>🎒</i>アイテム</button><button class="sub dmsb dghomeb" id="dghome"><i>🏠</i>帰る</button><button class="sub dmsb dgmusb ${s?'on':''}" id="dgmus" aria-label="BGM"><i>${s?'🎵':'🔇'}</i>BGM</button>`)}
-function bindTop(){const b=$('dgbag');if(b)b.onclick=()=>{sf('open');bag()};const m=$('dgmus');if(m)m.onclick=()=>{sf('open');music()};const hb=$('dghome');if(hb)hb.onclick=()=>{sf('step');finish('home')}}
+function bindTop(){const b=$('dgbag');if(b)b.onclick=()=>{sf('open');bag()};const m=$('dgmus');if(m)m.onclick=()=>{sf('open');music()};const hb=$('dghome');if(hb)hb.onclick=()=>{sf('step');goHome()}}
 
 /* ================================================================ 🎵 鉱山の BGM（11/23 ユーザー「BGMの ON・OFF、 曲を 変えたい」）
    曲は 鉱山ラジオの 3曲（ただ）＋ 雑貨店で 買った レコード。 記録 DG().bgm = 曲id ／ 'off'。 まだ えらんでいない ときは お店の BGM と 同じ（なければ オフ）
@@ -859,7 +866,13 @@ function restOpts(R,f){
   return [['🗺️','つぎの 階の 地図','つぎの 階が はじめから ぜんぶ 見える',d=>{D.b.orb=1;d('📡 "I\'ll send you the map!" つぎの 階は 地図つき')}],['❤','ミオの 応援','HP 4わり',d=>{sf('eat');d(pctHeal(.4))}],
     ['🥪','補給を たのむ','食べ物が 1つ',d=>{d('📦 '+giveNew('food'))}]]}
 function rest(skip,rk){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b.charm=0;D.b.beads=0;D.b.gpick=0;D.st='rest';D.pre=null;D.shopG=null;
-  let ck='';if(f%CKS===0&&!G.ck[f]){G.ck[f]=1;ck=`<p class="dgckn">🪜 地下${f}階の 区切りが ひらいた！ 次からは コインで ここから はじめられる</p>`;try{SFX.fanfare(3)}catch(e){}}
+  /* 12/5 ユーザー「毎回 1階から・5階ごとに 帰る？ 進む？」: 区切りの 休憩所で だけ ぜんぶ もちかえれる。 深いほど ボーナスが ふえる */
+  const isCk=f%CKS===0;let ck='';
+  if(isCk){D.ckAt=f;if(!D.ckGot||D.ckGot<f){D.ckGot=f;const v=ckCost(f);D.got.coins+=v;let rare='';
+      if(f>=10){const g0=[0,1,2].map(()=>rollGear(f+5)).sort((x,y)=>gdef(y).t-gdef(x).t)[0];if(window.DGP&&!(g0.s&&g0.s.length)){const L=Object.keys(DGP.SEAL).filter(id=>DGP.SEAL[id].k===g0.k);g0.s=[pickL(L)]}delete g0.c;g0.p=Math.max(0,g0.p||0);const n=gearAdd(g0);D.got.gear.push(n.u);rare=` ・ 🎁 区切りの たから <b>${esc(gname(n))}</b> ${window.DGP?DGP.sealTxt(n):''}`}
+      ck=`<p class="dgckn">🪜 地下${f}階の 区切り！ 🪙+${v}${rare}</p>`;try{SFX.fanfare(3)}catch(e){}tell('ck')}
+    ck+=`<p class="dgcks">🏠 ここで 帰ると ぜんぶ もちかえり ＋ ボーナス <b>${ckPct(f)}%</b> ／ ⬇️ 次の 区切りは 地下${f+CKS}階（ボーナス ${ckPct(f+CKS)}%）。 とちゅうで たおれると ぜんぶ なくす…</p>`}
+  else ck=`<p class="dgcks">🪜 次の 区切りは 地下${Math.ceil(f/CKS)*CKS}階。 そこまで 行けば ぜんぶ もちかえれる</p>`;
   if(f>G.best)G.best=f;save();
   const R=(rk&&RESTS.find(r=>r.k===rk))||pickRest(),opts=restOpts(R,f),g=D.got;let picked='';
   /* 階段の わきの 原石（11/23: 2わり → 3わり半） */
@@ -877,8 +890,8 @@ function rest(skip,rk){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;
     <p class="dgsum">ここまで: 🪙${g.coins} ${g.ore.length?`・ 🪨原石 ${g.ore.length}`:''} ${g.cards.length?`・ 🎁宝カード ${g.cards.length}`:''} </p>${Object.keys(g.it).some(k=>g.it[k]>0)?`<div class="dgchips"><small>拾った アイテム（タップで せつめい）</small>${itChips(g.it)}</div>`:''}
     ${ore1?`<p class="dgore1">🪨 階段の わきで 原石を 見つけた！</p>`:''}${petL?`<p class="dgore1">${petL}</p>`:''}
     <button id="dgdown" class="mngo"><span class="mngoi">⬇️</span><span class="mngot2">地下${f}階へ すすむ</span><small>🍙 -${cost}</small></button>
-    ${footRow('🏠 帰る（ぜんぶ もちかえる）','dgback')}</section>`);
-    bindTop();$('dgback').onclick=()=>{sf('step');finish('home')};try{DGART.mount(H.panel.querySelector('.dgrst'),{f,path:'',stage:1,pet:D.pet})}catch(e){}
+    ${footRow(isCk?'🏠 ここで 帰る（ぜんぶ）':'🏃 とちゅうで 帰る','dgback')}</section>`);
+    bindTop();$('dgback').onclick=()=>{sf('step');goHome()};try{DGART.mount(H.panel.querySelector('.dgrst'),{f,path:'',stage:1,pet:D.pet})}catch(e){}
     bindChips();
     H.panel.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{try{C.peek(b.dataset.sw,{from:'mine'})}catch(e){}});
     H.panel.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(picked||!D)return;const o=opts[+b.dataset.o];sf('step');
@@ -923,6 +936,7 @@ function finish(why,lost){if(!D)return;const d=D;if(window.DGI)try{DGI.store(d)}
     <div class="qtop"><span></span><b>${fall?'🏖️ 浜辺で 目が さめた…':tir?'😮‍💨 へとへとで 帰った':'🎒 もちかえった'}</b><span class="qn">地下${d.floor}階まで</span></div>
     ${fall?`<p class="dgfall">たおれている ところを ミオに 見つけてもらった。 拾った 物も もっていった 物も ぜんぶ なくしちゃった… 📦倉庫の 物は 無事</p>
       <div class="dglost"><b>なくした 物（ぜんぶ）</b><p>${lost.coins?`🪙${lost.coins} `:''}${lost.ore.length?`🪨原石 ${lost.ore.length} `:''}${lost.cards.length?`🎁宝カード ${lost.cards.length} `:''}${Object.keys(lost.it).filter(k=>lost.it[k]).map(k=>DG_ITEMS[k].ico+'×'+lost.it[k]).join(' ')}${(lost.gear||[]).length?` 🗡️そうび ${lost.gear.length}`:''}${lost.inv?` 🎒もちもの ${lost.inv}`:''}${lost.lunch?` 🧺食べ物 ${lost.lunch}`:''}${!lost.coins&&!lost.ore.length&&!lost.cards.length&&!Object.keys(lost.it).length&&!lost.lunch&&!lost.inv&&!(lost.gear||[]).length?'なし':''}</p></div>`:''}
+    ${d.esc&&(d.esc.c||d.esc.o)?`<p class="dgcks">🏃 とちゅうで 帰ったので ${d.esc.c?`🪙${d.esc.c} `:''}${d.esc.o?`🪨原石 ${d.esc.o}こ `:''}を おいてきた</p>`:''}${d.ckBonus?`<p class="dgckn">🪜 区切りで 帰った ボーナス 🪙+${d.ckBonus}</p>`:''}
     <div class="mnres"><p>🪜 地下${d.from}階 → 地下${d.floor}階 ・ ⬆️Lv${d.lv||1} ・ ${d.q}問中 <b>${d.ok}</b>問 正解</p>${d.cmax>=3?`<p>🔥 さいこう ${d.cmax}れんさ${newC?' <b class="mnnew">NEW!</b>':''}</p>`:''}
       <p>${g.coins?`🪙 +${g.coins} `:''}${oreN?`🪨 原石 ${oreN}こ `:''}${g.cards.length?`🎁 宝カード ${g.cards.length}まい `:''}</p>${lunchBack?`<p class="note">🧺 のこった 食べ物 ${lunchBack}こは 🎒へ もどしたよ</p>`:''}${it.length?`<div class="dgchips">${itChips(g.it)}</div>`:''}</div>
     ${g.cards.length?`<div class="mnhand sm">${g.cards.map(id=>`<div class="mnt" data-id="${esc(id)}">${C.face(id,{mini:1,marks:false})}</div>`).join('')}</div>`:''}
@@ -982,7 +996,9 @@ Object.assign(MINA_LINES,{
  dg_special:[['wow','✨ とくべつな 品！ 鉱山でも めったに 見つからないの。 つかうと とても 強いけど、 雑貨店の ノラさんに 高く 売る ことも できるよ'],['happy','とくべつな 品だね！ つかうか、 売るか… なやむね。 雑貨店の 💰売る に ⛏️ 鉱山の タブが あるよ']],
  dg_upd4:[['wow','鉱山が もっと 楽しく なったよ！ できごとは 舞台に キャラが 登場するの。 どんな できごとに 会えるかな？'],['point','1つの 階に 1つ ❗ 見どころが あるよ。 小さな 宝石は とまらずに 拾えるから、 テンポよく ほれるね']],
  dg_gate:[['wow','鉱山の 入口が 浜辺から 見える ように なったよ！ 海の むこうの 山の ふもと、 車輪が まわっている やぐらが 入口だよ'],['happy','あの やぐら、 見えた？ "mine" は 鉱山。 お店に よらなくても、 浜辺から まっすぐ 来られるよ']],
- dg_upd5:[['wow','鉱山が 大へんしん！ 階の 中を 1マスずつ 歩いて 階段を さがすの。 英語の ことばを もった モンスターも いるよ'],['happy','新しい 鉱山は 探検だよ！ かべの 英語の 落書きを 読むと 階段の 場所が わかるの。 区切りも 5階ごとに なったよ']],
+ dg_ck:[['point','区切りに ついたね！ ここで 帰れば 拾った 物は ぜんぶ もちかえり。 もっと 深くまで 行くと ボーナスが ふえるけど、 たおれたら ぜんぶ なくすよ。 欲ばる？ それとも 帰る？'],['think','greedy は 「欲ばり」。 ちょっとだけ greedy に なってみる？']],
+ dg_escape:[['smile','区切りまで 行けば ぜんぶ もちかえれるよ。 でも つかれた ときは 帰っても いいの。 safe（安全）が いちばん']],
+ dg_upd5:[['wow','鉱山が 大へんしん！ 階の 中を 1マスずつ 歩いて 階段を さがすの。 英語の ことばを もった モンスターも いるよ'],['happy','新しい 鉱山は 探検だよ！ かべの 英語の 落書きを 読むと 階段の 場所が わかるの。 5階ごとの 区切りで 帰るか 進むか えらべるよ']],
  dg_map:[['point','▲▼◀▶ か、 行きたい マスを タップで 歩けるよ。 自分が 1歩 うごくと モンスターも 1歩。 ⬇️ 階段を 見つけたら 下へ！'],['smile','🗺️ ボタンで 階の ぜんたいが 見られるよ。 まだ 行っていない 所は まっくら。 ぜんぶ 見て まわるか、 すぐ 階段に 行くかは 自由だよ']],
  dg_mon:[['point','モンスターに ぶつかると こうげき！ 英語の いみを えらぶ（和訳）。 まちがえても 少しは 当たるよ。 強い 武器ほど 問題が むずかしく なるの'],['smile','たおすと 経験値と コイン。 レベルが 上がると HPと 力が ふえるよ。 鉱山を 出ると レベル1に もどるから、 1回ごとの 冒険だね']],
  dg_def:[['point','モンスターの こうげき！ こんどは 日本語を 見て 英語を えらぶ（英訳）。 正解すると 盾で うけとめて ダメージが 少しだけに なるよ'],['think','防御の 問題は 相手が 強いほど むずかしく なるの。 強い 盾を 見つけたら そうびしよう']],
