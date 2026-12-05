@@ -116,7 +116,8 @@ let D=null;
 function open(){const G=DG(),h=hp();
   G.told=G.told||{};const upd=G.runs&&!G.told.upd2,up3=!upd&&G.runs&&!G.told.upd3,up4=!upd&&!up3&&G.runs&&!G.told.upd4;if(upd||up3||up4){G.told.upd2=1;G.told.upd3=1;G.told.upd4=1;save()}
   const up5=G.runs&&!G.told.upd5;if(up5){G.told.upd5=1;save()}
-  const [ex,tx]=ML(up5?'dg_upd5':upd?'dg_upd2':up3?'dg_upd3':up4?'dg_upd4':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
+  const gate=!up5&&G.runs&&!G.told.gate;if(gate){G.told.gate=1;save()}   // 12/5 入口が 浜辺に
+  const [ex,tx]=ML(gate?'dg_gate':up5?'dg_upd5':upd?'dg_upd2':up3?'dg_upd3':up4?'dg_upd4':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
   const cks=Object.keys(G.ck).map(Number).sort((a,b)=>a-b);
   H.show('cg',`<section class="pnl cgp shp dgp">
     <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.mp?`🗺️${G.mp}/3 `:''}${G.best?`最高 地下${G.best}階`:''}${G.bestC?` ・ 🔥${G.bestC}`:''}</span></div>
@@ -142,7 +143,7 @@ function open(){const G=DG(),h=hp();
       <li>🎒 アイテムは いつでも つかえる。 ここだけの アイテムは ${Object.keys(DG_ITEMS).length}種（めずらしい ものも）</li>
       <li>地下1〜10階は 小学生・11〜25階は 小学と 中学・26〜40階は 中学と 高校・その下は 高校と ハイレベル。 5階ごとに 区切りが ひらいて、 次から そこから はじめられる</li></ol></details>
   </section>`);
-  $('dgx').onclick=()=>{sf('back');SHOP.open()};
+  $('dgx').onclick=()=>{sf('back');H.home()};   // 12/5 入口は 浜辺（game/mine-gate.js）なので 浜辺へ
   if(window.FOOD)FOOD.mineBind(open);
   bindBag();
   $('dggo').onclick=()=>{if(hp()<1)return;sf('open');start(1)};
@@ -896,9 +897,9 @@ function finish(why,lost){if(!D)return;const d=D;D=null;C.closeOv();const g=d.go
     ${g.cards.length?`<div class="mnhand sm">${g.cards.map(id=>`<div class="mnt" data-id="${esc(id)}">${C.face(id,{mini:1,marks:false})}</div>`).join('')}</div>`:''}
     ${oreN?`<p class="note">🪨 原石は お店の 下の 作業台で みがくと カードに なるよ${polN?`<br>📖 そのうち ${polN}こは ブックの ことば（3問 みがくだけで 売れる）`:''}</p>`:''}
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
-    <button id="dgok" class="big">🃏 お店に もどる</button></section>`);
+    <button id="dgok" class="big">🏖️ 浜辺に もどる</button>${oreN?'<button id="dgshop" class="sub">🪨 お店で 原石を みがく</button>':''}</section>`);
   C.peekIn(H.panel.querySelector('.mnhand'),{from:'mine'});bindChips();
-  $('dgok').onclick=()=>{sf('step');SHOP.open()};
+  $('dgok').onclick=()=>{sf('step');H.home()};if($('dgshop'))$('dgshop').onclick=()=>{sf('step');SHOP.open()};
   sf(fall?'step':'done')}
 
 /* ================================================================ ミナ先生 */
@@ -953,6 +954,7 @@ Object.assign(MINA_LINES,{
  dg_emma0:[['smile','エマちゃんと 会ったんだね。 おじいちゃんの 「星の 石」を さがしてるの。 深く もぐるたびに お話が すすむよ'],['happy','エマちゃんの 英語は かんたんで ていねい。 聞きとれたら いっしょに 冒険しよう']],
  dg_emmaN:[['happy','エマちゃんの 冒険、 つぎの 章へ！ 入口の 📖で どこまで 来たか 見られるよ'],['smile','エマちゃん、 だんだん 元気に なってきたね。 英語の 会話も 聞きとれてる？']],
  dg_emmaEnd:[['wow','エマちゃんの 冒険、 さいごまで 見たんだね！ 「ことばこそ 本当の 宝物」… すてきな ことばだね'],['proud','星の 底まで… ほんとうに よく がんばったね。 星の 探検家さん！']],
+ dg_gate:[['wow','鉱山の 入口が 浜辺から 見える ように なったよ！ 海の むこうの 山の ふもと、 車輪が まわっている やぐらが 入口だよ'],['happy','あの やぐら、 見えた？ "mine" は 鉱山。 お店に よらなくても、 浜辺から まっすぐ 来られるよ']],
  dg_upd5:[['wow','鉱山が 大へんしん！ 階の 中を 1マスずつ 歩いて 階段を さがすの。 英語の ことばを もった モンスターも いるよ'],['happy','新しい 鉱山は 探検だよ！ かべの 英語の 落書きを 読むと 階段の 場所が わかるの。 区切りも 5階ごとに なったよ']],
  dg_map:[['point','▲▼◀▶ か、 行きたい マスを タップで 歩けるよ。 自分が 1歩 うごくと モンスターも 1歩。 ⬇️ 階段を 見つけたら 下へ！'],['smile','🗺️ ボタンで 階の ぜんたいが 見られるよ。 まだ 行っていない 所は まっくら。 ぜんぶ 見て まわるか、 すぐ 階段に 行くかは 自由だよ']],
  dg_mon:[['point','モンスターに ぶつかると こうげき！ 英語の いみを えらぶ（和訳）。 まちがえても 少しは 当たるよ。 強い 武器ほど 問題が むずかしく なるの'],['smile','たおすと 経験値と コイン。 レベルが 上がると HPと 力が ふえるよ。 鉱山を 出ると レベル1に もどるから、 1回ごとの 冒険だね']],
