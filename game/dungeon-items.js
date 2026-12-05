@@ -29,6 +29,7 @@ const HERBS={
 const SCROLLS={
  sleep:{en:'All monsters fall asleep.',ja:'すべての モンスターが ねむる',n:'ねむりの 巻物'},
  map:{en:'Show me the map of this floor.',ja:'この 階の 地図を 見せて',n:'地図の 巻物'},
+ coat:{en:'Cover my shield with gold.',ja:'わたしの 盾を 金で おおって',n:'金メッキの 巻物'},
  sharp:{en:'Make my sword stronger.',ja:'わたしの 剣を もっと 強くして',n:'つよい剣の 巻物'},
  hard:{en:'Make my shield harder.',ja:'わたしの 盾を もっと かたくして',n:'かたい盾の 巻物'},
  know:{en:'Tell me the names of my things.',ja:'もちものの 名前を 教えて',n:'名前の 巻物'},
@@ -194,6 +195,7 @@ function read(it){const sc=SCROLLS[it.id],pool=Object.values(SCROLLS).map(x=>x.j
     switch(it.id){
      case 'sleep':{let c=0;M.ents.forEach(e=>{if(e.k==='mon'&&e.hp>0&&M.vis&&M.vis[e.y]&&M.vis[e.y][e.x]){e.sleep=8;e.awake=true;c++}});log(`💤 見えている モンスター ${c}ぴきが ねむった！`);break}
      case 'map':DMAP.reveal(true);log('🗺️ この 階が ぜんぶ 見えた！');break;
+     case 'coat':{const g=G.gear.find(x=>x.u===G.eq.s);if(g){g.coat=1;K().save();log(`✨ 盾が 金色に！ ${esc(K().gname(g))} は もう さびない`)}else log('盾を そうびして いなかった… なにも おきない');break}
      case 'sharp':case 'hard':{const k=it.id==='sharp'?'w':'s',g=G.gear.find(x=>x.u===G.eq[k]);if(g){g.p=(g.p||0)+1;K().save();log(`✨ ${esc(K().gname(g))} に なった！`)}else log(`${k==='w'?'武器':'盾'}を そうびして いなかった… なにも おきない`);break}
      case 'know':{inv().forEach(x=>{if(know()[x.c])know()[x.c][x.id]=1});log('📖 もちものの 名前が ぜんぶ わかった！');break}
      case 'warp':{const rs=M.rooms.filter(r=>M.rm[M.py][M.px]!==r.i);const r=pick(rs.length?rs:M.rooms);for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!DMAP.monAt(x,y)&&!DMAP.thingAt(x,y)&&!(x===M.sx&&y===M.sy)){DMAP.warp(x,y);break}}log('🌀 べつの 部屋に とんだ！');break}
@@ -300,13 +302,16 @@ function start(d){d.inv=[];d.know={herb:{},scroll:{},staff:{},ring:{}};d.hc=null
 function store(d){const L=d.inv||[];if(!L.length)return;const B=box();let lost=0;L.forEach(x=>{delete x.take;if(B.length<BOXCAP)B.push(x);else lost++});d.inv=[];d.ring=null;K().save();
   setTimeout(()=>HE.toast(`📦 もちもの ${L.length-lost}こ を 倉庫に しまった${lost?`（いっぱいで ${lost}こ 入らなかった）`:''}`,2600),900)}
 function loseHalf(){const L=inv();const n=Math.ceil(L.length/2);shuf(L).slice(0,n).forEach(takeOut);return n}
+function loseAll(){const L=inv(),n=L.length;D().inv=[];D().ring=null;return n}
 const bx=it=>`${icoOf(it)} ${esc(enOf(it))}${cnt(it)}`;
 const boxBtn=()=>`<button id="dgbox" class="sub dgboxb">📦 倉庫 <small>${box().length}こ ・ もっていく ${box().filter(x=>x.take).length}</small></button>`;
 function boxBind(back){const b=document.getElementById('dgbox');if(!b)return;b.onclick=()=>{sf('open');const B=box();
   const draw=()=>{const n=B.filter(x=>x.take).length;o.querySelector('.dgbxl').innerHTML=B.length?B.map((it,i)=>`<button class="dgiv1 ${it.take?'on':''}" data-bx="${i}">${bx(it)}<small>${esc(jaOfK(it))}</small>${it.take?' <i>もっていく</i>':''}</button>`).join(''):'<p class="note">まだ 空っぽ。 鉱山から 帰ると もちものが ここに 入るよ</p>';
     o.querySelector('.dgbxn').textContent=`もっていく ${n}/${CAP}`;o.querySelectorAll('[data-bx]').forEach(e=>e.onclick=()=>{const it=B[+e.dataset.bx];if(!it.take&&B.filter(x=>x.take).length>=CAP){HE.toast(`もっていけるのは ${CAP}こ まで`);return}it.take=!it.take;sf('tap');K().save();draw()})};
-  const o=C().ov(`<div class="dgbagov"><b>📦 倉庫</b><p class="note">もちかえった 物が ここに たまる（${BOXCAP}こ まで）。 タップで 「もっていく」に すると つぎの 鉱山で もちものに 入る</p><p class="dglbl dgbxn"></p><div class="dgiv dgbxl"></div><button class="sub" id="dgbxx">とじる</button></div>`,'dgov');
-  o.querySelector('#dgbxx').onclick=()=>{sf('back');C().closeOv();back()};tell('box');draw()}}
+  const gdraw=()=>{const G=K().GR(),el=o.querySelector('.dgbxg');el.innerHTML=G.gear.length?G.gear.map(g=>{const on=G.eq[g.k]===g.u,d=K().gdef(g);return d?`<button class="dgiv1 ${on?'on':''}" data-bg="${g.u}">${g.k==='w'?'🗡️':'🛡️'} ${esc(K().gname(g))}<small>${esc(d.ja)} ・ ${g.k==='w'?'こうげき':'まもり'} ${d.v+(g.p||0)}</small>${on?' <i>そうびして もっていく</i>':''}</button>`:''}).join(''):'<p class="note">そうびは まだ ない</p>';
+    el.querySelectorAll('[data-bg]').forEach(e=>e.onclick=()=>{const G=K().GR(),g=G.gear.find(x=>x.u===e.dataset.bg);G.eq[g.k]=G.eq[g.k]===g.u?null:g.u;K().save();sf('tap');gdraw()})};
+  const o=C().ov(`<div class="dgbagov"><b>📦 倉庫</b><p class="note">もちかえった 物が ここに たまる（${BOXCAP}こ まで）。 タップで 「もっていく」に すると つぎの 鉱山で もちものに 入る</p><p class="dglbl">⚔️ そうび（つけた 物だけ もっていく）</p><div class="dgiv dgbxg"></div><p class="dglbl dgbxn"></p><div class="dgiv dgbxl"></div><p class="note">⚠️ たおれると、 もっていった 物と 拾った 物は ぜんぶ なくなる。 倉庫に のこした 物は 安全</p><button class="sub" id="dgbxx">とじる</button></div>`,'dgov');
+  o.querySelector('#dgbxx').onclick=()=>{sf('back');C().closeOv();back()};tell('box');draw();gdraw()}}
 /* 倉庫の 中は 正体が わかっている（もちかえった 物） */
 function jaOfK(it){switch(it.c){case 'herb':return HERBS[it.id].ja;case 'scroll':return SCROLLS[it.id].n;case 'staff':return STAFFS[it.id].n;case 'ring':return RINGS[it.id].n;case 'pot':return POTS[it.id].ja;case 'arrow':return '矢';case 'food':return FOODS[it.id].ja}return ''}
 
@@ -326,7 +331,7 @@ try{Object.assign(MINA_LINES,{
  dg_trapcmd:[['point','わなの ときは 命令が 聞こえるよ。 Jump! は 「とべ！」、 Duck! は 「しゃがめ！」。 動詞から はじまる 文が 命令文なの'],['smile','Don\'t move! は 「うごくな！」。 Don\'t ＋ 動詞 で 「〜するな」 だよ']],
  dg_box:[['smile','倉庫には もちかえった 物が たまるよ。 「もっていく」に すると 次の 鉱山で つかえるの。 いい 杖や 腕輪を ためておこう']]})}catch(e){}
 
-window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,bagHtml,bagBind,boxBtn,boxBind,
+window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,loseAll,bagHtml,bagBind,boxBtn,boxBind,
   quiet:()=>ringOn('quiet'),atkB:()=>{const d=D();return (d&&d.str||0)+(ringOn('strong')?3:0)},defB:()=>ringOn('hard')?3:0,coinK:()=>ringOn('lucky')?1.5:1,
-  n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn};
+  rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn};
 })();
