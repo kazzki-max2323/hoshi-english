@@ -258,7 +258,7 @@ function mixPick(o,box,pot){const G=K().GR();const sel=[];
 /* ---------------------------------------------------------------- 🐹 モグラの お店（How much?） */
 const priceOf=it=>{const b={herb:40,scroll:60,food:30,staff:150,ring:280,pot:120,arrow:6}[it.c]*(it.c==='arrow'?it.n:1),f=D().floor;return Math.max(10,Math.round(b*(1+f/25)/10)*10)};
 const numX=p=>shuf([p+10,Math.max(10,p-10),p*10,p<100?p+100:p+100,Number(String(p).split('').reverse().join(''))||p+20].filter(x=>x!==p)).slice(0,3);
-function shop(back){const d=D(),M=d.map;tell('shop');M.shopG=M.shopG||[0,1,2,3].map(()=>make(rollKind(),d.floor));
+function shop(back){const d=D(),M=d.map||d;tell('shop');M.shopG=M.shopG||[0,1,2,3].map(()=>make(rollKind(),d.floor));
   const o=C().ov(`<div class="dgev dgst dgshop"><div class="dgstage"><span class="dgact dga-pop">🐹</span></div><b class="dgtt">モグラの お店</b>
     <p class="en">"Welcome! Buy or sell?"</p><p class="dghint">いらっしゃい！ 買う？ 売る？ ・ 🪙 この 回の コイン <b>${d.got.coins}</b></p>
     <div id="dgsh"></div><div class="row"><button id="dgshB">🛒 買う</button><button id="dgshS">💰 売る</button><button id="dgshX" class="sub">またね</button></div></div>`,'dgov');o.dataset.stay=1;
@@ -327,5 +327,5 @@ try{Object.assign(MINA_LINES,{
 
 window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,bagHtml,bagBind,boxBtn,boxBind,
   quiet:()=>ringOn('quiet'),atkB:()=>{const d=D();return (d&&d.str||0)+(ringOn('strong')?3:0)},defB:()=>ringOn('hard')?3:0,coinK:()=>ringOn('lucky')?1.5:1,
-  n:()=>D()&&D().inv?D().inv.length:0,_make:make,numEn};
+  n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn};
 })();

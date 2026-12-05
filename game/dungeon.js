@@ -129,20 +129,13 @@ function open(){const G=DG(),h=hp();
     ${bagLine()}${window.DGI?DGI.boxBtn():''}
     <details class="shmore"><summary>鉱山の しくみ</summary><ol class="mncs">
       <li>階の 中を 1マスずつ 歩いて ⬇️階段を さがす。 自分が 1歩 うごくと モンスターも 1歩（▲▼◀▶ か、 行きたい マスを タップ）</li>
-      <li>👾 ことばモンスターは 英語の ことばを もっている。 ぶつかると 1問ずつ 勝負（正解で こうげき・2回で たおす。 まちがえると ❤が へる）</li>
-      <li>📜 かべの 落書きの 英文を 読んで 階段の 向きを 矢印で えらぶと 階段の 場所が わかる（深いほど 文が むずかしく なる）。 拾った アイテムは 英語の 名前だけ…</li>
-      <li>階段を おりるたびに ❤が へる（深いほど 多い）</li>
-      <li>休憩所は 毎回 ちがう（たき火・地底の泉・モグラの行商人・古いほこら・ふしぎな井戸・ミオの無線基地）。 3つの うち 1つだけ えらべる。 たき火では まちがえた ことばが けむりに うかぶ</li>
-      <li>まちがえると ❤が へる。 ❤0で たおれると、 その回に 拾った 物の 半分を なくす（帰れば ぜんぶ もちかえれる）</li>
-      <li>階ごとに 分かれ道。 階の 中には 宝・🪨原石・しかけ・見えない わな…</li>
-      <li>🔥 つづけて 正解すると 「れんさ」。 5れんさごとに ごほうび（コイン・アイテム・原石）。 まちがえると 0に もどる</li>
-      <li>✨ ごくまれに 「とくべつな 品」（👑🐉⏳🌟🧜📕）。 とても 強い。 雑貨店で 高く 売れる</li>
-      <li>👑 5階ごとに 「階の ぬし」。 きょう まちがえた ことばが 弱点（正解で 2ダメージ）</li>
-      <li>深く なると 景色が かわる（土 → 岩 → 水晶 → 地底湖 → 溶岩 → 遺跡 → 星の 底）</li>
-      <li>🗿 番人・✨ 光る 鉱脈・🪧 英語の かんばん・🧵 色の 糸・🦷 ミミック… しかけの 多くは 英語が わかれば 得を する</li>
-      <li>🎒 アイテムは いつでも つかえる。 ここだけの アイテムは ${Object.keys(DG_ITEMS).length}種（めずらしい ものも）</li>
+      <li>👾 ぶつかると こうげき（英語 → 日本語）。 モンスターの こうげきは ぼうぎょ（日本語 → 英語）。 たおすと けいけんち・コイン・原石</li>
+      <li>📜 かべの 落書きの 英文を 読んで 階段の 向きを えらぶと 階段の 場所が わかる</li>
       <li>🎒 もちもの（15こまで）: 🌿草＝色の 英語・📃巻物＝英文を 読む・🪄杖＝動詞・💍腕輪＝形容詞・🏺壺＝前置詞（in / out of / with）・🏹矢・🍞食べ物。 名前の 英語が わかれば 正体も わかる。 もちかえると 📦倉庫へ</li>
-      <li>⚠️ 見えない わなは 英語の 命令（Jump! / Duck! …）が 聞きとれれば よけられる。 🏠モンスターハウス・🐹モグラの お店（How much?）も ある</li>
+      <li>⚠️ 見えない わなは 英語の 命令（Jump! / Run! …）が わかれば よけられる。 🏠モンスターハウス・🐹モグラの お店（How much?）も ある</li>
+      <li>⬇️ おりると 休憩所。 毎回 ちがう（🏕️たき火・🎣単語つり・🐹行商人・⛩️ほこら・📡無線・🪣井戸・🔮うらない・🎟️宝くじ・⚒️鍛冶屋）。 3つの うち 1つだけ えらべる</li>
+      <li>HPは 歩くと もどる。 🍙おなかは 歩くと へる（0で へとへと帰宅）。 HP0で たおれると、 その回に 拾った 物の 半分を なくす（帰れば ぜんぶ もちかえれる）</li>
+      <li>深く なると 景色が かわる（土 → 岩 → 水晶 → 地底湖 → 溶岩 → 遺跡 → 星の 底）</li>
       <li>地下1〜10階は 小学生・11〜25階は 小学と 中学・26〜40階は 中学と 高校・その下は 高校と ハイレベル。 5階ごとに 区切りが ひらいて、 次から そこから はじめられる</li></ol></details>
   </section>`);
   $('dgx').onclick=()=>{sf('back');H.home()};   // 12/5 入口は 浜辺（game/mine-gate.js）なので 浜辺へ
@@ -158,7 +151,7 @@ function start(f){try{SHOP.leave()}catch(e){}const G=DG();G.runs++;save();
   D={hp:30,mhp:30,lv:1,exp:0,steps:0,floor:f,from:f,path:null,ws:[],wi:0,qi:0,last:'',got:{coins:0,gems:{},ore:[],cards:[],it:{},gear:[]},b:{guard:0,luck:0,feather:0,see:0,charm:0,mag:0,clover:0,twin:0,beads:0,gpick:0,orb:0},pre:null,st:'',zi:null,pet:null,vault:0,bossAt:0,brk:0,seenW:[],combo:0,cmax:0,q:0,ok:0,miss:0,missed:[],events:[],alive:true};
   try{RECENT.add('mine0',{})}catch(e){}
   if(window.DGI)DGI.start(D);
-  branch()}
+  floor()}
 
 /* ================================================================ 分かれ道 */
 function branch(){if(!D)return;const n=Math.random()<.35?3:2;let L=[...PATHS].filter(p=>!p.hid&&(p.k!=='door'||Math.random()<.35));L=L.sort(()=>Math.random()-.5).slice(0,n);
@@ -203,13 +196,13 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
   const mons=ws.map(id=>mkMon(pickL(MZ),f));
   const things=[];const add=(t,hid)=>{const ic=t==='mapsign'?'📜':(EVN[t]||['❔'])[0];things.push({t,ico:t==='item'?'✨':ic,hid:hid||HIDE.test(t)})};
   /* 見どころ 1つ（エマの お話が あれば それ）＋ 小さな できごと */
-  add(bigRoll());
-  const nE=Math.round(2+p.ev*4)+(p.hid?2:0);for(let i=0;i<nE;i++){const k=roll()||pickL(SMALL);add(k)}
+  if(storyReady()&&!D.storyRun)add('story');
+  const nE=2+(Math.random()*3|0)+(D.b.more?3:0);D.b.more=0;for(let i=0;i<nE;i++)add(pickL(['gem','gem','ore']));
   if(!p.hid)for(let i=0;i<1+(Math.random()<.5);i++)add('mapsign');
-  if(Math.random()<p.trap*1.5)add('trap',1);
+  for(let i=0;i<(Math.random()<.5?1:2);i++)add('trap',1);
   if(Math.random()<.5+(p.tr-1)*.2)things.push({t:'gear',ico:'🗡️',g:rollGear(f)});
   if(window.DGI)DGI.floor(things,f);
-  D.map=DMAP.gen({f,zone:window.DGART?DGART.ZONES[zi]:null,mons,things});D.mapF=f;if(window.DGI)DGI.after(D.map,f,MZ);
+  D.map=DMAP.gen({f,zone:window.DGART?DGART.ZONES[zi]:null,mons,things});D.mapF=f;if(D.b.sleepy){D.b.sleepy=0;D.map.ents.forEach(e=>{if(e.k==='mon'){e.awake=false;e.deep=1}})}if(window.DGI)DGI.after(D.map,f,MZ);
   const newZ=D.zi!=null&&zi!==D.zi;D.zi=zi;
   mapScreen();
   if(D.b.orb){D.b.orb=0;DMAP.reveal(true);H.toast('🔮 水晶で この 階が ぜんぶ 見えた！',2400)}
@@ -287,8 +280,8 @@ function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-12));
   let pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c)&&!rec.has(c.id));if(!pool.length)pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c));const id=pickL(pool).id;qLog(id);return id}
 /* 答えた ことばの きろく（れんさ・まちがいノート・📿） */
 function tally(id,ok){D.q++;try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
-  if(ok){D.ok++;D.combo++;if(D.combo>D.cmax)D.cmax=D.combo;if(D.combo%5===0)comboGift();if(D.b.beads){setPhp(php()+3)}}
-  else{D.miss++;if(!D.missed.includes(id))D.missed.push(id);if(D.b.feather>0){D.b.feather--;D.fthr=1;flyTxt('🪶 金の 羽で セーフ！')}else{if(D.combo>=5)setTimeout(()=>flyTxt(`🔥${D.combo}れんさ おわり`,'bad'),300);D.combo=0}}}
+  if(ok){D.ok++;if(D.b.beads){setPhp(php()+3)}}
+  else{D.miss++;if(!D.missed.includes(id))D.missed.push(id);if(D.b.feather>0){D.b.feather--;D.fthr=1;flyTxt('🪶 金の 羽で セーフ！')}}}
 /* 問題の わく（十字ボタンの かわり） */
 /* 12/5 ユーザー「この 画面に 問題と 答えを」: 問題は 地図の 下半分に かさねる（自分は 上に よせる） */
 function qPanel(head){const bt=$('dmbt');if(!bt)return null;bt.hidden=false;bt.className='dmbt';try{DMAP.qmode(true)}catch(e){}
@@ -765,7 +758,8 @@ function upd(){const e=document.querySelector('.dghp');if(e&&D){const h=php();e.
 const hpTxt=()=>`❤${php()}/${pmax()} <small>🍙${hp()}</small>`;
 
 /* ================================================================ 階段 → 休憩所 */
-function stairs(){if(!D)return;D.pre=null;if(D.floor%5===0&&D.bossAt!==D.floor){D.bossAt=D.floor;return boss(()=>{if(!D||D.fallen)return;D.floor++;rest()})}D.floor++;rest()}
+/* 12/5 ユーザー「休憩所は 残す。 それ以外（分かれ道・ぬし・できごと・れんさ）は なくしていい」 */
+function stairs(){if(!D)return;D.pre=null;D.floor++;rest()}
 /* ================================================================ 👑 階の ぬし（5階ごと・12/4） 
    1問 正解で 1ダメージ。 弱点＝この 回に まちがえた ことば（正解すると 2ダメージ）。 まちがえると ❤が へる。 いつでも にげられる（ごほうび なし） */
 const BOSSES=[['🐛','大ミミズ','Big Worm'],['🦀','岩ガニ','Rock Crab'],['🦂','水晶サソリ','Crystal Scorpion'],['🐙','地底ダコ','Lake Octopus'],['🦎','溶岩トカゲ','Lava Lizard'],['🗿','古代の 守護神','Ancient Guardian'],['🐋','星くじら','Star Whale']];
@@ -804,43 +798,94 @@ function boss(go){const zi=window.DGART?DGART.zoneI(D.floor):Math.min(6,D.floor/
 /* 11/22 ユーザー「全部 入れて」: 休憩所は 毎回 ちがう（たき火・地底の泉・モグラの行商人・古いほこら・ふしぎな井戸・ミオの無線基地）。
    どこでも 3つの うち 1つだけ えらべる（❤・アイテム・宝箱 など）。 たき火では その回 まちがえた ことばが けむりに うかぶ（ながめるだけ・タップで カード） */
 const RESTS=[
- {k:'fire',ico:'🏕️',n:'たき火',s:'ぱちぱち… あたたかい',w:30},
- {k:'spring',ico:'⛲',n:'地底の 泉',s:'すきとおった 水が わいている',w:18},
- {k:'mole',ico:'🐹',n:'モグラの 行商人',s:'"Welcome! Buy or sell?"',w:18},
- {k:'shrine',ico:'⛩️',n:'古い ほこら',s:'運だめし。 いいことも 悪いことも…',w:16},
- {k:'radio',ico:'📡',n:'ミオの 無線基地',s:'ミオの 声が よく 聞こえる',w:18},
- {k:'well',ico:'🪣',n:'ふしぎな 井戸',s:'コインを 投げて 願いごと…',w:14}];
+ {k:'fire',ico:'🏕️',n:'たき火',s:'ぱちぱち… あたたかい',w:20},
+ {k:'fish',ico:'🎣',n:'地底の 泉',s:'すきとおった 水… 魚の かげが 見える',w:18},
+ {k:'mole',ico:'🐹',n:'モグラの 行商人',s:'"Welcome! Buy or sell?"',w:13},
+ {k:'shrine',ico:'⛩️',n:'古い ほこら',s:'運だめし。 いいことも 悪いことも…',w:10},
+ {k:'radio',ico:'📡',n:'ミオの 無線基地',s:'ミオの 声が よく 聞こえる',w:12},
+ {k:'well',ico:'🪣',n:'ふしぎな 井戸',s:'コインを 投げて 願いごと…',w:9},
+ {k:'fortune',ico:'🔮',n:'うらないの テント',s:'"Pick a card. I will tell your future."',w:12},
+ {k:'lottery',ico:'🎟️',n:'英語の 宝くじ屋',s:'"Listen to the number!"',w:11},
+ {k:'smith',ico:'⚒️',n:'ドワーフの 鍛冶屋',s:'"Which is harder? Answer, and I forge!"',w:12}];
 function pickRest(){const tot=RESTS.reduce((a,r)=>a+r.w,0);let x=Math.random()*tot;for(const r of RESTS){if(x<r.w)return r;x-=r.w}return RESTS[0]}
 const heal=n=>{const a=php();setPhp(a+n);upd();return `❤ ${a} → ${php()}`};
 const giveIt=id=>{id=id||itemPick();D.got.it[id]=(D.got.it[id]||0)+1;itAdd(id);return DG_ITEMS[id]};
 /* その 休憩所の 3つの えらびかた: [ico, 名前, せつめい, する こと(done)] */
-function restOpts(R,f){const cv=25+f*2;
-  if(R.k==='fire')return [['❤','ゆっくり 休む','❤ +6',d=>{d(heal(6))}],['🎒','まわりを さがす','アイテムを 1つ',d=>{const t=giveIt();d(`${t.ico} ${t.n}を 見つけた！`)}],['📦','宝箱を あける','たき火の そばの 古い 箱',d=>chestOpen(1,()=>d(''))]];
-  if(R.k==='spring')return [['💧','たっぷり のむ','❤ +12',d=>{d(heal(12))}],['🧪','びんに くむ','🧪 元気の くすりを 1つ',d=>{const t=giveIt('potion');d(`${t.ico} ${t.n}を 手に 入れた`)}],['💎','泉の 底を さがす','宝石が しずんでいる かも',d=>{const v=Math.round((20+f*2)*luck());D.got.coins+=v;sf('coin');d(`💎 🪙${v} ぶんの 宝石！`)}]];
-  if(R.k==='mole'){const k1=itemPick(),ks=[k1,itemPick([k1])],pr=k=>30+Math.floor(f/2)+((DG_ITEMS[k].r||1)-1)*10;
-    const own=Object.keys(DG_ITEMS).filter(itN),sell=own.length?pickL(own):null,sp=15+Math.floor(f/3);
-    const buy=k=>[DG_ITEMS[k].ico,`${DG_ITEMS[k].n}を 買う`,`🪙${pr(k)} ・ ${DG_ITEMS[k].s}`,d=>{if(ST.coins<pr(k)){sf('wrong');H.toast('🪙 コインが たりないよ');return false}ST.coins-=pr(k);H.head();sf('buy');itAdd(k);d(`"Thank you!" ${DG_ITEMS[k].ico} ${DG_ITEMS[k].n}を 買った`)}];
-    return [buy(ks[0]),buy(ks[1]),sell?['🪙',`${DG_ITEMS[sell].n}を 売る`,`🪙${sp} で 買いとり`,d=>{if(!itTake(sell))return false;D.got.coins+=sp;sf('coin');d(`"Nice!" 🪙${sp}で 売れた`)}]:['🍵','モグラの お茶','❤ +5（ただ）',d=>{d(heal(5))}]]}
-  if(R.k==='shrine')return [['🙏','おまいりする','運だめし… いいことも 悪いことも',d=>{const r=Math.random()*luck();
-      if(r<.35){hurt(8,'');if(D.fallen)return;d('💢 ばちが あたった！ ❤ -8')}else if(r<.55){const l=Math.floor(D.got.coins*.2);D.got.coins-=l;d(`💸 さいせんに とられた… 🪙-${l}`)}
-      else if(r<.8){d('✨ '+heal(20))}else{const t=giveIt(pickL(['crystal','charm','clover','feather']));d(`🌟 ${t.ico} ${t.n}を さずかった！`)}}],
-    ['🧿','おそなえを する','🪙20 → 🧿 しあわせの お守り',d=>{if(ST.coins<20){sf('wrong');H.toast('🪙 コインが たりないよ');return false}ST.coins-=20;H.head();const t=giveIt('charm');d(`${t.ico} ${t.n}を もらった`)}],
-    ['❤','ほこらの かげで 休む','❤ +5（あんぜん）',d=>{d(heal(5))}]];
-  if(R.k==='well'){const wish=(c,big)=>d=>{if(ST.coins<c){sf('wrong');H.toast('🪙 コインが たりないよ');return false}ST.coins-=c;H.head();sf('coin');const r=Math.random()*luck()+(big?.35:0);
+/* 12/5 ユーザー「休憩所は もっと 面白く できそう」→ 🎣単語つり ＋ ふしぎな 休憩所（🔮うらない・🎟️宝くじ・⚒️鍛冶屋）。 アイテムは 新しい もちもの（DGI） */
+const giveNew=c=>{if(!window.DGI)return '';const l=DGI.give(c);return l?`${l} を 手に 入れた`:'もちものが いっぱいで 入らなかった…'};
+const pctHeal=k=>heal(Math.max(5,Math.round(pmax()*k)));
+const FORTUNES=[
+ ["You will find many treasures.","たくさんの 宝を 見つける",()=>{D.b.more=1;return '✨ つぎの 階は 宝が 多い！'}],
+ ["The monsters will be sleepy.","モンスターが ねむく なる",()=>{D.b.sleepy=1;return '💤 つぎの 階の モンスターは みんな ぐっすり'}],
+ ["You will become stronger.","あなたは もっと 強く なる",()=>{D.str=(D.str||0)+1;return '💪 こうげき +1'}],
+ ["The stairs are close to you.","階段は あなたの 近くに ある",()=>{D.b.seeMap=1;return '⬇️ つぎの 階は 階段の 場所が わかる'}],
+ ["Money will come to you.","お金が やってくる",()=>{const v=30+D.floor*3;D.got.coins+=v;sf('coin');return `🪙 +${v}`}],
+ ["A friend will help you.","友だちが 助けてくれる",()=>giveNew('food')],
+ ["Your body will feel light.","体が 軽く 感じる",()=>pctHeal(1)]];
+const SMITH_Q=[["Which is harder, iron or wood?","iron","wood","鉄と 木、 どちらが かたい？"],["Which is harder, stone or paper?","stone","paper","石と 紙、 どちらが かたい？"],
+ ["Which is heavier, gold or a feather?","gold","a feather","金と 羽、 どちらが 重い？"],["Which is lighter, a feather or a rock?","a feather","a rock","羽と 岩、 どちらが 軽い？"],
+ ["Which is stronger, steel or glass?","steel","glass","鋼と ガラス、 どちらが 強い？"],["Which is softer, cotton or iron?","cotton","iron","綿と 鉄、 どちらが やわらかい？"],
+ ["Which is sharper, a knife or a spoon?","a knife","a spoon","ナイフと スプーン、 どちらが するどい？"],["Which is hotter, fire or ice?","fire","ice","火と 氷、 どちらが あつい？"],
+ ["Which is harder, a diamond or glass?","a diamond","glass","ダイヤと ガラス、 どちらが かたい？"],["Which is bigger, a mountain or a stone?","a mountain","a stone","山と 石、 どちらが 大きい？"],
+ ["Which is older, bronze tools or iron tools?","bronze tools","iron tools","青銅の 道具と 鉄の 道具、 どちらが 古い？"]];
+function forge(k,d){const G=GR(),g=G.gear.find(x=>x.u===G.eq[k]);if(!g){H.toast(`${k==='w'?'🗡️ 武器':'🛡️ 盾'}を そうびしてから 来てね`);return false}
+  const Q=pickL(SMITH_Q),ch=H.shuffle([Q[1],Q[2]]);tell('smith');try{H.say('es',Q[0])}catch(e){}
+  card('⚒️','ドワーフの しつもん',`<p class="en dgsign">"${esc(Q[0])}"</p><p class="dghint">正しい ほうを えらぶと ${esc(gname(g))} を きたえて くれる</p>`,ch.map(c=>[esc(c),()=>{const ok=c===Q[1];
+    if(ok){g.p=(g.p||0)+1;save();try{SFX.fanfare(1)}catch(e){sf('correct')}try{H.say('es','Good answer! Here you go.')}catch(e){}d(`カーン！ ✨ ${esc(gname(g))} に なった（${esc(Q[0])} → ${esc(Q[1])}）`)}
+    else{sf('wrong');d(`"Wrong!" しっぱい… ${esc(Q[3])} → <b>${esc(Q[1])}</b>`)}}]))}
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine'];
+const numE=n=>window.DGI?DGI.numEn(n):String(n);
+function lotto(d){if(D.got.coins<20){H.toast('🪙 この 回の コインが 20 いるよ');return false}D.got.coins-=20;tell('lottery');
+  const n=10+(Math.random()*90|0),rv=Number(String(n).split('').reverse().join('')),xs=[...new Set([n,rv!==n?rv:n+1,n+10>99?n-10:n+10,(n%10)*10+((n/10|0)+1)%10])].slice(0,4);while(xs.length<4)xs.push(11+(Math.random()*88|0));
+  const line=`The winning number is ${numE(n)}!`;try{H.say('es',line)}catch(e){}
+  card('🎟️','あたりの 番号は？',`<p class="en dgsign">"${esc(line)}"</p><p class="dghint">聞こえた 番号の くじを えらぼう</p>`,[...H.shuffle(xs).map(x=>[`🎟️ ${x}`,()=>{if(x!==n){sf('wrong');return d(`ざんねん… "${esc(numE(n))}" は ${n} だよ`)}
+    try{SFX.fanfare(2)}catch(e){sf('correct')}const r=Math.random();if(r<.5){const v=80+D.floor*6;D.got.coins+=v;return d(`🎉 あたり！ 🪙 +${v}`)}if(r<.8)return d('🎉 あたり！ '+giveNew(pickL(['staff','ring','pot'])));const id=oreWord(D.floor,true);if(id){D.got.ore.push(id);return d('🎉 あたり！ 🪨 めずらしい 原石')}const v=150;D.got.coins+=v;d(`🎉 大あたり！ 🪙 +${v}`)}])])}
+/* 🎣 単語つり: 3回 なげる。 かかった 魚の 英語の いみを 7びょう いないに えらぶと つれる → その ことばの 原石（たまに 大物） */
+function fishing(d){tell('fish');let left=3,got=[];
+  const o=C.ov(`<div class="dgev dgst dgfish"><div class="dgpond"><span class="dgfloat">🎣</span><span class="dgfishx"></span></div><b class="dgtt">単語つり</b><p class="dghint">のこり <b class="dgfl">3</b>回</p><div class="dgfq"><p class="dghint">なげて、 かかった 魚の 英語の いみを えらぼう</p></div><div class="row dgeb2"><button id="dgcast">🎣 なげる</button><button id="dgfend" class="sub">やめる</button></div></div>`,'dgov');o.dataset.stay=1;
+  const q=o.querySelector('.dgfq'),cast=o.querySelector('#dgcast'),pond=o.querySelector('.dgpond'),fx=o.querySelector('.dgfishx');let tm=null;
+  const end=()=>{clearTimeout(tm);C.closeOv();d(got.length?`つれた: ${got.join('・')}`:'きょうは 1ぴきも つれなかった…')};
+  o.querySelector('#dgfend').onclick=()=>{sf('step');end()};
+  const next=()=>{if(!o.isConnected)return;o.querySelector('.dgfl').textContent=left;if(left<=0){cast.textContent='✔ おわり';cast.onclick=end;cast.disabled=false}else{cast.disabled=false}};
+  cast.onclick=()=>{if(left<=0)return;left--;cast.disabled=true;sf('tap');pond.classList.add('cast');fx.textContent='';q.innerHTML='<p class="dghint">… しーん …</p>';
+    tm=setTimeout(()=>{if(!D||!o.isConnected)return;const big=Math.random()<.12,id=oreWord(D.floor,true)||wordAt(lvAt(D.floor));const Q=id&&DQ(id,{type:'mean'});if(!Q)return next();
+      pond.classList.remove('cast');pond.classList.add('bite');fx.textContent=big?'🐋':pickL(['🐟','🐠','🐡','🦐']);sf('mTrap');try{H.say(Q.say[0],Q.say[1])}catch(e){}
+      q.innerHTML=`<p class="dghint">${big?'<b>大物だ！</b> ':''}ヒット！ <span class="dgtbar"><i></i></span></p><p class="en dgsign">${esc(word(Q.I))}</p><div class="dgfch">${Q.ch.map((c,i)=>`<button data-fc="${i}">${esc(c)}</button>`).join('')}</div>`;
+      let over=false;const res=ok=>{if(over||!o.isConnected)return;over=true;clearTimeout(tm);pond.classList.remove('bite');tally(id,ok);
+        if(ok){sf('correct');let w=`${fx.textContent} ${esc(word(Q.I))}`;if(isNewOre(id)){D.got.ore.push(id);w+=' 🪨'}else{const v=10+D.floor;D.got.coins+=v;w+=` 🪙${v}`}if(big){const l=window.DGI&&DGI.give(pickL(['ring','staff']));if(l)w+=' ＋ '+l}got.push(w);
+          q.innerHTML=`<p class="dghint">つれた！ ${w}<br><small>${esc(word(Q.I))} ＝ ${esc(String(Q.I.ja))}</small></p>`}
+        else{sf('wrong');q.innerHTML=`<p class="dghint">にげられた… <small>${esc(word(Q.I))} ＝ ${esc(String(Q.I.ja))}</small></p>`}
+        fx.textContent='';next()};
+      q.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>res(+b.dataset.fc===Q.ans));tm=setTimeout(()=>res(false),7000)},900+Math.random()*1600)}}
+const isNewOre=id=>{try{return !!(window.ORE&&!ORE.has(id)&&!ORE.recd(id))&&!D.got.ore.includes(id)}catch(e){return false}};
+function restOpts(R,f){
+  if(R.k==='fire')return [['❤','ゆっくり 休む','HP 3わり 回復',d=>{d(pctHeal(.3))}],['🎒','まわりを さがす','もちものが 1つ',d=>{d(giveNew())}],['🍙','あたたかい ごはん','🍙おなか +20',d=>{setHp(Math.min(HPMAX,hp()+20));upd();d(`🍙 おなか ${hp()}`)}]];
+  if(R.k==='fish')return [['🎣','つりを する','3回。 英語の いみが わかれば つれる（原石・大物も）',d=>fishing(d)],['💧','たっぷり のむ','HP 半分 回復',d=>{d(pctHeal(.5))}],['💎','泉の 底を さがす','宝石が しずんでいる かも',d=>{const v=Math.round(20+f*2);D.got.coins+=v;sf('coin');d(`💎 🪙 +${v}`)}]];
+  if(R.k==='mole')return [['🛒','買う・売る','値段は 英語で（How much?）',d=>{if(!window.DGI)return false;DGI.shop(()=>d('またね！'))}],['🍵','モグラの お茶','HP 2わり（ただ）',d=>{d(pctHeal(.2))}],['🎒','おまけを もらう','もちものが 1つ（たまに）',d=>{d(Math.random()<.5?giveNew():'"Sorry, nothing today!"（きょうは なし）')}]];
+  if(R.k==='shrine')return [['🙏','おまいりする','運だめし… いいことも 悪いことも',d=>{const r=Math.random();
+      if(r<.3){hurt(8,'');if(D.fallen)return;d('💢 ばちが あたった！')}else if(r<.5){const l=Math.floor(D.got.coins*.2);D.got.coins-=l;d(`💸 さいせんに とられた… 🪙-${l}`)}
+      else if(r<.75){d('✨ '+pctHeal(.6))}else{d('🌟 '+giveNew(pickL(['ring','staff'])))}}],
+    ['📃','おふだを もらう','巻物が 1つ',d=>{d(giveNew('scroll'))}],['❤','ほこらの かげで 休む','HP 2わり（あんぜん）',d=>{d(pctHeal(.2))}]];
+  if(R.k==='well'){const wish=(c,big)=>d=>{if(D.got.coins<c){sf('wrong');H.toast('🪙 この 回の コインが たりないよ');return false}D.got.coins-=c;sf('coin');const r=Math.random()+(big?.35:0);
       if(r<.3)return d('💧 ぽちゃん… なにも おきなかった');
-      if(r<.6)return d('✨ '+heal(big?30:12));
-      if(r<.85){const t=giveIt(big?pickL(['crystal','feather','clover','charm','ladder']):null);return d(`🌟 ${t.ico} ${t.n}が うかんできた！`)}
+      if(r<.6)return d('✨ '+pctHeal(big?.8:.3));
+      if(r<.85)return d('🌟 '+giveNew(big?pickL(['ring','staff','pot']):null));
       const id=oreWord(f,true);if(id&&Math.random()<.5){D.got.ore.push(id);sf('pickup');return d('🪨 井戸の 底から 原石が！')}
       const v=c*(big?4:5);D.got.coins+=v;return d(`💰 金貨が あふれた！ 🪙${v}`)};
-    return [['🪙','🪙10を 投げる','小さな 願いごと',wish(10)],['💰','🪙50を 投げる','大きな 願いごと（いいことが おきやすい）',wish(50,1)],
+    return [['🪙','🪙10を 投げる','小さな 願いごと',wish(10)],['💰','🪙50を 投げる','大きな 願いごと',wish(50,1)],
       ['👀','のぞきこむ','ただ。 なにか 見える かも',d=>{if(Math.random()<.35){const v=10+f;D.got.coins+=v;sf('coin');d(`🪙 ふちに 金貨が ひっかかっていた！ 🪙${v}`)}else{try{H.say('es','Hello… hello…')}catch(e){}d('🗣️ "Hello… hello…" こだまが かえってきた')}}]]}
+  if(R.k==='fortune'){const L=H.shuffle([...FORTUNES]).slice(0,3);tell('fortune');
+    return L.map((F,i)=>['🃏',`カード ${i+1}`,'うらがえしの カード。 英語の うらないを 読もう',d=>{const ch=H.shuffle([F[1],...H.shuffle(FORTUNES.filter(x=>x!==F).map(x=>x[1])).slice(0,2)]);try{H.say('es',F[0])}catch(e){}
+      card('🔮','うらないの ことば',`<p class="en dgsign">"${esc(F[0])}"</p><p class="dghint">なんて 言っている？ 正しく 読めたら ほんとうに なる</p>`,ch.map(c=>[esc(c),()=>{if(c!==F[1]){sf('wrong');return d(`読みちがえて うらないが きえた… "${esc(F[0])}" ＝ ${esc(F[1])}`)}sf('correct');d(`${esc(F[1])} → ${F[2]()}`)}]))}])}
+  if(R.k==='lottery')return [['🎟️','くじを 1まい','🪙20（この 回の コイン）。 番号を 英語で 聞きとろう',d=>lotto(d)],['🍬','あめを もらう','HP 1わり（ただ）',d=>{d(pctHeal(.1))}],['👂','前の あたりを 聞く','ただ。 数の 練習',d=>{const n=10+(Math.random()*90|0);try{H.say('es',`Last time, the number was ${numE(n)}.`)}catch(e){}d(`"Last time, the number was ${esc(numE(n))}." ＝ この前は ${n} だった`)}]];
+  if(R.k==='smith')return [['🗡️','武器を きたえる','くらべる 英語に 答えると +1',d=>forge('w',d)],['🛡️','盾を きたえる','くらべる 英語に 答えると +1',d=>forge('s',d)],['❤','かまどで あたたまる','HP 3わり',d=>{d(pctHeal(.3))}]];
   /* radio */
-  return [['🗺️','つぎの 階の ヒント','分かれ道の 中身が 見える',d=>{D.b.see=1;d('📡 "The left path looks shiny!" つぎの 分かれ道が 見えるよ')}],['❤','ミオの 応援','❤ +8',d=>{sf('eat');d(heal(8))}],
-    ['🥪','補給を たのむ','食べ物を 1つ',d=>{let got='';try{const ids=Object.keys(FOOD_SNACKS).filter(k=>FOOD_SNACKS[k].lv!=='hs');const k=pickL(ids);FOOD.add(k);got=`${FOOD_SNACKS[k].ico} ${FOOD_SNACKS[k].n}`}catch(e){}if(!got)return d(heal(8));d(`📦 ${got}が とどいた！`)}]]}
-function rest(skip){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b.charm=0;D.b.beads=0;D.b.gpick=0;D.st='rest';D.pre=null;
+  return [['🗺️','つぎの 階の 地図','つぎの 階が はじめから ぜんぶ 見える',d=>{D.b.orb=1;d('📡 "I\'ll send you the map!" つぎの 階は 地図つき')}],['❤','ミオの 応援','HP 4わり',d=>{sf('eat');d(pctHeal(.4))}],
+    ['🥪','補給を たのむ','食べ物が 1つ',d=>{d('📦 '+giveNew('food'))}]]}
+function rest(skip,rk){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b.charm=0;D.b.beads=0;D.b.gpick=0;D.st='rest';D.pre=null;D.shopG=null;
   let ck='';if(f%CKS===0&&!G.ck[f]){G.ck[f]=1;ck=`<p class="dgckn">🪜 地下${f}階の 区切りが ひらいた！ 次からは コインで ここから はじめられる</p>`;try{SFX.fanfare(3)}catch(e){}}
   if(f>G.best)G.best=f;save();
-  const R=pickRest(),opts=restOpts(R,f),g=D.got;let picked='';
+  const R=(rk&&RESTS.find(r=>r.k===rk))||pickRest(),opts=restOpts(R,f),g=D.got;let picked='';
   /* 階段の わきの 原石（11/23: 2わり → 3わり半） */
   let ore1=false;if(!skip&&Math.random()<.35){const id=oreWord(f,true);if(id){g.ore.push(id);ore1=true}}
   /* 🐈 ねこの おみやげ */
@@ -851,7 +896,7 @@ function rest(skip){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b
     H.show('cg',`<section class="pnl cgp shp dgp" data-stay>${hdr()}
     <div class="dgscene dgart dgbr dgrst"><span class="dgzn">🏕️ 休憩所</span><span class="dgract">${R.ico}</span></div>
     <div class="dgrest ${R.k}"><b>地下${f}階の 休憩所 ・ ${R.n}</b><small>${esc(R.s)}</small></div>${ck}${smoke}
-    ${R.k==='mole'||R.k==='shrine'?'':`<div class="kmina mnmio"><span class="lface">${MIO.face('smile')}</span><p>📡 <b>${esc(L[0])}</b><br><small>${esc(L[1])}</small></p></div>`}
+    ${/^(mole|shrine|fortune|lottery|smith)$/.test(R.k)?'':`<div class="kmina mnmio"><span class="lface">${MIO.face('smile')}</span><p>📡 <b>${esc(L[0])}</b><br><small>${esc(L[1])}</small></p></div>`}
     ${picked?`<p class="dgpicked">${picked}</p>`:`<p class="dglbl">ひとつだけ えらべる</p><div class="dgopts">${opts.map((o,i)=>`<button class="dgopt" data-o="${i}"><span>${o[0]}</span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></button>`).join('')}</div>`}
     <p class="dgsum">ここまで: 🪙${g.coins} ${g.ore.length?`・ 🪨原石 ${g.ore.length}`:''} ${g.cards.length?`・ 🎁宝カード ${g.cards.length}`:''} </p>${Object.keys(g.it).some(k=>g.it[k]>0)?`<div class="dgchips"><small>拾った アイテム（タップで せつめい）</small>${itChips(g.it)}</div>`:''}
     ${ore1?`<p class="dgore1">🪨 階段の わきで 原石を 見つけた！</p>`:''}${petL?`<p class="dgore1">${petL}</p>`:''}
@@ -865,7 +910,7 @@ function rest(skip){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;D.b
     $('dgdown').onclick=()=>{if(hp()<=cost){sf('wrong');H.toast(`🍙おなかが ぺこぺこ（すすむには 🍙${cost+1}いじょう）<small>🎒の 食べ物で 回復するか、 🏠 帰ろう</small>`,4200);return}
       const h=hp()-cost;setHp(h);sf('step');H.toast(`⬇️ 階段を おりた 🍙 -${cost}`,1600);
       if(!G.stepTold){G.stepTold=1;save();const [,tx]=ML('dg_step',{n:cost});if(tx)setTimeout(()=>H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,5200),900)}
-      branch()}}
+      floor()}}
   draw();
   const mk=fresh?'dg_rest':R.k==='well'&&!G.wellTold?(G.wellTold=1,save(),'dg_well'):R.k==='fire'&&D.missed.length&&Math.random()<.5?'dg_smoke':null;
   if(mk)setTimeout(()=>{const [,tx]=ML(mk);if(tx&&D)H.toast(`${MICO()} <b>ミナ先生</b><small>${esc(tx)}</small>`,5200)},800);
@@ -971,7 +1016,11 @@ Object.assign(MINA_LINES,{
  dg_lvup:[['happy','レベルアップ！ HPと こうげきが 上がったよ。 たくさん 答えるほど 強く なるね'],['proud','レベル2！ 英語を 答えるほど 強く なる… 勉強と おなじだね']],
  dg_mapsign:[['point','north は 北（上）、 south は 南（下）、 east は 東（右）、 west は 西（左）。 地図は 上が 北だよ'],['smile','落書きは 最後まで 読んでね。 not や Don\'t が あると 逆の 意味に なるし、 behind you は 「うしろ」 だよ'],['think','深い 階の 落書きは ひねって あるの。 sunrise は 朝日… 太陽は どっちから のぼるんだっけ？']],
  dg_ident:[['point','鉱山の アイテムは ラベルが 英語だけ。 名前を 読んで なにか あててみて。 まちがえても ちゃんと わかるから 大じょうぶ'],['smile','Potion（くすり）・Key（かぎ）・Candle（ろうそく）… ゲームで よく 見る 英語は じつは 毎日の ことばなの']],
+ dg_fish:[['happy','単語つり！ 魚に 英語の ことばが ついているよ。 いみが わかれば つれる。 まだ もっていない ことばなら 原石に なるの'],['smile','大物 🐋 が かかったら チャンス！ めずらしい 杖や 腕輪が ついてくるよ']],
+ dg_fortune:[['think','うらないの ことばは 未来の 文。 will は 「〜だろう・〜する ことに なる」。 You will 〜 で 「あなたは 〜するでしょう」 だよ']],
+ dg_lottery:[['point','くじの 番号は 英語で 言われるよ。 forty（40）と fourteen（14）は にているから、 さいごの 音を よく 聞いてね']],
+ dg_smith:[['point','Which is harder, A or B? は 「A と B、 どちらが かたい？」。 hard → harder、 heavy → heavier。 er を つけると 「もっと」 だよ'],['smile','くらべる 文は 素材の ことばと いっしょに おぼえよう。 iron（鉄）は wood（木）より harder！']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
 
-window.DUNGEON={_k:{D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{})};
+window.DUNGEON={_k:{D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rest:k=>D&&(DMAP.stop(),D.map=null,rest(true,k)),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{})};
 })();
