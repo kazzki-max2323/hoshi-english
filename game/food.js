@@ -1,5 +1,5 @@
 /* 🍽️ 食べ物と 体力 と しおかぜ食堂
-   - 体力（❤）: 鉱山で つかう 自分の 体力。 最大 80。 鉱山の 外でも のこり、 2分で 1ずつ もどる（0 から まんたんまで 約2時間40分）
+   - 🍙おなか（もとの ❤体力）: 最大 80。 浜辺の 時計で へり、 食べると もどる（くわしくは 下の 🍙おなか）
        食べ物を 食べると たくさん もどる。 鉱山の 入口で へとへとの ときは ミオの まかない（1日1回 ただ）が あるので、 ずっと 入れない ことは ない
    - 🍪 持ち帰りの 食べ物: ながれぎ雑貨店の 「食べ物」の たなで 英語で 買う（game/zakka.js・データは game/food-data.js の FOOD_SNACKS）
        もちものに 入り、 あとで 食べる か、 プレゼントに できる（game/gift.js）
@@ -19,7 +19,7 @@ const ML=(k,v)=>{try{return MINA.line(k,v||{})}catch(e){return ['smile','']}};
 const DISH=FOOD_DISHES,SN=FOOD_SNACKS,BANDS=FOOD_BANDS,DRINK=FOOD_DRINKS;
 const LARGE=60;   // 大もりの たし分（11/23 値上げで 15→60）
 const LVJ={es:'小',jh:'中',hs:'高'};
-const MAX=80,REGEN=120000;   // 2分で ❤1
+const MAX=80;   // 🍙おなか の まんたん
 
 /* ---------- the record ---------- */
 const FD=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}').food;if(s&&s.bag)return s}catch(e){}
@@ -27,16 +27,22 @@ const FD=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}').food
 _saveHooks.push(()=>{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');s.food=FD;localStorage.setItem(SAVE_KEY,JSON.stringify(s))});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
-/* ================================================================ ❤ 体力 */
-function hp(){const now=Date.now();if(FD.hp>=MAX){FD.hp=MAX;FD.t=now;return MAX}
-  const g=Math.floor((now-(FD.t||now))/REGEN);if(g>0){FD.hp=Math.min(MAX,FD.hp+g);FD.t+=g*REGEN;if(FD.hp>=MAX)FD.t=now}return FD.hp}
-function setHp(n){hp();FD.hp=Math.max(0,Math.min(MAX,Math.round(n)));FD.t=Date.now();save();chipUpd()}
+/* ================================================================ 🍙 おなか（12/5 ユーザー「おなかに まとめて」）
+   🍙体力と 鉱山の 🍙おなかは 1つ（FD.hp）。 浜辺の 時計で 少しずつ へり（まんたん80 → 0 で 浜辺の 1日 ＝ 実際 約3時間）、 食べると もどる。
+   アプリを 閉じている あいだは 浜辺の 時計も 止まるので へらない。 鉱山の 中は 歩くと へる（dungeon.js）ので 時計では へらさない。
+   0に なると 浜辺に もどった ときに 「たおれて」 ベッドで 朝7時に 目が さめる（faint）。 なにも なくさない */
+const RATE=18;   // 浜辺の 18分（実際 2分15秒）で 🍙1
+const gtot=()=>{try{return (ST.gday||0)*1440+(ST.gameMin||0)}catch(e){return Date.now()/7500}};
+const inMine=()=>{try{return !!(window.DUNGEON&&DUNGEON._k.D())}catch(e){return false}};
+function hp(){const t=gtot();if(FD.gm==null||t<FD.gm||t-FD.gm>180||inMine()||FD.hp<=0){FD.gm=t;return FD.hp=Math.max(0,Math.min(MAX,FD.hp))}
+  const n=Math.floor((t-FD.gm)/RATE);if(n>0){FD.hp=Math.max(0,FD.hp-n);FD.gm+=n*RATE}return FD.hp}
+function setHp(n){hp();FD.hp=Math.max(0,Math.min(MAX,Math.round(n)));FD.gm=gtot();save();chipUpd()}
 function gain(n){const a=hp();setHp(a+n);return [a,hp()]}
-/* 分 until the next ❤ / until full */
-const nextMin=()=>{const h=hp();if(h>=MAX)return 0;return Math.max(1,Math.ceil((REGEN-(Date.now()-FD.t))/60000))};
-const fullMin=()=>{const h=hp();if(h>=MAX)return 0;return Math.ceil(((MAX-h)*REGEN-(Date.now()-FD.t))/60000)};
+/* 実際の 分: ぺこぺこ（0）まで */
+const emptyMin=()=>Math.round(hp()*RATE*7.5/60);
+const nextMin=()=>0,fullMin=()=>0;
 const hpBar=(h,cls='')=>`<span class="fdhp ${cls}"><i style="width:${Math.round(h/MAX*100)}%"></i></span>`;
-const hpLine=()=>{const h=hp();return `<p class="fdhpl">❤ <b>${h}</b>/${MAX} ${hpBar(h)} <small>${h>=MAX?'まんたん！':`2分で 1 もどる`}</small></p>`};
+const hpLine=()=>{const h=hp();return `<p class="fdhpl">🍙 <b>${h}</b>/${MAX} ${hpBar(h)} <small>${h>=MAX?'まんぷく！':h<20?'ぺこぺこ… 何か 食べよう':'時間で へるよ'}</small></p>`};
 
 /* ================================================================ 🍪 もちものの 食べ物 */
 const snack=id=>SN[id]?Object.assign({id},SN[id]):null;
@@ -46,7 +52,7 @@ function add(id,n=1){if(!SN[id])return;FD.bag[id]=(FD.bag[id]||0)+n;save()}
 function take(id){if(!FD.bag[id])return false;FD.bag[id]--;if(FD.bag[id]<=0)delete FD.bag[id];save();return true}
 /* rows for the 🎒 もちもの screen (game/zakka.js bag()) */
 function bagRows(row){const L=bagList();if(!L.length)return [];
-  return [`<div class="fdbagh">🍪 食べもの ${hpLine()}</div>`,...L.map(s=>row(s.ico,`${esc(s.n)} <small>×${FD.bag[s.id]}</small>`,`❤+${s.hp}・あげても いいよ`,`<button data-fe="${s.id}">食べる</button>`))]}
+  return [`<div class="fdbagh">🍪 食べもの ${hpLine()}</div>`,...L.map(s=>row(s.ico,`${esc(s.n)} <small>×${FD.bag[s.id]}</small>`,`🍙+${s.hp}・あげても いいよ`,`<button data-fe="${s.id}">食べる</button>`))]}
 /* for 🎁 プレゼント (game/gift.js items()) */
 const giftItems=()=>bagList().map(s=>({ref:'f:'+s.id,key:'f:'+s.id,ico:s.ico,n:s.n,w:s.en,src:'f',cnt:FD.bag[s.id]}));
 const giftUse=it=>take(it.key.slice(2));
@@ -65,7 +71,7 @@ function eat(id,back){const s=snack(id);back=typeof back==='function'?back:H.hom
   H.show('food',`<section class="pnl fd fdeat">
     <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>${s.ico} ${esc(s.n)}</b><span class="qn"></span></div>
     ${munchHtml(s.ico)}
-    <p class="fdgot">もぐもぐ… ❤ <b class="fdnum">${a}</b> ${hpBar(a,'big')} <small>+${b-a}</small></p>
+    <p class="fdgot">もぐもぐ… 🍙 <b class="fdnum">${a}</b> ${hpBar(a,'big')} <small>+${b-a}</small></p>
     <div class="kmina fdmn" hidden><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
     <div class="row"><button id="fdok" data-back>ごちそうさま</button></div></section>`);
   $('fdx').onclick=$('fdok').onclick=()=>{sf('back');back()};
@@ -75,7 +81,7 @@ function eatPick(back){const L=bagList();if(!L.length){H.toast('🎒 食べも�
   H.show('food',`<section class="pnl fd">
     <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>🍪 なにを 食べる？</b><span class="qn"></span></div>
     ${hpLine()}
-    <div class="zkbag">${L.map(s=>`<div class="ritem"><span class="ri">${s.ico}</span><span class="rn"><b>${esc(s.n)} <small>×${FD.bag[s.id]}</small></b><small>❤+${s.hp}</small></span><span class="rbtn"><button data-fe="${s.id}">食べる</button></span></div>`).join('')}</div></section>`);
+    <div class="zkbag">${L.map(s=>`<div class="ritem"><span class="ri">${s.ico}</span><span class="rn"><b>${esc(s.n)} <small>×${FD.bag[s.id]}</small></b><small>🍙+${s.hp}</small></span><span class="rbtn"><button data-fe="${s.id}">食べる</button></span></div>`).join('')}</div></section>`);
   $('fdx').onclick=()=>{sf('back');back()};
   H.panel.querySelectorAll('[data-fe]').forEach(b=>b.onclick=()=>eat(b.dataset.fe,back))}
 
@@ -139,9 +145,9 @@ const cEn=d=>C_EN[d.c]||'far away';
 /* ---------- 🏠 the board ---------- */
 function open(){gen++;P=null;FD.v=(FD.v||0)+1;save();const M=menu(),[en,ja]=greet(M),h=hp(),B=BANDS[M.b];
   const row=d=>{const p=d.p,short=ST.coins<p,ate=FD.eaten[d.id];
-    return `<button class="fdrow ${short?'short':''} ${d===M.sp?'sp':''}" data-d="${d.id}"><span class="fdi">${d.ico}</span><span class="fdn"><b>${esc(d.n)}${ate?' <i class="fdate">✓</i>':''}</b><small>${d.fl} ${esc(d.c)}${d===M.sp?' ・ <em>★ おすすめ</em>':''}</small></span><span class="fdlv zlv zlv-${d.lv}">${LVJ[d.lv]}</span><span class="fdp">🪙${p}<small>❤+${d.hp}</small></span></button>`};
+    return `<button class="fdrow ${short?'short':''} ${d===M.sp?'sp':''}" data-d="${d.id}"><span class="fdi">${d.ico}</span><span class="fdn"><b>${esc(d.n)}${ate?' <i class="fdate">✓</i>':''}</b><small>${d.fl} ${esc(d.c)}${d===M.sp?' ・ <em>★ おすすめ</em>':''}</small></span><span class="fdlv zlv zlv-${d.lv}">${LVJ[d.lv]}</span><span class="fdp">🪙${p}<small>🍙+${d.hp}</small></span></button>`};
   H.show('food',`<section class="pnl fd">
-    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>🍽️ しおかぜ食堂</b><span class="qn">❤${h}</span>${window.GIFT?GIFT.btn('marco','fdgv'):''}</div>
+    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>🍽️ しおかぜ食堂</b><span class="qn">🍙${h}</span>${window.GIFT?GIFT.btn('marco','fdgv'):''}</div>
     <div id="fdhi">${marcoLine(en,ja)}</div>
     <div class="fdboard"><p class="fdbh">${B[0]} ${B[1]}の お品書き</p>${M.list.map(row).join('')}
       <p class="fdrot">🔄 あと やく${menuMin()}分で ${BANDS[NEXT_B[M.b]][1]}の お品書きに。 あしたは べつの 料理だよ</p></div>
@@ -168,9 +174,9 @@ const Q_BYE=[["Thanks! Come again!","ありがとう！ また 来てくれ！"]
 let qLast='';const qPick=a=>{const b=a.filter(x=>x[0]!==qLast),x=pickL(b.length?b:a);qLast=x[0];return x};
 function quick(d,M){gen++;P=null;const [en,ja]=qPick(Q_HI);
   H.show('food',`<section class="pnl fd fdq">
-    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>${d.ico} ${esc(d.n)} <small class="zlv zlv-${d.lv}">${LVJ[d.lv]}</small></b><span class="qn">❤${hp()}</span></div>
+    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>${d.ico} ${esc(d.n)} <small class="zlv zlv-${d.lv}">${LVJ[d.lv]}</small></b><span class="qn">🍙${hp()}</span></div>
     <div id="fdhi">${marcoLine(en,ja)}</div>
-    <div class="fdqit"><span class="fdi">${d.ico}</span><span class="fdn"><b>${esc(d.n)}</b><small>${d.fl} ${esc(d.c)}</small></span><span class="fdp">🪙${d.p}<small>❤+${d.hp}</small></span></div>
+    <div class="fdqit"><span class="fdi">${d.ico}</span><span class="fdn"><b>${esc(d.n)}</b><small>${d.fl} ${esc(d.c)}</small></span><span class="fdp">🪙${d.p}<small>🍙+${d.hp}</small></span></div>
     <div class="row"><button id="fdqok">😋 🪙${d.p}で 食べる</button><button id="fdqno" class="sub">やめる</button></div>
     <p class="note fdqtalk"><button id="fdqtalk" class="sub">💬 マルコさんと 英語で 注文</button></p>
   </section>`);
@@ -189,11 +195,11 @@ function quickEat(d){const g0=++gen,before=hp(),first=!FD.eaten[d.id],newC=first
   FD.qn=1;save();
   const [ex,tx]=ML(k,v),[be,bj]=qPick(Q_BYE);
   H.show('food',`<section class="pnl fd fdq" data-stay>
-    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>${d.ico} ${esc(d.n)}</b><span class="qn">❤${b}</span></div>
-    <div class="fdmeal">${munchHtml(d.ico)}<p class="fdgot">もぐもぐ… ❤ <b class="fdnum">${before}</b> ${hpBar(before,'big')}</p></div>
+    <div class="qtop"><button class="x" id="fdx" aria-label="もどる">←</button><b>${d.ico} ${esc(d.n)}</b><span class="qn">🍙${b}</span></div>
+    <div class="fdmeal">${munchHtml(d.ico)}<p class="fdgot">もぐもぐ… 🍙 <b class="fdnum">${before}</b> ${hpBar(before,'big')}</p></div>
     <div id="fdqend" hidden>
       <div id="fdhi">${marcoLine(be,bj)}</div>
-      <p class="zkres">${d.ico} <b>${esc(d.n)}</b>（${d.fl} ${esc(d.c)}） 🪙${d.p} ・ ❤ ${a} → <b>${b}</b>${first?' <small>はじめての 料理！</small>':''}</p>
+      <p class="zkres">${d.ico} <b>${esc(d.n)}</b>（${d.fl} ${esc(d.c)}） 🪙${d.p} ・ 🍙 ${a} → <b>${b}</b>${first?' <small>はじめての 料理！</small>':''}</p>
       ${ti>=0?`<details class="mfold" ${newT?'open':''}><summary>📜 うんちく ${newT?'<i class="zknew">NEW</i>':''}</summary><div class="fdtris"><div class="fdtri"><p>${esc(d.t[ti][0])}<button class="ksay" data-say="${esc(d.t[ti][0])}">🔊</button></p><small>${esc(d.t[ti][1])}</small></div></div></details>`:''}
       <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
       <div class="row"><button id="fdbook2" class="sub">📜 うんちく図鑑</button><button id="fdback">🍽️ お品書きに もどる</button></div>
@@ -392,10 +398,10 @@ function pick(i){if(!live())return;const o=P.opts[i];$('fdans').innerHTML='';
     if(!o.ok){P.fun++;sf('tease')}else sf('step');
     const next=()=>{if(nx===P.at){P.opts=P.opts.filter(x=>x!==o);later(()=>answers(),300);return}P.at=nx;afterTalk(turn)};
     if(r){them(r,val(o.rj,c),o.fx||(o.ok?'😊':'😂'),o.ok?'k-good':'k-oops');if(nx===P.at)afterTalk(next,200,500);else next()}else next()},500)}
-/* the dish comes: three bites, ❤ fills */
+/* the dish comes: three bites, 🍙 fills */
 function eatScene(){if(!live())return;const d=c.d,before=hp();
   const box=document.createElement('div');box.className='fdmeal';
-  box.innerHTML=`${munchHtml(d.ico)}${c.drink?`<span class="fddrink">${c.drink[2]}</span>`:''}<p class="fdgot">もぐもぐ… ❤ <b class="fdnum">${before}</b> ${hpBar(before,'big')}</p>`;
+  box.innerHTML=`${munchHtml(d.ico)}${c.drink?`<span class="fddrink">${c.drink[2]}</span>`:''}<p class="fdgot">もぐもぐ… 🍙 <b class="fdnum">${before}</b> ${hpBar(before,'big')}</p>`;
   $('fdlog').appendChild(box);scrollLog();
   const add=d.hp+(c.large?10:0);const [a,b]=gain(add);c.hpA=a;c.hpB=b;
   munch(box,a,b,()=>{const g=box.querySelector('.fdgot');if(g)g.insertAdjacentHTML('beforeend',` <small>+${b-a}${b>=MAX?' まんたん！':''}</small>`);P.at='how';afterTalk(turn,700,600)})}
@@ -414,7 +420,7 @@ function finish(N){if(!live())return;const d=c.d,p=price(c);
   later(()=>{if(!live())return;$('fdq').textContent='🍽️';
     $('fdans').innerHTML=`<div class="kres">
       <p class="kend good">🍽️ ごちそうさま！${first?' <small>はじめての 料理！</small>':''}</p>
-      <p class="zkres">${d.ico} <b>${esc(d.n)}</b>（${d.fl} ${esc(d.c)}） 🪙${p} ・ ❤ ${c.hpA} → <b>${c.hpB}</b></p>
+      <p class="zkres">${d.ico} <b>${esc(d.n)}</b>（${d.fl} ${esc(d.c)}） 🪙${p} ・ 🍙 ${c.hpA} → <b>${c.hpB}</b></p>
       ${triH?`<details class="mfold" ${newT?'open':''}><summary>📜 うんちく ${newT?`<i class="zknew">NEW ${newT}</i>`:''}</summary><div class="fdtris">${triH}</div></details>`:''}
       ${phs?`<details class="mfold"><summary>💬 言えた フレーズ ${P.used.length}こ</summary><div class="kwords fdph">${phs}</div></details>`:''}
       <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
@@ -509,9 +515,9 @@ function mineBox(){const h=hp(),L=bagList();if(h>=MAX)return '';
   const low=h<20,mio=low&&makaOk()&&window.MIO;const l=pickL(MAKA_LINES);
   return `<div class="fdmine ${low?'low':''}">${hpLine()}
     ${h<1?`<p class="note">へとへとで ほれない… ${mio?'':`あと ${nextMin()}分で 1 もどるよ`}</p>`:''}
-    ${mio?`<div class="kmina fdmio"><span class="lface">${MIO.face('smile')}</span><p>${esc(l[0])}<small>${esc(l[1])}</small></p></div><button id="fdmaka" data-en="${esc(l[0])}">🍙 ミオの まかないを 食べる（❤+${MAKA}）</button>`:''}
+    ${mio?`<div class="kmina fdmio"><span class="lface">${MIO.face('smile')}</span><p>${esc(l[0])}<small>${esc(l[1])}</small></p></div><button id="fdmaka" data-en="${esc(l[0])}">🍙 ミオの まかないを 食べる（🍙+${MAKA}）</button>`:''}
     <div class="row">${L.length?`<button id="fdmeat" class="sub">🍪 もちものを 食べる</button>`:''}<button id="fdmdin" class="sub">🍽️ 食堂へ</button></div></div>`}
-function mineBind(again){const m=$('fdmaka');if(m){try{MIO.say(m.dataset.en)}catch(e){}m.onclick=()=>{const r=maka();if(!r)return again();sf('eat');setTimeout(()=>sf('gulp'),500);H.toast(`🍙 ミオの おにぎり！ ❤ ${r[0]} → <b>${r[1]}</b>`,2600);again()}}
+function mineBind(again){const m=$('fdmaka');if(m){try{MIO.say(m.dataset.en)}catch(e){}m.onclick=()=>{const r=maka();if(!r)return again();sf('eat');setTimeout(()=>sf('gulp'),500);H.toast(`🍙 ミオの おにぎり！ 🍙 ${r[0]} → <b>${r[1]}</b>`,2600);again()}}
   const e=$('fdmeat');if(e)e.onclick=()=>{sf('open');eatPick(again)};
   const g=$('fdmdin');if(g)g.onclick=()=>{sf('shop');open()}}
 
@@ -530,28 +536,28 @@ Object.assign(MINA_LINES,{
  fd_qEat:[['smile','{d}、 ごちそうさま！ これで {n}品め'],['happy','{d}、 おいしそう！ 料理の 名前って 英語の まま 世界に 通じるのが 多いんだよ'],['point','注文の きほんは 「I\'d like ～, please.」。 マルコさんと 英語で 注文する 回に つかってみてね'],['smile','つかれた 日は さらっと 食べて 元気 チャージ。 それで いいんだよ']],
  fd_qTri:[['think','マルコさんの うんちく、 読んだ？ {d}の 話、 だれかに 話したく なるね'],['smile','うんちくは 📜 うんちく図鑑に たまっていくよ。 {c}の 料理、 また ふえたね']],
  fd_newCountry:[['wow','{c}の 味は はじめて！ 食べた 国が また ふえたね'],['happy','{c}の 料理、 どんな 味だった？ 食べものから その 国が 好きに なる こと、 あるよね']],
- fd_full:[['happy','❤ まんたん！ これで 鉱山も ばっちりだね'],['smile','おなか いっぱい、 元気 いっぱい。 {d}の おかげだね']],
+ fd_full:[['happy','🍙 まんたん！ これで 鉱山も ばっちりだね'],['smile','おなか いっぱい、 元気 いっぱい。 {d}の おかげだね']],
  fd_hs:[['proud','高の 料理を 英語で 注文できたね。 「Could you tell me ～?」みたいな ていねいな 言い方、 すてきだよ'],['wow','むずかしい うんちくも 聞けたね。 わからない ところは 訳を 見ても いいからね']],
  fd_fun:[['happy','マルコさん、 わらってたね。 へんな 注文でも ちゃんと 会話に なってるよ'],['think','まちがえても マルコさんが 教えてくれるから だいじょうぶ。 つぎは 1回で 言えるかな？']],
- fd_eat:[['smile','{n}、 おいしかった？ ❤が {h} もどったよ'],['happy','もぐもぐ。 つかれた ときは 食べるのが いちばん！']],
- fd_eatFull:[['happy','{n}で ❤ まんたん！ 鉱山へ 行く じゅんび OK だね'],['wow','まんたんに なった！ おやつの 力って すごいね']],
- fd_eatWas:[['think','あれ、 もう ❤ まんたんだったよ。 おいしかったなら いいけどね'],['smile','まんたんでも 食べたく なる 気持ち、 わかる。 でも つぎは とっておこうね']],
+ fd_eat:[['smile','{n}、 おいしかった？ 🍙が {h} もどったよ'],['happy','もぐもぐ。 つかれた ときは 食べるのが いちばん！']],
+ fd_eatFull:[['happy','{n}で 🍙 まんたん！ 鉱山へ 行く じゅんび OK だね'],['wow','まんたんに なった！ おやつの 力って すごいね']],
+ fd_eatWas:[['think','あれ、 もう 🍙 まんたんだったよ。 おいしかったなら いいけどね'],['smile','まんたんでも 食べたく なる 気持ち、 わかる。 でも つぎは とっておこうね']],
  fd_book:[['smile','{n}品 食べて、 {c}か国の 味を 知ったね。 うんちくは 話の ネタに なるよ'],['point','うんちくの 英語は 🔊で 聞けるよ。 「Did you know ～?」で だれかに 話してみて']],
  fd_bookNone:[['smile','まだ なにも 食べてないね。 食堂で 注文すると、 ここに うんちくが たまっていくよ'],['happy','浜辺の しおかぜ食堂に 行ってみよう。 世界の 料理が 毎日 かわるんだって']],
- fd_tired:[['worry','❤が へってるね。 時間が たつと 少しずつ もどるけど、 食べると いっきに もどるよ'],['think','つかれてる？ しおかぜ食堂で ごはんか、 もちものの 食べ物を 食べよう']],
+ fd_tired:[['worry','おなかが へってるね。 食べると いっきに もどるよ'],['think','おなか すいた？ しおかぜ食堂で ごはんか、 もちものの 食べ物を 食べよう']],
  zk_endFood:[['smile','{t}、 いい えらび方！ パンや くだものは 鉱山の おともに ぴったりだよ'],['point','くだものの 英語は 数え方に 注意。 「a bunch of grapes」（ぶどう 1ふさ）、 「a slice of watermelon」（すいか 1切れ）って 言うんだよ'],['happy','{t}、 買えたね！ 🎒 もちものに 入ってるよ。 鉱山で つかれたら 食べてね'],['smile','{t}は 持ち帰り用。 だれかに プレゼントしても よろこばれるよ'],['point','食べものの 英語、 おぼえた？ 「Do you want one?」「Yes, please!」 かんたんだけど よく つかうよ']],
  x_fdNew:[['wow','浜辺に 食堂が できたの、 見た？ 元・船の コックさんが 世界の 料理を 出してくれるんだって'],['happy','新しい お店、 しおかぜ食堂！ 英語で 注文すると、 料理の うんちくを 教えてくれるよ']],
- x_fdTired:[['worry','❤が {n}しか ないよ。 しおかぜ食堂で ごはんに しない？'],['think','鉱山で がんばったね。 ❤ {n}… ごはんを 食べると たくさん もどるよ']],
+ x_fdTired:[['worry','🍙が {n}しか ないよ。 しおかぜ食堂で ごはんに しない？'],['think','鉱山で がんばったね。 🍙 {n}… ごはんを 食べると たくさん もどるよ']],
  x_fdMenu:[['smile','いまの 時間は {b}の お品書き。 おすすめは {d}だって'],['point','食堂の お品書きは 毎日、 時間でも かわるよ。 いまは {b}。 {d}が おすすめ！'],['happy','{b}の 時間だね。 {d}、 英語で 注文してみない？']],
  x_fdTrivia:[['think','{d}の うんちく、 おぼえてる？ 「{t}」'],['smile','マルコさんの 話、 おもしろかったね。 {d}… 「{t}」']],
  x_fdSnack:[['smile','もちものに {n}が あるよ。 鉱山の おともに どうぞ'],['happy','{n}、 だれかに あげても いいね。 ミオちゃんは あまい ものが 大好きなんだって']],
  x_fdFruit:[['smile','{n}、 もちものに あるよ。 英語で なんて 言うか おぼえてる？ 「{w}」だよ'],['happy','{n}、 だれかに あげても よろこばれそう。 人に よって 好きな 食べ物が ちがうんだ']],
- hp_full:[['happy','❤ まんたん！ いまなら 鉱山で 思いっきり ほれるよ'],['smile','元気 いっぱいだね。 ❤ {h}。 鉱山で 単語を ほりに 行く？']],
- hp_high:[['smile','❤ {h}。 まだまだ 元気！ あと {f}分で まんたんだよ'],['point','❤は 2分で 1ずつ もどるよ。 いまは {h}。 じゅうぶん ほれるね']],
- hp_mid:[['think','❤ {h}。 ちょっと つかれてきた？ あと {m}分で 1 もどるよ'],['smile','❤は 時間でも もどるけど、 食べ物を 食べると いっきに もどるよ']],
- hp_low:[['worry','❤が {h}しか ないよ。 なにか 食べて ひと休み しよう'],['think','へとへと だね。 しおかぜ食堂の ごはんや、 雑貨屋の 食べ物で たくさん もどるよ']],
- hp_zero:[['worry','❤が 0… がんばったね！ 時間でも もどるし、 食べると すぐ 元気に なるよ'],['smile','きょうは もう じゅうぶん ほったね。 ごはんに しよう。 「I\'d like ～, please.」で 注文してみて']],
- x_hpChip:[['point','右上の ❤は 自分の 体力だよ。 タップすると いまの ようすが わかるの'],['smile','右上に ❤が ついたの、 気づいた？ 鉱山で へって、 時間と 食べ物で もどるよ']],
+ hp_full:[['happy','🍙 まんぷく！ いまなら 鉱山で 思いっきり ほれるよ'],['smile','おなか いっぱいだね。 🍙 {h}。 しばらく だいじょうぶ']],
+ hp_high:[['smile','🍙 {h}。 まだまだ 元気！ ぺこぺこまで あと {e}分くらい'],['point','おなかは 時間が たつと 少しずつ へるよ。 いまは {h}。 まだ だいじょうぶ']],
+ hp_mid:[['think','🍙 {h}。 ちょっと 小腹が すいてきた？ 「I\'m a little hungry.」 だね'],['smile','食堂の ごはんや 🎒の 食べ物で もどるよ。 夜は 浜辺の たき火でも 焼けるの']],
+ hp_low:[['worry','🍙 {h}… おなか ぺこぺこ だよ。 何か 食べないと たおれちゃう！'],['think','「I\'m starving!」って 感じ だね。 しおかぜ食堂か、 夜なら たき火で 何か 焼こう']],
+ hp_zero:[['worry','おなかが 0… ふらふら だよ！ 何か 食べて！'],['smile','このままだと 浜辺で たおれちゃう。 でも なにも なくさないから、 あんしんしてね']],
+ x_hpChip:[['point','右上の 🍙は おなかだよ。 時間で へって、 食べると もどるの。 0に なると たおれちゃうから 気をつけてね'],['smile','❤体力は 🍙おなかに なったよ。 タップすると いまの ようすが わかるの']],
  x_fdShop:[['smile','雑貨屋の 🥪食べ物の たなは 毎日 かわるよ。 パンや くだもの、 おかしも あるの。 鉱山の おともに 1つ どう？'],['point','ノラさんの お店で 食べ物が 買えるよ。 持ち帰って あとで 食べたり、 プレゼントしたり できるの']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_hpChip',2,()=>{try{return MINE.rec().dives>0&&!FD.chipTap?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]],
@@ -583,19 +589,19 @@ try{MIO_HI.push(["Boss, have you tried the new diner? The chef was a ship's cook
   ["I had pancakes at Seabreeze Diner this morning. Fluffy!","けさ しおかぜ食堂で パンケーキ 食べました。 ふわっふわ！"],
   ["If you get hungry in the mine, eat something, OK? Don't push yourself!","鉱山で おなか すいたら、 なにか 食べてくださいね。 むりは だめですよ！"])}catch(e){}
 
-/* ================================================================ ❤ 右上の 体力（いつも 見える）
+/* ================================================================ 🍙 右上の 体力（いつも 見える）
    上の列（コイン・🔊・⚙️）の すぐ 下。 時間で もどる・食べる・鉱山で へる と その場で かわる
    タップで ミナ先生の ひとこと（つぎに もどるまで・食べ物で たくさん もどる） */
 let chip=null;
 function chipUpd(){if(!chip)return;const h=hp(),p=Math.round(h/MAX*100);
-  if(chip._h===h)return;const up=chip._h!=null&&h>chip._h;chip._h=h;
+  if(chip._h===h)return;const up=chip._h!=null&&h>chip._h;if(chip._h!=null)save();chip._h=h;
   chip.querySelector('b').textContent=h;chip.querySelector('i').style.width=p+'%';
   chip.classList.toggle('low',h<20);chip.classList.toggle('full',h>=MAX);
-  chip.setAttribute('aria-label',`体力 ${h} / ${MAX}`);
+  chip.setAttribute('aria-label',`おなか ${h} / ${MAX}`);
   if(up){chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump')}}
 function chipPop(){let pop=$('hpPop');if(pop){pop.remove();return}
   const h=hp(),k=h>=MAX?'hp_full':h<=0?'hp_zero':h<20?'hp_low':h<50?'hp_mid':'hp_high';
-  const [ex,tx]=ML(k,{h,m:nextMin(),f:fullMin()});
+  const [ex,tx]=ML(k,{h,e:emptyMin()});
   const has=count()>0,btn=h>=MAX?['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]
     :has?['🍪 食べる',()=>eatPick(H.home)]:h<50?['🍽️ 食堂へ',open]:null;
   pop=document.createElement('div');pop.id='hpPop';
@@ -606,9 +612,9 @@ function chipPop(){let pop=$('hpPop');if(pop){pop.remove();return}
 document.addEventListener('pointerdown',e=>{const pop=$('hpPop');if(pop&&!e.target.closest('#hpPop,#hpChip'))pop.remove()},true);
 (function chipInit(){const hd=document.querySelector('header');if(!hd)return;
   chip=document.createElement('button');chip.id='hpChip';chip.className='hpchip';
-  chip.innerHTML='<span class="hh">❤</span><span class="hb"><i></i></span><b>0</b>';
+  chip.innerHTML='<span class="hh">🍙</span><span class="hb"><i></i></span><b>0</b>';
   hd.appendChild(chip);chip.onclick=chipPop;chipUpd();setInterval(chipUpd,1000);
-  /* a tall screen reaches up to the top: the ❤ steps aside so it never sits on the screen's own title row */
+  /* a tall screen reaches up to the top: the 🍙 steps aside so it never sits on the screen's own title row */
   const pn=$('panel'),fit=()=>{const cb=hd.getBoundingClientRect().bottom+32,q=pn&&pn.firstElementChild?pn.getBoundingClientRect():null;
     const hide=!!q&&q.height>0&&q.top<cb;if(chip.hidden!==hide){chip.hidden=hide;if(hide){const pop=$('hpPop');if(pop)pop.remove()}}};
   setInterval(fit,250);fit()})();

@@ -472,8 +472,8 @@ function lowWarn(){if(!D||D.lowTold)return;const h=hp();if(h>20||h<=0)return;D.l
   setTimeout(()=>{if(!D)return;H.toast(`📡 <b>ミオ</b> ${esc(L[0])}<small>${esc(L[1])}</small>`,4800);try{MIO.say(L[0])}catch(e){}},700)}
 const DIG_MIO_LOW=[["Boss, you sound tired. Come back soon, OK?","店長、 つかれた 声だよ。 そろそろ 帰ってきてね"],["Your tummy is empty! Eat something or come home!","おなかが へってきたよ！ 何か 食べるか 帰ってきて！"],["Don't dig too hard! I made tea for you.","ほりすぎ ちゅうい！ お茶 いれて まってるよ"]];
 /* へとへと: たおれない。 ぜんぶ もちかえる */
-function tired(){if(!D)return;C.closeOv();const G=DG();G.tired=(G.tired||0)+1;save();setHp(5);
-  card('😮‍💨','もう へとへと…',`<p>おなかが ぺこぺこで もう 歩けない… きょうは ここまで！</p><p class="dgmio">📡 ミオ「<b>Great work, boss! I'm coming to get you.</b>」<br><small>おつかれさま、 店長！ むかえに 行くね</small></p><p class="dghint">🍙おなかが 0の ときは なにも なくさないよ</p>`,[['🎒 ぜんぶ もって 帰る',()=>finish('tired')]]);try{MIO.say("Great work, boss! I'm coming to get you.")}catch(e){}}
+function tired(){if(!D)return;C.closeOv();const G=DG();G.tired=(G.tired||0)+1;save();setHp(0);
+  card('😮‍💨','もう へとへと…',`<p>おなかが ぺこぺこで もう 歩けない… きょうは ここまで！</p><p class="dgmio">📡 ミオ「<b>Great work, boss! I'm coming to get you.</b>」<br><small>おつかれさま、 店長！ むかえに 行くね</small></p><p class="dghint">🍙おなかが 0の ときは なにも なくさないよ（外で たおれて、 ベッドで 目が さめる）</p>`,[['🎒 ぜんぶ もって 帰る',()=>finish('tired')]]);try{MIO.say("Great work, boss! I'm coming to get you.")}catch(e){}}
 function flyTxt(t,cls=''){const st=document.querySelector('.dmwrap')||document.querySelector('.dgscene')||H.panel;if(!st)return;const e=document.createElement('b');e.className='dgfly '+cls;e.textContent=t;st.appendChild(e);setTimeout(()=>e.remove(),1400)}
 function nextWord(){D.wi++;D.wi>=D.ws.length?stairs():ask()}
 
@@ -950,9 +950,9 @@ function finish(why,lost){if(!D)return;const d=D;if(window.DGI)try{DGI.store(d)}
     ${g.cards.length?`<div class="mnhand sm">${g.cards.map(id=>`<div class="mnt" data-id="${esc(id)}">${C.face(id,{mini:1,marks:false})}</div>`).join('')}</div>`:''}
     ${oreN?`<p class="note">🪨 原石は お店の 下の 作業台で みがくと カードに なるよ${polN?`<br>📖 そのうち ${polN}こは ブックの ことば（3問 みがくだけで 売れる）`:''}</p>`:''}
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
-    <button id="dgok" class="big">🏖️ 浜辺に もどる</button>${oreN?'<button id="dgshop" class="sub">🪨 お店で 原石を みがく</button>':''}</section>`);
+    <button id="dgok" class="big">${tir&&FOOD.hp()<=0?'😵 ふらふら… 外へ':'🏖️ 浜辺に もどる'}</button>${oreN?'<button id="dgshop" class="sub">🪨 お店で 原石を みがく</button>':''}</section>`);
   C.peekIn(H.panel.querySelector('.mnhand'),{from:'mine'});bindChips();
-  $('dgok').onclick=()=>{sf('step');H.home()};if($('dgshop'))$('dgshop').onclick=()=>{sf('step');SHOP.open()};
+  $('dgok').onclick=()=>{sf('step');/* 12/5 おなか0で 帰った ときは たおれて ベッドで 目が さめる（game/hunger.js） */if(tir&&window.HUNGER&&FOOD.hp()<=0)return HUNGER.faint('mine');H.home()};if($('dgshop'))$('dgshop').onclick=()=>{sf('step');SHOP.open()};
   sf(fall?'step':'done')}
 
 /* ================================================================ ミナ先生 */
@@ -962,7 +962,7 @@ Object.assign(MINA_LINES,{
  dg_smoke:[['smile','けむりに うかんでいるのは きょう まちがえた ことば。 答えなくて いいから、 ちょっと ながめてみて'],['think','まちがえた ことばは 見かえすだけでも 覚えやすく なるよ。 タップで カードが 見られるよ']],
  dg_step:[['point','階段を おりると ❤が {n} へるよ。 深く なるほど たくさん へるから、 ❤が 少なく なったら 休憩所で 「帰る」 を えらぼう'],['think','下へ 行くだけでも ❤を つかうの。 食べ物を もっていくと 深くまで 行けるよ']],
  dg_dig:[['point','鉱山では 1問 ほるたびに ❤が {n} へるよ。 ❤0に なっても ほる つかれなら 「へとへと」で 帰るだけ。 なにも なくさないから あんしんしてね'],['smile','つるはしを ふると つかれるの。 まんたんで 5〜10分 くらい ほれるよ。 🎒の 食べ物で 回復も できるからね']],
- dg_tired:[['smile','おつかれさま！ 地下{f}階まで ほりきったね。 ❤は 2分で 1ずつ もどるから、 また あとで 行こう'],['proud','へとへとに なるまで がんばったね。 それだけ 英語を 答えたって ことだよ'],['point','ほる つかれで 帰った ときは ぜんぶ もちかえれるよ。 食べ物を もっていくと もっと 深くまで 行けるね']],
+ dg_tired:[['smile','おつかれさま！ 地下{f}階まで ほりきったね。 🍙おなかは 食べると もどるよ。 また あとで 行こう'],['proud','へとへとに なるまで がんばったね。 それだけ 英語を 答えたって ことだよ'],['point','ほる つかれで 帰った ときは ぜんぶ もちかえれるよ。 食べ物を もっていくと もっと 深くまで 行けるね']],
  dg_new:[['wow','鉱山が 新しく なったよ！ ことば 5つに 2問ずつ 答えて どんどん 下へ。 分かれ道・宝・わな… なにが あるかは 運しだい！'],['point','1問 ほるごとに ❤が 少し へって、 まちがえると もっと へるよ。 わなや まちがいで ❤0に なると 拾った 物の 半分を なくすから、 あぶなく なったら 帰ろうね']],
  dg_open:[['smile','さあ、 きょうは 何階まで 行けるかな？ 最高は 地下{f}階'],['think','あぶないと 思ったら 休憩所で 「帰る」。 帰れば ぜんぶ もちかえれるよ']],
  dg_open2:[['happy','鉱山は 答えれば 答えるほど 深く 行ける。 たくさん 練習しよう！'],['point','🎒 アイテムは 問題の とちゅうでも つかえるよ。 🫙 ほたるの びんは こたえが 光るの']],
