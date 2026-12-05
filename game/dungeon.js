@@ -212,19 +212,19 @@ function mapFloor(){const f=D.floor,p=pathOf(D.path),zi=window.DGART?DGART.zoneI
 function addWordMon(){if(!D)return;const zi=window.DGART?DGART.zoneI(D.floor):0;DMAP.addMon(mkMon(pickL(MONS[Math.min(MONS.length-1,zi)]),D.floor))}
 function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
-    <div class="dmwrap"><div class="dmst" id="dmst">${stLine()}</div><span class="dmst2" id="dmst2">${stLine2()}</span>${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div class="dmlog" id="dmlog"></div><div id="dmbt" class="dmbt" hidden></div></div>
+    <div class="dmwrap"><div class="dmst" id="dmst">${stLine()}</div>${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div class="dmlog" id="dmlog"></div><div id="dmbt" class="dmbt" hidden></div></div>
     <div id="dmctl" class="dmctl"></div></section>`);
   DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked,quiet:()=>!!(window.DGI&&DGI.quiet())});
   padSide();bindTop();DMAP.fit();if(!D.map.hi){D.map.hi=1;setTimeout(()=>logm(`地下 <em>${D.floor}</em> 階に ついた。 👾ことばモンスターに ぶつかると こうげき！`),300)}}
 /* 上の 数字（のこりの モンスター・拾った 物） */
 /* 12/5 ユーザー「トルネコの 動画に できるだけ 近づけて」: 地図の 上に 階・Lv・HP・おなかの 1行、 下に メッセージ窓 */
-function stLine(){if(!D)return '';const r=php()/pmax();return `<b>B${D.floor}F</b><span>Lv<b>${D.lv}</b></span><span>HP<b class="${r<=.25?'low':''}">${php()}</b>/${pmax()}<i class="dmhpb"><i style="width:${Math.max(0,Math.min(100,r*100))}%;background:${r>.5?'#6ee06e':r>.25?'#ffd24a':'#ff6060'}"></i></i></span><span>🍙<b>${hp()}</b></span><span>🪙<b>${D.got.coins}</b></span>`}
+function stLine(){if(!D)return '';const r=php()/pmax();return `<b>B${D.floor}F</b><span>Lv<b>${D.lv}</b></span><span>HP<b class="${r<=.25?'low':''}">${php()}</b>/${pmax()}<i class="dmhpb"><i style="width:${Math.max(0,Math.min(100,r*100))}%;background:${r>.5?'#6ee06e':r>.25?'#ffd24a':'#ff6060'}"></i></i></span><span>🍙<b>${hp()}</b></span><span>🪙<b>${D.got.coins}</b></span><span class="dmst2" id="dmst2">${stLine2()}</span>`}
 /* 12/5 ユーザー「この表示の場所を変えて 画面を大きく」: ⚔️🛡️👾 は 地図の 上の 右（地図の 外の 行は かくす） */
 function stLine2(){if(!D||!D.map)return '';return `⚔️<b>${atkP()}</b> 🛡️<b>${defP()}</b> 👾×<b>${D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length}</b>`}
 function logm(t){const L=document.getElementById('dmlog');if(!L)return;const p=document.createElement('p');p.innerHTML=t;L.appendChild(p);while(L.children.length>3)L.firstChild.remove();
   clearTimeout(L._t);L.classList.add('on');L._t=setTimeout(()=>{L.classList.remove('on');setTimeout(()=>{if(!L.classList.contains('on'))L.innerHTML=''},400)},4200)}
 const mnm=m=>`${m.ico}<b>${esc(m.en)}</b>`;
-function mapTop(){const st=document.getElementById('dmst');if(st&&D)st.innerHTML=stLine();const s2=document.getElementById('dmst2');if(s2&&D)s2.innerHTML=stLine2();const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
+function mapTop(){const st=document.getElementById('dmst');if(st&&D)st.innerHTML=stLine();const e=document.querySelector('.dglane');if(!e||!D)return;const t=document.createElement('div');t.innerHTML=hdr();const n=t.querySelector('.dglane');if(n)e.replaceWith(n)}
 /* 👾 たたかい: 1問ずつ。 正解で こうげき（2回で たおす）・まちがえると 反撃 */
 /* ================================================================ ⚔️ 戦い（12/4 ユーザー決定）
    - その場で 戦う（地図は そのまま・問題は 十字ボタンの 場所に）
