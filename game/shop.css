@@ -336,7 +336,7 @@
 .shmut.fl::after{left:50%}
 .shnav{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .shnav::-webkit-scrollbar{display:none}
-.shnav button{flex:1 0 auto;min-width:3.6em;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 4px!important;min-height:0;font-size:.66rem;font-weight:700;line-height:1.15;position:relative;text-shadow:none}
+.shnav button{flex:1 0 auto;min-width:3em;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 4px!important;min-height:0;font-size:.66rem;font-weight:700;line-height:1.15;position:relative;text-shadow:none}
 .shnav button span{font-size:1.15rem;line-height:1.2}
 .shnav button small{font-size:.6rem;opacity:.85}
 .shnav .dot{position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff5a7a}
@@ -735,3 +735,12 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .dgmapp .dmwrap .dmst{position:static;transform:none;margin:0 auto 4px;width:min(100%,440px)}
 .dgmapp .dmwrap .dgzn{top:36px;animation:dgznout .6s ease 3s forwards}
 @keyframes dgznout{to{opacity:0;visibility:hidden}}
+/* 👗 ミオの 服えらび（12/5） */
+.shdrauto{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 6px;padding:9px 12px!important;text-align:left;text-shadow:none}
+.shdrauto span{font-size:1.3rem}.shdrauto b{flex:1;font-size:.9rem}.shdrauto small{font-size:.7rem;opacity:.85}
+.shdrauto.on,.shdri.on{outline:3px solid #ffd23f;outline-offset:-1px}
+.shdrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:min(52vh,460px);overflow:auto;padding:3px}
+.shdri{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px!important;min-height:0;text-shadow:none;position:relative}
+.shdri b{font-size:.7rem;line-height:1.2}.shdri small{font-size:.6rem;opacity:.85;line-height:1.15;min-height:1.15em}
+.shdrth{display:block;height:96px;aspect-ratio:61/200;background:no-repeat 0 0/200% 100%;border-radius:8px;background-color:#ffffff22}
+.shdri.lk .shdrth{filter:grayscale(.85) brightness(.75)}
