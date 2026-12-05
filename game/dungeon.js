@@ -120,13 +120,13 @@ function open(){const G=DG(),h=hp();
   const [ex,tx]=ML(gate?'dg_gate':up5?'dg_upd5':upd?'dg_upd2':up3?'dg_upd3':up4?'dg_upd4':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
   const cks=Object.keys(G.ck).map(Number).sort((a,b)=>a-b);
   H.show('cg',`<section class="pnl cgp shp dgp">
-    <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.mp?`🗺️${G.mp}/3 `:''}${G.best?`最高 地下${G.best}階`:''}${G.bestC?` ・ 🔥${G.bestC}`:''}</span></div>
+    <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.mp?`🗺️${G.mp}/3 `:''}${G.best?`最高 地下${G.best}階`:''}</span></div>
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
-    ${(()=>{const k=G.emma||0;return `<div class="dgsprog"><b>📖 エマの 冒険</b><span>${STORY.map((S,i)=>`<i class="${i<k?'ok':''}">${i<k?S.ico:'・'}</i>`).join('')}</span><small>${k>=STORY.length?'🏅 星の 探検家（クリア）':`つぎ: ${esc(STORY[k].t)} ・ 地下${STORY[k].at}階より 下`}</small></div>`})()}
+    <!-- 12/5 ユーザー「この表示を消して」: 📖エマの冒険の進み・🔥・🎒ここだけのアイテムの列は 入口に 出さない -->
     ${window.FOOD?FOOD.mineBox():''}
     <button id="dggo" class="mngo" ${h>0?'':'disabled'}><span class="mngoi">⛏️</span><span class="mngot2">地下1階から</span><small>🍙おなか ${h}</small></button>
     ${cks.slice(-3).map(f=>`<button class="dgck sub" data-ck="${f}" ${h>0?'':'disabled'}>🪜 地下${f}階から <b>🪙${ckCost(f)}</b></button>`).join('')}
-    ${bagLine()}${window.DGI?DGI.boxBtn():''}
+    ${window.DGI?DGI.boxBtn():''}
     <details class="shmore"><summary>鉱山の しくみ</summary><ol class="mncs">
       <li>階の 中を 1マスずつ 歩いて ⬇️階段を さがす。 自分が 1歩 うごくと モンスターも 1歩（▲▼◀▶ か、 行きたい マスを タップ）</li>
       <li>👾 ぶつかると こうげき（英語 → 日本語）。 モンスターの こうげきは ぼうぎょ（日本語 → 英語）。 たおすと けいけんち・コイン・原石</li>
