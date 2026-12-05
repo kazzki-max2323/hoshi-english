@@ -85,10 +85,11 @@ const icoOf=it=>it.c==='food'?FOODS[it.id].ico:ICO[it.c];
 
 /* ---------------------------------------------------------------- 名前と 正体 */
 const know=()=>{const d=D();d.know=d.know||{herb:{},scroll:{},staff:{},ring:{}};return d.know};
-const known=it=>!/^(herb|scroll|staff|ring)$/.test(it.c)||!!know()[it.c][it.id];
+/* 12/5 鉱山の 外（倉庫を 見る とき）は D() が ない → 正体は わかっている あつかい（前は ここで 止まって 倉庫が からっぽに 見えた） */
+const known=it=>!D()||!/^(herb|scroll|staff|ring)$/.test(it.c)||!!know()[it.c][it.id];
 const herbCol=id=>{const d=D();if(!d.hc){const cs=shuf(COLORS);d.hc={};Object.keys(HERBS).forEach((k,i)=>d.hc[k]=cs[i])}return d.hc[id]};
 function enOf(it){switch(it.c){
-  case 'herb':return cap1(herbCol(it.id)[0])+' Herb';
+  case 'herb':return D()?cap1(herbCol(it.id)[0])+' Herb':'Herb';
   case 'scroll':return 'Scroll';
   case 'staff':return cap1(STAFFS[it.id].v)+' Staff';
   case 'ring':return cap1(RINGS[it.id].a)+' Ring';
