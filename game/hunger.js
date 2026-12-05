@@ -4,8 +4,8 @@
        ベッド: 🏠 浜辺の 家に ベッド・ソファを おいていれば そこ ／ なければ ミオの 2階の となりの へや ／ ミオに まだ 会っていなければ しおかぜ食堂の おくの へや
        鉱山で おなか0（へとへと）の ときも 帰りに ここへ（dungeon.js finish）
    - ⚠️ ぺこぺこ: 20を 切ったら ミナ先生が 1回 ひとこと（30いじょうに もどったら また 言える）
-   - 🔥 たき火で 焼く（ユーザーが えらんだ 閉店後の 食べ方）: 浜辺の たき火を タップ。 そばに 流れついた・おいてある 食べ物が 3つ（浜辺の 1時間ごとに 入れかわる）。
-       英語の 名前を あてると おまけ（まちがえても 焼ける）→ 焼いて 食べる。 むりょう・いつでも。 grill / roast / bake / toast の ちがいも ひとこと
+   - 🔥 たき火で 焼く: 浜辺の たき火を タップ。 🎣 岩場で つった 魚（game/fishing.js）だけ 焼ける（12/5 タダで 手に入りすぎたので 変更）。
+       英語の 名前を あてると おまけ（まちがえても 焼ける）→ 焼いて 食べる。 grill / roast / bake / toast の ちがいも ひとこと
    記録は FOOD.rec() の  fz:{n:たおれた 回数, last:場所}, camp:{h:浜辺の 時間の 通し番号, ate:{id:1}, n:食べた 回数, seen:{id:1}}, lowT */
 (()=>{
 const {S:ST,sfx:SFX}=BEACH;
@@ -61,63 +61,46 @@ setInterval(()=>{try{if(busy||H.screen!=='home'||document.hidden||inMine())retur
   else if(h>=30&&F.lowT){F.lowT=0;sv()}}catch(e){}},2500);
 
 /* ================================================================ 🔥 たき火で 焼く */
-/* v: 焼き方の 動詞（grill=あみで 焼く・roast=火で じっくり・bake=灰の 中で むし焼き・toast=こんがり） */
-const CAMP=[
- {id:'corn',ico:'🌽',en:'corn',ja:'とうもろこし',v:'grilled',hp:18,from:'漁師の ゲンさんが おいていった'},
- {id:'squid',ico:'🦑',en:'squid',ja:'いか',v:'grilled',hp:22,from:'あみに かかっていた'},
- {id:'fish',ico:'🐟',en:'fish',ja:'魚',v:'grilled',hp:22,from:'波うちぎわで はねていた'},
- {id:'shrimp',ico:'🦐',en:'shrimp',ja:'えび',v:'grilled',hp:16,from:'岩の かげに いた'},
- {id:'crab',ico:'🦀',en:'crab',ja:'かに',v:'grilled',hp:18,from:'砂の 上を 歩いていた'},
- {id:'oyster',ico:'🦪',en:'oyster',ja:'かき（貝）',v:'grilled',hp:16,from:'岩に くっついていた'},
- {id:'potato',ico:'🍠',en:'sweet potato',ja:'さつまいも',v:'baked',hp:25,from:'たき火の そばに ころがっていた'},
- {id:'chestnut',ico:'🌰',en:'chestnuts',ja:'くり',v:'roasted',hp:14,from:'ミオが ふくろに 入れて おいていった'},
- {id:'mushroom',ico:'🍄',en:'mushroom',ja:'きのこ',v:'grilled',hp:12,from:'流木の 下に はえていた'},
- {id:'bread',ico:'🍞',en:'bread',ja:'パン',v:'toasted',hp:15,from:'ピクニックの のこり'},
- {id:'sausage',ico:'🌭',en:'sausage',ja:'ソーセージ',v:'grilled',hp:20,from:'マルコさんの さしいれ'},
- {id:'marsh',ico:'🍡',en:'marshmallow',ja:'マシュマロ',v:'toasted',hp:10,from:'リクが わすれていった'},
- {id:'onigiri',ico:'🍙',en:'rice ball',ja:'おにぎり',v:'grilled',hp:24,from:'だれかの おべんとうの のこり'},
- {id:'egg',ico:'🥚',en:'egg',ja:'たまご',v:'roasted',hp:12,from:'かごに 1こ 入っていた'}];
+/* 12/5 ユーザー「焚き火で 簡単に 食べ物が 手に入るのを 何とか したい。 釣り 出来たら 面白そう」
+   → たき火の そばに 食べ物は もう ない。 🎣 岩場で つった 魚（game/fishing.js FISH.raw）だけを 焼ける。
+   英語の 名前を あてると おまけ（まちがえても 焼ける）。 grill / roast / bake / toast の ちがいも ひとこと */
 const BONUS=5;
 const C=()=>{const F=FD();if(!F.camp||typeof F.camp!=='object')F.camp={n:0,seen:{}};F.camp.seen=F.camp.seen||{};return F.camp};
-/* 浜辺の 1時間ごとに そばの 3つが 入れかわる */
-const hourNo=()=>Math.floor(gtot()/60);
-function rnd(seed){let x=seed*9301+49297;return ()=>{x=(x*9301+49297)%233280;return x/233280}}
-function near(){const c=C(),h=hourNo();if(c.h!==h){c.h=h;c.ate={}}
-  const r=rnd(h+7),a=CAMP.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  return a.slice(0,3)}
-const nextMin=()=>Math.max(1,Math.ceil((60-(gtot()%60))*7.5/60));
+const FS=()=>window.FISH;
 const fireOn=()=>!ST.fireOff;
-function open(){const c=C(),L=near(),h=FOOD.hp(),left=L.filter(x=>!c.ate[x.id]);
+function open(){const h=FOOD.hp(),f=FS(),L=f?f.rawList():[],bait=f?f.baitLeft():0;
   H.show('camp',`<section class="pnl cmpp">
     <div class="qtop"><button class="x" id="cmpx" aria-label="もどる">←</button><b>🔥 たき火</b><span class="qn">🍙${h}</span></div>
     <div class="cmpfire ${fireOn()?'':'out'}"><span class="cmpf">🔥</span><span class="cmpw">🪵</span></div>
-    ${fireOn()?`<p class="note">たき火の そばに 食べられそうな ものが ある。 焼いて 食べよう！</p>
-    <div class="cmplist">${L.map(x=>{const ate=c.ate[x.id];return `<button class="cmpit" data-id="${x.id}" ${ate?'disabled':''}><span class="cmpi">${x.ico}</span><span class="cmpn"><b>${ate?'もう 食べた':c.seen[x.id]?esc(x.ja):'？？？'}</b><small>${esc(x.from)}</small></span><span class="cmph">🍙+${x.hp}</span></button>`}).join('')}</div>
-    ${left.length?'':`<p class="note">ぜんぶ 食べたよ。 あと やく ${nextMin()}分で また 何か 流れつくかも</p>`}`
+    ${fireOn()?(L.length?`<p class="note">つった ものを 焼いて 食べよう！</p>
+    <div class="cmplist">${L.map(x=>`<button class="cmpit" data-id="${x.id}"><span class="cmpi">${x.ico}</span><span class="cmpn"><b>${esc(x.ja)} <small>×${x.n}</small></b><small>${esc(x.where)}</small></span><span class="cmph">🍙+${x.hp}</span></button>`).join('')}</div>`
+      :`<p class="note">焼ける ものが ない…。 <b>🎣 岩場で 魚を つって</b> こよう</p>`)
     :`<p class="note">たき火が 消えている。 火を つけようか？</p><button id="cmpon" class="big">🔥 火を つける</button>`}
-    ${minaBox(h<20?'cp_hungry':'cp_open',{h})}
+    ${f?`<button id="cmpfish" class="${L.length?'sub':'big'}">🎣 岩場で つる <small>🪱 のこり ${bait}</small></button>`:''}
+    ${minaBox(L.length?(h<20?'cp_hungry':'cp_open'):'cp_none',{h})}
     <button id="cmpbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   $('cmpx').onclick=$('cmpbk').onclick=()=>{sf('back');H.home()};
+  if($('cmpfish'))$('cmpfish').onclick=()=>{sf('tap');FS().open(open)};
   if($('cmpon'))$('cmpon').onclick=()=>{ST.fireOff=false;try{SCENE.setFire(true)}catch(e){}sv();sf('tap');open()};
-  H.panel.querySelectorAll('.cmpit').forEach(b=>b.onclick=()=>{sf('tap');quiz(CAMP.find(x=>x.id===b.dataset.id))})}
+  H.panel.querySelectorAll('.cmpit').forEach(b=>b.onclick=()=>{sf('tap');quiz(FS().info(b.dataset.id))})}
 /* 英語の 名前を あてる（まちがえても 焼ける） */
-function quiz(x){const others=CAMP.filter(o=>o.id!==x.id),ch=[x];while(ch.length<3){const o=pickL(others);if(!ch.includes(o))ch.push(o)}ch.sort(()=>Math.random()-.5);
+function quiz(x){const others=FS().eatable().filter(o=>o.id!==x.id&&o.en!==x.en),ch=[x];while(ch.length<3){const o=pickL(others);if(!ch.includes(o))ch.push(o)}ch.sort(()=>Math.random()-.5);
   H.show('camp',`<section class="pnl cmpp" data-stay>
     <div class="qtop"><span></span><b>🔥 これは 英語で？</b><span class="qn">🍙${FOOD.hp()}</span></div>
-    <p class="cmpbig">${x.ico}</p><p class="note">${esc(x.from)}</p>
+    <p class="cmpbig">${x.ico}</p><p class="note">${esc(x.ja)}</p>
     <div class="cmpch">${ch.map(o=>`<button data-id="${o.id}" data-notap>${esc(o.en)}</button>`).join('')}</div>
     <p class="note">あたると 🍙 +${BONUS} おまけ。 まちがえても ちゃんと 焼けるよ</p></section>`);
   H.panel.querySelectorAll('.cmpch button').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===x.id;
     H.panel.querySelectorAll('.cmpch button').forEach(e=>{e.disabled=true;if(e.dataset.id===x.id)e.classList.add('ok');else if(e===b)e.classList.add('ng')});
     sf(ok?'correct':'wrong');try{H.say('es',x.en)}catch(e){}setTimeout(()=>cook(x,ok),ok?900:1500)})}
-function cook(x,ok){const c=C();c.seen[x.id]=1;
+function cook(x,ok){const c=C();if(!FS().takeRaw(x.id))return open();c.seen[x.id]=1;
   H.show('camp',`<section class="pnl cmpp" data-stay>
     <div class="qtop"><span></span><b>🔥 焼いてる…</b><span class="qn"></span></div>
     <div class="cmpcook"><span class="cmpi2">${x.ico}</span><span class="cmpf2">🔥</span></div>
     <p class="note">パチパチ… いい におい</p></section>`);
   sf('step');
   setTimeout(()=>{if(H.screen!=='camp')return;
-    const add=x.hp+(ok?BONUS:0),[a,b]=FOOD.gain(add);c.ate=c.ate||{};c.ate[x.id]=1;c.n=(c.n||0)+1;sv();
+    const add=x.hp+(ok?BONUS:0),[a,b]=FOOD.gain(add);c.n=(c.n||0)+1;sv();
     try{RECENT.add('camp',{id:x.id,en:x.en,ja:x.ja,ico:x.ico})}catch(e){}
     sf('eat');setTimeout(()=>sf('gulp'),450);
     const dish=`${x.v} ${x.en}`;
@@ -145,17 +128,18 @@ H.on&&H.on('home',()=>setTimeout(spot,80));
 /* ================================================================ ミナ先生 */
 Object.assign(MINA_LINES,{
  fz_first:[['worry','たおれちゃったって きいて、 しんぱい したよ！ おなかは 時間で へるから、 右上の 🍙を ときどき 見てね'],['smile','だいじょうぶ？ なにも なくして ないから あんしんしてね。 「I fainted.」＝ たおれちゃった、 だよ']],
- fz_wake:[['think','また おなか ぺこぺこで たおれちゃったね。 夜は 浜辺の たき火で 何か 焼けるよ'],['smile','おはよう！ 「I was starving.」＝ おなかが ぺこぺこ だった。 starve は 「うえる」 って いみだよ'],['point','おなかが 20を 切ったら 何か 食べる、 って きめておくと たおれないよ']],
- fz_low:[['worry','おなかが {h}… ぺこぺこ だよ。 何か 食べないと たおれちゃう！ 夜なら たき火でも 焼けるよ'],['think','「I\'m hungry.」の じかん だね。 食堂か 🎒の 食べ物か、 たき火で 何か 焼こう']],
- cp_open:[['smile','たき火で 焼くと なんでも おいしいね。 名前を 英語で あてると おまけが あるよ'],['point','焼き方の 英語は いろいろ。 あみで 焼くのは grill、 火で じっくりは roast、 オーブンや 灰の 中は bake、 パンを こんがりは toast']],
- cp_hungry:[['worry','おなか ぺこぺこ だね。 何か 焼いて 食べよう！'],['smile','お店が しまってても、 たき火なら いつでも 焼けるよ']],
+ fz_wake:[['think','また おなか ぺこぺこで たおれちゃったね。 岩場で 魚を つって、 たき火で 焼けるよ'],['smile','おはよう！ 「I was starving.」＝ おなかが ぺこぺこ だった。 starve は 「うえる」 って いみだよ'],['point','おなかが 20を 切ったら 何か 食べる、 って きめておくと たおれないよ']],
+ fz_low:[['worry','おなかが {h}… ぺこぺこ だよ。 何か 食べないと たおれちゃう！ 岩場で つって たき火で 焼くのも ありだよ'],['think','「I\'m hungry.」の じかん だね。 食堂か 🎒の 食べ物か、 つった 魚を たき火で 焼こう']],
+ cp_none:[['think','たき火は あっても、 焼く ものが ないと ね。 岩場で つってみよう。 えさは 1日 5回 ぶん だよ'],['smile','「catch a fish」で 魚を つる。 つれたら 「I caught a fish!」って 言えるよ']],
+ cp_open:[['smile','自分で つった 魚は おいしいね。 名前を 英語で あてると おまけが あるよ'],['point','焼き方の 英語は いろいろ。 あみで 焼くのは grill、 火で じっくりは roast、 オーブンや 灰の 中は bake、 パンを こんがりは toast']],
+ cp_hungry:[['worry','おなか ぺこぺこ だね。 何か 焼いて 食べよう！'],['smile','お店が しまってても、 つった 魚が あれば たき火で 焼けるよ']],
  cp_grilled:[['smile','{d}！ grill は あみや 鉄板で 焼くこと。 焼いた ものは grilled ○○ って 言うよ'],['point','「grilled fish」「grilled corn」… grill の うしろに ed を つけると 「焼いた」 に なるの']],
  cp_roasted:[['smile','{d}！ roast は 火で じっくり 焼くこと。 「roasted chestnuts」は 冬の 屋台の 定番だよ'],['point','roast は 肉や くり、 コーヒー豆にも つかうよ。 roasted coffee ＝ ばいせんした コーヒー']],
  cp_baked:[['happy','{d}！ やきいもは 英語だと baked sweet potato。 bake は オーブンや 灰の 中で 焼くこと'],['point','パンや ケーキを 焼くのも bake。 「I baked a cake.」＝ ケーキを 焼いたよ']],
  cp_toasted:[['smile','{d}！ toast は こんがり あぶること。 トーストの toast と 同じ ことばだよ'],['wow','toasted marshmallow… あまくて とろとろ！ キャンプの 定番だね']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
- ['x_campNew',2,()=>{const c=C();return !c.n&&FOOD.hp()<50?{}:null},()=>['🔥 たき火へ',open]]);
-Object.assign(MINA_LINES,{x_campNew:[['point','浜辺の たき火、 タップしてみて。 そばに ある 食べ物を 焼いて 食べられるよ。 お店が しまってる 夜でも だいじょうぶ'],['smile','おなかが すいたら たき火も つかえるよ。 焼き方の 英語も いっしょに 覚えよう']]});
+ ['x_campNew',2,()=>{const c=C();return !c.n&&FOOD.hp()<50&&window.FISH&&FISH.rawList().length?{}:null},()=>['🔥 たき火へ',open]]);
+Object.assign(MINA_LINES,{x_campNew:[['point','つった 魚、 浜辺の たき火で 焼けるよ。 お店が しまってる 夜でも だいじょうぶ'],['smile','魚が あるなら たき火へ どうぞ。 焼き方の 英語も いっしょに 覚えよう']]});
 
-window.HUNGER={faint,open,camp:open,bed,near};
+window.HUNGER={faint,open,camp:open,bed};
 })();
