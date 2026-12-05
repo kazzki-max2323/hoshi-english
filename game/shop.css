@@ -676,3 +676,7 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .dgtbar{display:inline-block;width:80px;height:6px;background:#0006;border-radius:3px;overflow:hidden;vertical-align:middle;margin-left:6px}
 .dgtbar i{display:block;height:100%;background:#ffd24a;animation:dgtb 7s linear forwards}
 @keyframes dgtb{from{width:100%}to{width:0}}
+/* 12/5 アイテムの 説明 */
+.dgiv1 .dgides{display:block;font-size:.68rem;line-height:1.35;color:#e8e0ff;margin-top:2px}
+.dgiv1 .dgiuse{display:block;font-size:.64rem;line-height:1.3;color:#ffd98a;margin-top:1px}
+.dgiact small.dgiuse{color:#ffd98a}
