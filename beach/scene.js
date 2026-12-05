@@ -2416,9 +2416,9 @@ const SCENE=(()=>{
      if(p<.94){const n=[0,5,14,7,3][stage]*(1+boost*2.2)|0;for(let i=0;i<n;i++){const ang=Math.random()*Math.PI*2,len=(stage===3?10:stage===4?4:8+Math.random()*10)*s*(1+boost*.6),cx=ex+1*s,cy=ballY;x.strokeStyle=`rgba(255,${200+Math.random()*55|0},${120+Math.random()*80|0},${.8})`;x.lineWidth=.7*s;x.beginPath();x.moveTo(cx,cy);
        if(stage===3){x.quadraticCurveTo(cx+Math.cos(ang)*len*.6,cy-2*s,cx+Math.cos(ang)*len,cy+len*.8)}else{const mx=cx+Math.cos(ang)*len*.6,my=cy+Math.sin(ang)*len*.6;x.lineTo(mx,my);x.lineTo(mx+Math.cos(ang+.6)*len*.4,my+Math.sin(ang+.6)*len*.4);x.moveTo(mx,my);x.lineTo(mx+Math.cos(ang-.6)*len*.4,my+Math.sin(ang-.6)*len*.4)}x.stroke()}}
      x.restore()}},
-   snowday:{layer:'front',draw(p,st,et,rdt){const a=fade(p,.05,.1),acc=Math.min(1,p*3)*a;st.f??=Array.from({length:110},()=>({x:R(WL,WL+WW),y:R(WT,WT+WH),r:R(1.2,3),v:R(.3,.8),ph:R(0,6)}));
-     x.save();x.fillStyle=`rgba(150,160,180,${.28*a*(1-dark*.6)})`;x.fillRect(WL,WT,WW,shore-WT);const g=x.createLinearGradient(0,shore,0,WT+WH);g.addColorStop(0,`rgba(240,244,255,${.12*acc})`);g.addColorStop(.3,`rgba(240,244,255,${.32*acc})`);g.addColorStop(1,`rgba(250,252,255,${.42*acc})`);x.fillStyle=g;x.fillRect(WL,shore+3*k,WW,WT+WH-shore);
-     x.fillStyle=`rgba(255,255,255,${.95*a})`;x.shadowColor='rgba(60,70,100,.55)';x.shadowBlur=2*k;for(const f of st.f){f.y+=f.v*k*(rdt||.04)*30;f.x+=Math.sin(et*.8+f.ph)*.25;if(f.y>WT+WH){f.y=WT-4;f.x=R(WL,WL+WW)}x.beginPath();x.arc(f.x,f.y,f.r*k,0,7);x.fill()}x.restore();window._snowOn=performance.now()}}
+   snowday:{layer:'front',draw(p,st,et,rdt){const a=fade(p,.05,.1),acc=Math.min(1,p*3)*a;st.f??=Array.from({length:Math.round(Math.min(300,110*Math.max(1,W*H/Math.max(1,WW*WH))))},()=>({x:R(-20,W+20),y:R(0,H),r:R(1.2,3),v:R(.3,.8),ph:R(0,6)}));
+     x.save();x.fillStyle=`rgba(150,160,180,${.28*a*(1-dark*.6)})`;x.fillRect(0,0,W,shore);const g=x.createLinearGradient(0,shore,0,WT+WH);g.addColorStop(0,`rgba(240,244,255,${.12*acc})`);g.addColorStop(.3,`rgba(240,244,255,${.32*acc})`);g.addColorStop(1,`rgba(250,252,255,${.42*acc})`);x.fillStyle=g;x.fillRect(0,shore,W,H-shore);
+     x.fillStyle=`rgba(255,255,255,${.95*a})`;x.shadowColor='rgba(60,70,100,.55)';x.shadowBlur=2*k;for(const f of st.f){f.y+=f.v*k*(rdt||.04)*30;f.x+=Math.sin(et*.8+f.ph)*.25;if(f.y>H+4){f.y=-4;f.x=R(-20,W+20)}x.beginPath();x.arc(f.x,f.y,f.r*k,0,7);x.fill()}x.restore();window._snowOn=performance.now()}}
   });
   function tideLv(){const h=gameHour();return Math.cos(2*Math.PI*(h-3)/12.4)}
   function tideDraw(){if(still)return;const tl=tideLv(),bot=WT+WH;window._tide=tl;
@@ -2747,11 +2747,13 @@ const SCENE=(()=>{
     const g=x.createLinearGradient(0,0,0,hz*.6);g.addColorStop(0,`rgba(${sn?'170,175,190':'40,44,58'},${.55*wxA})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,hz*.6);
     if(wxFlash>0){x.fillStyle=`rgba(230,235,255,${wxFlash*.55})`;x.fillRect(0,0,W,hz+2)}}
   function wxFx(rdt){const kd=wxKind();if(wxA<.01&&!kd){wxDrops.length=0;wxFlakes.length=0;return}const dt=Math.min(rdt||.016,.05)*60,top=WT,bot=WT+WH;
+    // 雪は 画面ぜんたいに（枠を 見せない）
+    if(kd==='snow'){x.save();x.fillStyle=`rgba(220,225,240,${.06*wxA})`;x.fillRect(0,0,W,H);
+      const N=Math.round(Math.min(300,110*Math.max(1,W*H/Math.max(1,WW*WH)))*wxA);while(wxFlakes.length<N)wxFlakes.push({x:R(-20,W+20),y:R(-H,H),r:R(.8,2.6)*k,v:R(.25,.7)*k,ph:R(0,6)});if(wxFlakes.length>N)wxFlakes.length=N;
+      for(const f of wxFlakes){f.y+=f.v*dt*(f.r/k*.5+.6);f.x+=Math.sin(t*.8+f.ph)*.35*dt;if(f.y>H+4){f.y=-R(4,40);f.x=R(-20,W+20)}x.globalAlpha=.85*wxA;x.fillStyle='#ffffff';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}x.restore();x.globalAlpha=1;return}
     x.save();x.beginPath();x.rect(WL,WT,WW,WH);x.clip();
     // 全体を すこし 暗く・しっとり
-    x.fillStyle=kd==='snow'?`rgba(220,225,240,${.06*wxA})`:`rgba(20,26,40,${.16*wxA})`;x.fillRect(WL,WT,WW,WH);
-    if(kd==='snow'){const N=Math.round(110*wxA);while(wxFlakes.length<N)wxFlakes.push({x:R(WL,WL+WW),y:R(top-WH,bot),r:R(.8,2.6)*k,v:R(.25,.7)*k,ph:R(0,6)});if(wxFlakes.length>N)wxFlakes.length=N;
-      for(const f of wxFlakes){f.y+=f.v*dt*(f.r/k*.5+.6);f.x+=Math.sin(t*.8+f.ph)*.35*dt;if(f.y>bot){f.y=top-R(0,40);f.x=R(WL,WL+WW)}x.globalAlpha=.85*wxA;x.fillStyle='#ffffff';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}x.restore();x.globalAlpha=1;return}
+    x.fillStyle=`rgba(20,26,40,${.16*wxA})`;x.fillRect(WL,WT,WW,WH);
     const I=kd==='drizzle'?.45:kd==='rain'?.8:1.25,N=Math.round(170*I*wxA),wind=kd==='storm'?2.2:1.1;
     while(wxDrops.length<N){const z=Math.random();wxDrops.push({x:R(WL-40,WL+WW+20),y:R(top-WH,bot),z,l:(6+z*16)*k*(kd==='drizzle'?.55:1),v:(7+z*9)*k*(kd==='drizzle'?.6:1),end:R(shore-6*k,bot)})}if(wxDrops.length>N)wxDrops.length=N;
     x.lineCap='round';
