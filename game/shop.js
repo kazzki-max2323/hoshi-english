@@ -117,26 +117,34 @@ function awTick(){const S=SH();if(!S.away)return null;const now=Date.now();let o
   const d=Math.max(0,now-(o.t||now));if(o.old||cgOpen())o.o+=d;else o.c+=d;o.t=now;awWr(o);return o}
 setInterval(()=>{try{awTick()}catch(e){}},3000);
 function awaySales(min){const S=SH(),n=Math.min(12,Math.floor(min/1.5)),sold=[];let guests=0;
-  for(let k=0;k<n;k++){guests++;if(!S.floor.length)continue;if(Math.random()<.55){const id=pickL(S.floor),p=price(id);if(sell(id,p))sold.push([id,p])}}
-  S.guests+=guests;return {guests,sold}}
+  const mn=[];
+  for(let k=0;k<n;k++){guests++;
+    /* ⛏️ 鉱山たなの 品も ミオが 売る */
+    const ml=window.SHMN?SHMN.list():[];if(ml.length&&(!S.floor.length||Math.random()<.4)){if(Math.random()<.5){const r=SHMN.sold(pickL(ml).u);if(r){H.addCoins(r.I.p);mn.push(r.I)}}continue}
+    if(!S.floor.length)continue;if(Math.random()<.55){const id=pickL(S.floor),p=price(id);if(sell(id,p))sold.push([id,p])}}
+  S.guests+=guests;return {guests,sold,mn}}
 function report(){const S=SH(),all=Math.max(0,(Date.now()-S.away)/6e4),aw=awTick()||{o:all*6e4,c:0};S.away=0;save();try{localStorage.removeItem(AWK)}catch(e){}
   const opn=Math.min(all,aw.o/6e4),cls=Math.min(all,aw.c/6e4);
-  const r=awaySales(opn),coins=r.sold.reduce((a,x)=>a+x[1],0);
+  const r=awaySales(opn),coins=r.sold.reduce((a,x)=>a+x[1],0),mcoins=r.mn.reduce((a,I)=>a+I.p,0);
   r.closed=cls>=1?1:0;r.allClosed=r.closed&&opn<1.5?1:0;r.cmin=Math.round(cls);
   try{RECENT.add('away',{sold:r.sold.length,guests:r.guests,coins,closed:r.closed,allClosed:r.allClosed})}catch(e){}
   const wd=id=>{const I=C.info(id);return I&&I.en?String(I.en).split(',')[0].trim():''};
   const M=window.MIOMEMO?MIOMEMO.make(r,wd):{lines:[r.sold.length?pickL(MIO_MEMO):pickL(MIO_MEMO_QUIET)],ph:null,sign:['– Mio','ミオ']};
+  /* ⛏️ 鉱山たなの 品が 売れた ときの メモ（カードが 0まいでも 「売り上げ ゼロ」に しない） */
+  if(r.mn.length){const n=r.mn.length,x=n>1?[`${n} things from the mine shelf sold! People love real mine goods.`,`鉱山たなの 品が ${n}こ 売れました！ ほんものの 鉱山の 品、 人気です。`]:[`The ${SHMN.nm(r.mn[0])} on the mine shelf sold!`,`鉱山たなの 「${SHMN.nm(r.mn[0])}」が 売れました！`];
+    if(!r.sold.length)M.lines=[x,...M.lines.slice(1)];else M.lines=[...M.lines,x]}
   const memo=M.lines;S.memo=M;save();const memoEn=memo.map(x=>x[0]).join(' ');
   const ex=r.sold.length?'laugh':r.guests?'smile':r.allClosed?'smile':'oops',pose=r.sold.length?'peace':'';
   H.show('cg',`<section class="pnl cgp shp">${top('📋 るすばんの 報告','','shb')}
     <div class="shrep"><div class="shrf">${MIO.face(ex,pose)}</div>
       <div>${r.allClosed?`<p class="shrn">🌙 閉店中 だったので、 お店も おやすみ</p><p class="shrcl">お客さんは 来ないよ（カードショップは 9〜21時）</p>`:`<p class="shrn">お客さん <b>${r.guests}</b>人 ・ 売れた カード <b>${r.sold.length}</b>まい</p>${r.closed?`<p class="shrcl">🌙 閉店中の 時間は お店も おやすみ</p>`:''}`}
-      ${r.sold.length?`<div class="shsold">${r.sold.map(([id])=>C.face(id,{mini:1,marks:false})).join('')}</div><p class="shcoin">🪙 +${coins}</p>`:''}</div></div>
+      ${r.sold.length?`<div class="shsold">${r.sold.map(([id])=>C.face(id,{mini:1,marks:false})).join('')}</div><p class="shcoin">🪙 +${coins}</p>`:''}
+      ${r.mn.length?`<p class="shrn">⛏️ 鉱山たなの 品 <b>${r.mn.length}</b>こ</p><p class="mnrep">${r.mn.map(I=>`<span>${I.ico} ${esc(SHMN.nm(I))}</span>`).join('')}</p><p class="shcoin">🪙 +${mcoins.toLocaleString()}</p>`:''}</div></div>
     <div class="shmemo"><b>📝 ミオの メモ</b>${memo.map((x,i)=>`<p class="en${i?' ps':''}">${esc(x[0])}</p><p class="ja">${esc(x[1])}</p>`).join('')}
       ${M.ph?`<div class="wd"><p class="en">📌 Today's phrase: <b>${esc(M.ph[0])}</b> ＝ ${esc(M.ph[1])}</p><p class="ja">${esc(M.ph[2])}</p></div>`:''}
       <p class="sg">${esc(M.sign[0])}</p><button class="sub" id="shsay">🔊 読む</button></div>
     <button id="shok" class="big">お店に もどる</button></section>`);
-  if(r.sold.length){sf('coinIn');setTimeout(()=>sf('buy'),300)}else sf('talk');
+  if(r.sold.length||r.mn.length){sf('coinIn');setTimeout(()=>sf('buy'),300)}else sf('talk');
   if(r.closed)try{if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()&&Math.random()<.6){const [ex2,tx2]=ML(r.allClosed?'sh_awayClosed':'sh_awayPart');if(tx2)setTimeout(()=>MINA.say('m',ex2,tx2,6000),2200)}}catch(e){}
   C.peekIn(H.panel.querySelector('.shsold'),{from:'report'});
   $('shsay').onclick=()=>speak(memoEn+(M.ph?' '+M.ph[2]:''));$('shb').onclick=$('shok').onclick=()=>{sf('step');open()}}
@@ -473,16 +481,16 @@ function counter(again){const old=again===true&&CT&&CT.paused&&Date.now()-CT.pau
   /* 👗 きょうの 服（日替わり。 game/mio-pix.js）: その日 はじめて 会った とき ひとこと */
   if(!old&&hrO&&window.MIOPX&&MIOPX.hello&&!mioUp(T))setTimeout(()=>{if(!T.alive||mioUp(T))return;const l=MIOPX.hello();if(l){mut(T,'m',l,4600);T.mio.pose='wave';T.mio.until=Date.now()+2400}},2600);
   if(!hrO&&!old&&window.HOURS&&!mioUp(T))setTimeout(()=>{if(T.alive)mut(T,'m',pickL(hrP?MIO_PREP:MIO_CLOSED),4800,1)},1400);
-  else if(!S.floor.length)setTimeout(()=>status('🏷️ 売り場が からっぽ… 🏷️から カードを ならべよう'),1200)}
+  else if(!S.floor.length&&!(window.SHMN&&SHMN.n()))setTimeout(()=>status('🏷️ 売り場が からっぽ… 🏷️から カードを ならべよう'),1200)}
 /* 店の 画面の 小さな ボタンの 列 */
 /* 🏠 夜（21〜6時）の ミオは 2階の 自分の へや（game/mio-home.js） */
 /* T.down: 深夜の 物音で ミオが 2階から おりてきて いる あいだ（game/horror.js） */
 const mioUp=T=>{if(T&&T.down)return false;try{const s=MIOHOME.state();return s==='free'||s==='sleep'}catch(e){return false}};
 const refreshNav=T=>{const nv=H.panel.querySelector('.shnav');if(nv&&T.alive){nv.innerHTML=navBtns();bindNav(T)}};
 function navBtns(){const S=SH(),n=window.MIOC&&MIOC.newN&&MIOC.newN();
-  return `<button data-n="floor"><span>🏷️</span>売り場<small>${S.floor.length}/${FLOOR_N}</small></button><button data-n="store"><span>📦</span>倉庫</button><button data-n="book"><span>📖</span>ブック</button><button data-n="talk"><span>💬</span>ミオ${n?'<i class="dot"></i>':''}</button>${window.MIOHOME?'<button data-n="home"><span>🏠</span>2階</button>':''}<button data-n="gift"><span>🎁</span>あげる</button><button data-n="bgm"><span>🎵</span>BGM</button>${window.HORROR?HORROR.frontBtn():''}`}
+  return `<button data-n="floor"><span>🏷️</span>売り場<small>${S.floor.length}/${FLOOR_N}</small></button>${window.SHMN?`<button data-n="mnshelf"><span>⛏️</span>鉱山たな<small>${SHMN.n()}/${SHMN.N}</small></button>`:''}<button data-n="store"><span>📦</span>倉庫</button><button data-n="book"><span>📖</span>ブック</button><button data-n="talk"><span>💬</span>ミオ${n?'<i class="dot"></i>':''}</button>${window.MIOHOME?'<button data-n="home"><span>🏠</span>2階</button>':''}<button data-n="gift"><span>🎁</span>あげる</button><button data-n="bgm"><span>🎵</span>BGM</button>${window.HORROR?HORROR.frontBtn():''}`}
 function bindNav(T){const P=()=>pause(T);
-  const A={floor:()=>{P();floor()},store:()=>{P();store()},book:()=>{P();CBOOK.open()},mine:()=>{T.alive=false;MINE.open()},talk:()=>{P();MIOC.open(open)},gift:()=>{P();GIFT.pick({to:'mio',back:open})},bgm:()=>{P();bgm()},home:()=>{P();MIOHOME.open(open)}};
+  const A={floor:()=>{P();floor()},mnshelf:()=>{P();SHMN.screen(()=>counter(true))},store:()=>{P();store()},book:()=>{P();CBOOK.open()},mine:()=>{T.alive=false;MINE.open()},talk:()=>{P();MIOC.open(open)},gift:()=>{P();GIFT.pick({to:'mio',back:open})},bgm:()=>{P();bgm()},home:()=>{P();MIOHOME.open(open)}};
   H.panel.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{sf('step');A[b.dataset.n]()});
   if(window.HORROR){const hb=$('hrbk');if(hb){HORROR.frontBind(open);const g=hb.onclick;hb.onclick=()=>{P();g&&g()}}}}
 const hrMina=k=>{try{if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()&&Math.random()<.35){const [ex,tx]=ML(k);if(tx)setTimeout(()=>MINA.say('m',ex,tx,6000),2500)}}catch(e){}};
@@ -502,6 +510,11 @@ function resume(T){if(T.keep){const k=T.keep;T.keep=null;if(T.talk&&T.talk.alive
   if(g.st===2)mioSell(T)}
 /* 11/22: レジは いつも ミオ（基本は ミオが レジ係）。 会話なしで すっと 売れて、 ふきだしが 浮かぶだけ */
 function mioSell(T){const g=T.g,S=SH();g.st=2;g.hold=1;g.pose='stand';const id=g.want;T.mio.pose='wave';T.mio.until=Date.now()+2000;
+  if(g.wantM)return setTimeout(()=>{if(!T.alive||T.g!==g)return;const r=window.SHMN&&SHMN.sold(g.wantM);
+    if(r){const pp=r.I.p;H.addCoins(pp);g.pose='happy';g.bub='♥';T.mio.pose='cheer';T.mio.until=Date.now()+2500;T.soldAt=Date.now();sf('coin');S.byMio=(S.byMio||0)+1;save();refreshNav(T);
+      T.status(`🔔 お客さんが ⛏️「${esc(SHMN.nm(r.I))}」を 買っていったよ（ミオが レジ） 🪙+${pp}`);
+      mut(T,'m',SHMN.mioLine(r.x),4200,1);mut(T,'g',gLine(g,'g_happy',.3));out(T,1600)}
+    else{g.bub='…';T.status(`${esc(g.G.n)}は 帰っていった`);out(T,600)}},2200);
   setTimeout(()=>{if(!T.alive||T.g!==g)return;const I=C.info(id),pp=id?price(id):0,nm=I?(window.SHSV?SHSV.word(I):cnm(I)):'';
     if(id&&sell(id,pp)){g.pose='happy';g.bub='♥';T.mio.pose='cheer';T.mio.until=Date.now()+2500;T.soldAt=Date.now();sf('coin');S.byMio=(S.byMio||0)+1;save();refreshNav(T);
       try{RECENT.add('sell',{id,en:nm,ja:window.SHSV?SHSV.jaOf(I):'',p:pp,by:'mio',kind:'quick',miss:0,tip:0,guest:g.G.n})}catch(e){}
@@ -559,7 +572,14 @@ function decide(T){const g=T.g,S=SH();
   if(g.seller&&g.st<2){g.st=2;g.hold=1;g.pose='stand';T.status(`${esc(g.G.n)}が カードを 売りに 来たよ`);return atCounter(T)}
   if(g.caseWant&&g.st<2){g.st=2;g.hold=1;g.pose='stand';return caseAsk(T)}
   if(g.st===0){g.st=1;
-    if(!S.floor.length){g.bub='…';T.status(`${esc(g.G.n)}は 帰っていった`);mut(T,'g',ML2('g_none'));mut(T,'m',ML2('sorry'));return out(T,1600)}
+    /* ⛏️ 鉱山たな（game/shop-mine.js）: カードの 売り場とは べつ。 たなに 品が あれば 4割くらいの お客さんは そっちを 見る */
+    const mn=window.SHMN?SHMN.list():[];
+    if(!S.floor.length&&!mn.length){g.bub='…';T.status(`${esc(g.G.n)}は 帰っていった`);mut(T,'g',ML2('g_none'));mut(T,'m',ML2('sorry'));return out(T,1600)}
+    if(mn.length&&(!S.floor.length||Math.random()<.4)){
+      if(Math.random()<.7){const x=pickL(mn),I=SHMN.info(x);g.wantM=x.u;g.path=TO_CTR.slice();g.bub='♪';
+        T.status(`${esc(g.G.n)}が ⛏️鉱山たなの 「<b>${esc(SHMN.nm(I))}</b>」${I.ja?`（${esc(I.ja)}）`:''}を もって レジへ`);mut(T,'g',ML2('g_buy'),2200)}
+      else{g.bub='…';T.status(`${esc(g.G.n)}は ⛏️鉱山たなを 見ていった`);mut(T,'g',ML2('g_leave'));mut(T,'m',ML2('bye'));return out(T,1200)}
+      return}
     g.plan={k:'quick'};
     /* the card they want: their favorite kind, if it's there */
     const fav=S.floor.filter(id=>{const I=C.info(id);return I&&g.G.a.includes(I.a)});

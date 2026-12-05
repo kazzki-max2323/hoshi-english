@@ -692,3 +692,30 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .dgit .dgtags,.dgit .dgtags span{grid-row:auto;font-size:.62rem;align-self:auto}.dgit .dgtags{display:flex;font-size:inherit}
 /* 12/5 区切り（5階ごと）: 帰る？ 進む？ */
 .dgcks{font-size:.8rem;line-height:1.5;background:#ffffff10;border:1px dashed #ffffff40;border-radius:8px;padding:4px 8px;margin:4px 0}
+/* ⛏️ 鉱山たな（game/shop-mine.js） */
+.mnshelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.mnslot{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px!important;min-height:92px;border-radius:10px;background:#3a2c20;border:2px solid #8a6a40;color:#fff;text-shadow:none;font-weight:400}
+.mnslot.sp{border-color:#ffd23f;box-shadow:0 0 8px #ffd23f88}
+.mnslot.empty{background:transparent;border:2px dashed #ffffff55;justify-content:center}
+.mnslot.empty b{font-size:1.4rem;opacity:.6}
+.mnslot .mni{font-size:1.6rem;line-height:1.2}
+.mnslot b{font-size:.62rem;line-height:1.15;word-break:break-word}
+.mnslot small{font-size:.58rem;opacity:.85;line-height:1.1}
+.mnslot em{font-style:normal;font-size:.66rem;color:#ffe14a;font-weight:700}
+.mnsum{margin-top:4px}
+.mntab{display:flex;gap:4px;flex-wrap:wrap}
+.mntab button{flex:1 0 auto;padding:4px 6px!important;min-height:0;font-size:.7rem}
+.mntab button.on{background:#ffd23f;color:#2a2340}
+.mnlist{display:flex;flex-direction:column;gap:5px}
+.mnrow{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px!important;background:#2c3a78;color:#fff;text-shadow:none;font-weight:400}
+.mnrow.sp{border:2px solid #ffd23f}
+.mnrow .mni{font-size:1.5rem}
+.mnrow .mnt{flex:1;display:flex;flex-direction:column;min-width:0}
+.mnrow .mnt b{font-size:.8rem}
+.mnrow .mnt small{font-size:.64rem;opacity:.85}
+.mnrow em{font-style:normal;color:#ffe14a;font-weight:700;font-size:.78rem;white-space:nowrap}
+.mndet{align-items:center;text-align:center}
+.mndet .mndi{font-size:3rem;line-height:1.1}
+.mndet .mnp{color:#ffe14a;font-weight:700}
+.mnrep{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.mnrep span{background:#3a2c20;border-radius:8px;padding:2px 6px;font-size:.7rem}

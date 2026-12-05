@@ -1016,5 +1016,5 @@ Object.assign(MINA_LINES,{
  dg_fall2:[['sad','たおれると 拾った 物も もっていった そうびも ぜんぶ なくなっちゃうの。 大事な 物は 📦倉庫に のこしておこうね']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
 
-window.DUNGEON={_k:{eqOf,rust,carried,D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rest:k=>D&&(DMAP.stop(),D.map=null,rest(true,k)),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{})};
+window.DUNGEON={_k:{eqOf,rust,carried,D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,itemEn:ITEM_EN,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rest:k=>D&&(DMAP.stop(),D.map=null,rest(true,k)),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{})};
 })();
