@@ -206,7 +206,7 @@ function quickEat(d){const g0=++gen,before=hp(),first=!FD.eaten[d.id],newC=first
     e.querySelectorAll('[data-say]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();say(x.dataset.say)});
     $('fdback').onclick=()=>{sf('back');open()};
     $('fdbook2').onclick=()=>{sf('book');book(open)};
-    const mg=$('fdmine');if(mg)mg.onclick=()=>{sf('open');try{CG.open();setTimeout(()=>MINE.open(),60)}catch(err){H.home()}};
+    const mg=$('fdmine');if(mg)mg.onclick=()=>{sf('open');try{MINE.open()}catch(err){H.home()}};
     setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'end'}),100)})}
 function marcoLine(en,ja){const on=jaOn();
   return `<div class="lsay kth fdhi"><span class="lface kf">${MARCO.ico}</span><div class="lbody"><p class="ken">${esc(en)}<button class="ksay" data-say="${esc(en)}" aria-label="もう一度 きく">🔊</button></p><small class="kja ${on?'on':''}">${esc(ja)}</small>${on?'':'<button class="kjab">訳を 見る</button>'}</div></div>`}
@@ -424,7 +424,7 @@ function finish(N){if(!live())return;const d=c.d,p=price(c);
     $('fdans').querySelectorAll('[data-ph],[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.ph||b.dataset.say));
     $('fdback').onclick=()=>{sf('back');P=null;open()};
     $('fdbook2').onclick=()=>{sf('book');P=null;book(open)};
-    const mg=$('fdmine');if(mg)mg.onclick=()=>{sf('open');P=null;try{CG.open();setTimeout(()=>MINE.open(),60)}catch(e){H.home()}};
+    const mg=$('fdmine');if(mg)mg.onclick=()=>{sf('open');P=null;try{MINE.open()}catch(e){H.home()}};
     setTimeout(()=>$('fdans').scrollIntoView({behavior:'smooth',block:'end'}),100)},1300)}
 const minePeek=()=>{try{return window.MINE&&SHOP.rec().met&&hp()>=40?'<div class="row"><button id="fdmine" class="sub">⛏️ 元気に なったし、 鉱山へ</button></div>':''}catch(e){return ''}};
 
@@ -554,7 +554,7 @@ Object.assign(MINA_LINES,{
  x_hpChip:[['point','右上の ❤は 自分の 体力だよ。 タップすると いまの ようすが わかるの'],['smile','右上に ❤が ついたの、 気づいた？ 鉱山で へって、 時間と 食べ物で もどるよ']],
  x_fdShop:[['smile','雑貨屋の 🥪食べ物の たなは 毎日 かわるよ。 パンや くだもの、 おかしも あるの。 鉱山の おともに 1つ どう？'],['point','ノラさんの お店で 食べ物が 買えるよ。 持ち帰って あとで 食べたり、 プレゼントしたり できるの']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
- ['x_hpChip',2,()=>{try{return MINE.rec().dives>0&&!FD.chipTap?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{try{CG.open();setTimeout(()=>MINE.open(),60)}catch(e){}}]],
+ ['x_hpChip',2,()=>{try{return MINE.rec().dives>0&&!FD.chipTap?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]],
  ['x_fdNew',3,()=>!FD.v?{}:null,()=>['🍽️ 食堂を のぞく',open]],
  ['x_fdTired',3,()=>{const h=hp();try{return h<30&&MINE.rec().dives>0?{n:h}:null}catch(e){return null}},()=>['🍽️ 食堂へ',open]],
  ['x_fdMenu',2,()=>{if(!FD.v)return null;const M=menu();return {b:BANDS[M.b][1],d:M.sp.n}},()=>['🍽️ お品書きを 見る',open]],
@@ -596,7 +596,7 @@ function chipUpd(){if(!chip)return;const h=hp(),p=Math.round(h/MAX*100);
 function chipPop(){let pop=$('hpPop');if(pop){pop.remove();return}
   const h=hp(),k=h>=MAX?'hp_full':h<=0?'hp_zero':h<20?'hp_low':h<50?'hp_mid':'hp_high';
   const [ex,tx]=ML(k,{h,m:nextMin(),f:fullMin()});
-  const has=count()>0,btn=h>=MAX?['⛏️ 鉱山へ',()=>{try{CG.open();setTimeout(()=>MINE.open(),60)}catch(e){}}]
+  const has=count()>0,btn=h>=MAX?['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]
     :has?['🍪 食べる',()=>eatPick(H.home)]:h<50?['🍽️ 食堂へ',open]:null;
   pop=document.createElement('div');pop.id='hpPop';
   pop.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>${btn?`<button>${btn[0]}</button>`:''}`;

@@ -432,3 +432,6 @@ button,[role="button"]{-webkit-touch-callout:none}
 /* Gemini の 外の 絵（game/cg.js hut） */
 #cgHut .cgImg{display:block;width:100%;height:auto;image-rendering:auto}
 #cgHut .cgGlow .cgImg{filter:brightness(.72) saturate(.9)}
+/* 12/5 浜辺の 鉱山の 入口（絵は scene.js mineDraw、 ここは 見えない ボタン） */
+#mineGate{position:absolute;z-index:1;pointer-events:auto;padding:0;margin:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mineGate.off{pointer-events:none}
