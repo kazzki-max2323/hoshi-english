@@ -38,6 +38,7 @@
 .cglv{font-size:max(7px,9cqw);font-weight:800;padding:0 4cqw;border-radius:99px;background:var(--lc);color:#1d1a2e;text-shadow:none}
 .cgart{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
 .cgm{font-size:44cqw;line-height:1;filter:drop-shadow(0 3cqw 2cqw rgba(0,0,0,.35))}
+.cgpic{width:56cqw;height:56cqw;object-fit:contain;font-size:0;image-rendering:auto}
 .cgs{position:absolute;right:9cqw;bottom:0;font-size:22cqw;line-height:1;filter:drop-shadow(0 1cqw 1cqw rgba(0,0,0,.4));transform:rotate(8deg)}
 .cgn{text-align:center;line-height:1.1;padding:0 4cqw}
 .cgn b{display:block;font-family:"Libre Baskerville",Georgia,serif;font-size:max(8px,12cqw);overflow-wrap:anywhere}
@@ -431,3 +432,6 @@ button,[role="button"]{-webkit-touch-callout:none}
 /* Gemini の 外の 絵（game/cg.js hut） */
 #cgHut .cgImg{display:block;width:100%;height:auto;image-rendering:auto}
 #cgHut .cgGlow .cgImg{filter:brightness(.72) saturate(.9)}
+/* 12/5 浜辺の 鉱山の 入口（絵は scene.js mineDraw、 ここは 見えない ボタン） */
+#mineGate{position:absolute;z-index:1;pointer-events:auto;padding:0;margin:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mineGate.off{pointer-events:none}

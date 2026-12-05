@@ -36,7 +36,7 @@ Object.assign(MINE_TOOLS,{
   q:["Does it really work?","ほんとに きくの？","Pip has one on his perch. Pip has never seen a ghost!","ピップの とまり木にも 1つ ついてるの。 ピップは おばけを 見たこと ないわ！"],
   f:["Can it help me on my test?","テストにも きく？","It keeps ghosts away. Not bad grades!","おばけは 遠ざけるわ。 わるい 点数は むりよ！","Study! Study!"],
   e:["Keep it with you after midnight.","夜中の 12時を すぎたら もっていてね。"]},
- candle:{lv:'jh',ico:'🕯️',n:'ろうそく',en:'candle',p:30,ef:'candle',hr:1,v:10,s:'鉱山で 10回 ふしぎな ことが 起きやすい・お店で 夜に ともせる',
+ candle:{lv:'jh',ico:'🕯️',n:'ろうそく',en:'candle',p:30,ef:'candle',hr:1,v:10,s:'深夜の お店で ともすと ふしぎな ことが 起きる',
   d:["This is a white candle. People say strange things happen around its flame.","これは 白い ろうそく。 炎の まわりで ふしぎな ことが 起きるって 言われてるの。"],
   q:["What kind of strange things?","どんな ふしぎな こと？","Light it in the mine, or in the shop at night, and you'll see. I'd rather not say.","鉱山か、 夜の お店で ともせば わかるわ。 わたしの 口からは ちょっとね。"],
   f:["Can I put it on a birthday cake?","誕生日ケーキに さしても いい？","You could… but I wouldn't make a wish on it.","さしても いいけど… これで 願いごとは しないほうが いいわ。","Spooky! Spooky!"],
@@ -248,7 +248,7 @@ function book(back){back=back||(()=>SHOP.open());try{speechSynthesis.cancel()}ca
     <details class="mfold"><summary>⛏️ 鉱山の できごと <small>${ms.length}/${HR_MINE.length}</small></summary><div class="hrmine">${HR_MINE.map(x=>R.mine[x.id]?`<span title="${esc(x.n)}">${x.ico} ${esc(x.n)}</span>`:'<span class="no">？ ？？？</span>').join('')}</div><p class="note">深夜に 鉱山で ほると たまに。 🕯️ ろうそくで 出やすく なるよ</p></details>
     <details class="mfold"><summary>📷 心霊写真 <small>${R.ph.length}まい</small></summary>${R.ph.length?`<div class="hrphs">${R.ph.slice().reverse().map(photoCard).join('')}</div>`:'<p class="note">📷 使いきりカメラを もって 深夜の お店の 会話を おえると とれるよ</p>'}</details>
     <details class="mfold"><summary>📜 夜と おばけの 英語うんちく <small>${unl}/${HR_UNK.length}</small></summary><div class="hrunk">${HR_UNK.map((u,i)=>i<unl?`<details><summary>${esc(u[0])}</summary><p class="en">${esc(u[1])} <button class="ksay" data-u="${i}">🔊</button></p><p class="ja">${esc(u[2])}</p></details>`:'<p class="no">？ ？？？</p>').join('')}</div><p class="note">ふしぎな できごとに 会うたびに ふえるよ</p></details>
-    <details class="mfold"><summary>🛒 夜の 道具</summary><div class="hrtools">${tools.map(t=>`<div><span>${t.ico}</span><b>${esc(t.n)} <small>${tN(t.id)?`×${tN(t.id)}`:''}</small></b><small>${esc(t.s)}</small></div>`).join('')}</div><p class="note">ながれぎ雑貨店の ⛏️ 鉱山の たなで 英語で 買えるよ</p></details>
+    <details class="mfold"><summary>🛒 夜の 道具</summary><div class="hrtools">${tools.map(t=>`<div><span>${t.ico}</span><b>${esc(t.n)} <small>${tN(t.id)?`×${tN(t.id)}`:''}</small></b><small>${esc(t.s)}</small></div>`).join('')}</div><p class="note">ながれぎ雑貨店の 🧺雑貨の たなの 下「🌙 夜の 道具」で 買えるよ</p></details>
   </section>`);
   $('hrbx').onclick=()=>{sf('back');back()};
   const c=$('hrctr');if(c)c.onclick=()=>{sf('step');SHOP.counter()};

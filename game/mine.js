@@ -39,7 +39,7 @@ function takeTool(id){if(!toolN(id))return false;TL()[id]--;if(TL()[id]<=0)delet
 /* rows for the 🎒 もちもの screen (game/zakka.js bag()) */
 function bagRows(row){const L=toolList();if(!L.length)return [];
   return L.map(t=>row(t.ico,`${esc(t.n)} <small>×${toolN(t.id)}</small>`,`${t.hr?'🌙':'⛏️ 鉱山で つかう・'}${esc(t.s)}`,'<button data-mine="1">⛏️ 鉱山へ</button>'))}
-const goMine=()=>{try{CG.open();setTimeout(open,60)}catch(e){}};   // 11/15 に 3倍 → 11/16 に 下げて 元の 約1.7倍（平均 2.9→8.5→約5まい/回）。 宝カードは 鉱山だけなので 少し 多め
+const goMine=()=>{try{open()}catch(e){}};   // 11/15 に 3倍 → 11/16 に 下げて 元の 約1.7倍（平均 2.9→8.5→約5まい/回）。 宝カードは 鉱山だけなので 少し 多め
 
 /* ================================================================ 練習の 形（カードごとに ほった 回数で すすむ） */
 const QN={mean:'いみは？',rev:'英語で いうと？',listen:'聞こえた ことばは？',spell:'正しい つづりは？',scramble:'つづりを ならべて',miss:'ぬけた 文字は？',fill:'あなうめ',type:'つづりを 書こう',dict:'聞こえた 単語を 書こう'};
@@ -642,8 +642,8 @@ Object.assign(MINA_LINES,{
  x_mnType:[['think','鉱山の 「つづりを 書く」は むずかしい？ ヒントで さいしょの 字が わかるよ'],['smile','聞いて 書けたら、 もう その 単語は きみの もの']]
 });
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
- ['x_mnType',1,()=>{try{return SHOP.rec().met&&MN().dives>0?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{CG.open();setTimeout(open,60)}]],
- ['x_mnTool',1,()=>{try{return MN().dives>1&&!MN().toolBuy&&!toolList().length&&window.ZAKKA?{}:null}catch(e){return null}},()=>['🏚️ 雑貨屋へ',()=>ZAKKA.open('tool')]]);
+ ['x_mnType',1,()=>{try{return SHOP.rec().met&&MN().dives>0?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{open()}]],
+ ['x_mnTool',1,()=>{try{return null/* 12/5 ⛏️ 鉱山たなは なくした */}catch(e){return null}},()=>['🏚️ 雑貨屋へ',()=>ZAKKA.open('tool')]]);
 
 window.MINE={pick:pickFloor,need:needOf,takeTool,open,rec:MN,course,addTool,toolN,toolList,bagRows,goMine,tools:MINE_TOOLS,floor:()=>D?D.floor:0};
 })();
