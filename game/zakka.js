@@ -61,8 +61,8 @@ function lineup(){const ph=phNow(),dk=shelfDay()+':'+ph;
   /* 🥪 食べ物は 日替わり（8品）。 おにぎりは いつも ある */
   const fd=Object.keys(GD.food||{}).map(id=>good('food',id)).filter(Boolean),fdk='f:'+shelfDay();
   const food=[...fd.filter(it=>it.always),...pickShelf(fd.filter(it=>!it.always),8,it=>rnd(fdk+it.id))];
-  /* ⛏️ 鉱山の 道具は いつも ぜんぶ ある */
-  const tool=Object.keys(GD.tool||{}).map(id=>good('tool',id)).filter(Boolean).sort((a,b)=>a.p-b.p);
+  /* 12/5 ⛏️ 鉱山の たなは なくした（いまの 鉱山では つかわない）。 🌙 夜の 道具（お守り・ろうそく・カメラ）だけ 🧺雑貨の たなの 下に のこす */
+  const tool=Object.keys(GD.tool||{}).map(id=>good('tool',id)).filter(it=>it&&it.hr).sort((a,b)=>a.p-b.p);
   return {radio,music,event,food,tool,ph}}
 /* real minutes until the shelf changes (one beach day = three real hours) */
 function nextMin(){let h=12;try{h=GH()}catch(e){}let best=24;PHASES.forEach(p=>{const d=(p[0]-h+24)%24;if(d>0&&d<best)best=d});return Math.max(1,Math.ceil(best*7.5))}
@@ -200,7 +200,7 @@ function greet(){
      [`The special spot is empty now. You got the only ${w}!`,`とくべつの たなは もう からっぽ。 たった 1つの ${n}は あなたの ものよ！`],
      [`I'll keep my eyes open for the next special thing. Come back in a few days!`,`つぎの めずらしい 品も さがしておくわね。 また 数日したら 来てね！`])}
    g.push(["The shelf is different every day. Let's see what came in today!","たなは 毎日 ちがうの。 きょうは なにが 入ったかしら！"]);
-   if(window.MINE)g.push(["Going down to the mine? A lamp and a helmet are always a good idea.","鉱山に 行くの？ ランプと ヘルメットが あると あんしんよ。"]);
+   if(window.DUNGEON)g.push(["Going down to the mine? Take some food with you. An empty stomach is a miner's worst enemy.","鉱山に 行くの？ 食べ物を もっていってね。 からっぽの おなかは 鉱夫の いちばんの 敵よ。"]);
    {const f=(lineup().food||[]).filter(x=>!x.always);if(f.length){const x=pickL(f);g.push([`Hungry? The food shelf has ${/s$/.test(x.en)?'some':/^[aeiou]/i.test(x.en)?'an':'a'} ${x.en} today. Take it home for later!`,`おなか すいてる？ きょうは 食べ物の たなに ${x.n}が あるわ。 持ち帰って あとで どうぞ！`])}}
    const d=T.day.filter(i=>i.k==='gift');if(d.length){const x=pickL(d);g.push([`A ${x.w} came in today. Someone on the beach might like it.`,`きょうは ${x.n}が 入ったの。 浜辺の だれかが よろこぶかも。`])}}
   if(ZD.gift.length)g.push(["Did you give your present yet? I'm sure they'll love it.","プレゼント、 もう わたした？ きっと よろこぶわ。"]);
@@ -223,18 +223,18 @@ function bindLine(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick
 const endsAll=()=>Object.values(SC).reduce((a,s)=>a+Object.values(s.nodes).filter(n=>n.end).length,0);
 const endsN=()=>Object.keys(ZD.end).length;
 const phN=()=>Object.keys(ZD.ph).filter(k=>PH[k]).length;
-const bagN=()=>(window.FOOD?FOOD.count():0)+ownBooks().length+ZD.pc.length+ZD.fortN+ZD.gift.length+(ZD.own.note?1:0)+(ZD.own.crystal?1:0)+(ZD.own.moonmap?1:0)+(ZD.own.g_ring?1:0)+(window.ADV&&ADV.has()?1:0)+(window.MINE?MINE.toolList().reduce((a,t)=>a+MINE.toolN(t.id),0):0);
+const bagN=()=>(window.FOOD?FOOD.count():0)+ownBooks().length+ZD.pc.length+ZD.fortN+ZD.gift.length+(ZD.own.note?1:0)+(ZD.own.crystal?1:0)+(ZD.own.moonmap?1:0)+(ZD.own.g_ring?1:0)+(window.ADV&&ADV.has()?1:0)+(window.MINE?MINE.toolList().filter(t=>t.hr).reduce((a,t)=>a+MINE.toolN(t.id),0):0);
 
-function open(tab){if(!ZD.v){ZD.v=1;save();if(tab)tabNow=tab;return play('hello')}
+function open(tab){if(tab==='tool'){tab='zakka';nightOpen=true}if(!ZD.v){ZD.v=1;save();if(tab)tabNow=tab;return play('hello')}
   ZD.v++;save();shop(tab)}
-let tabNow='zakka',jukeOpen=false;
-const TABS=[['zakka','🧺','雑貨'],['food','🥪','食べ物'],['tool','⛏️','鉱山'],['radio','📻','ラジオ'],['music','🎵','レコード']];  /* 🎆 イベントは お祭りの 掲示板の 寄付に うつした（game/fest.js） */
+let tabNow='zakka',jukeOpen=false,nightOpen=false;
+const TABS=[['zakka','🧺','雑貨'],['food','🥪','食べ物'],['radio','📻','ラジオ'],['music','🎵','レコード']];  /* 🎆 イベントは お祭りの 掲示板の 寄付に うつした（game/fest.js） */
 /* 📻 / 🎵 / 🎆 tabs: the goods, each with its 小・中・高 mark */
 function goodsShelf(kind){const L=lineup(),list=L[kind]||[];
-  const tile=it=>{const own=gOwned(it),fn=it.kind==='food'&&window.FOOD?(FOOD.rec().bag[it.id]||0):it.kind==='tool'&&window.MINE?MINE.toolN(it.id):0;return `<button class="zkit zkg ${own?'own':''}" data-g="${it.kind}:${it.id}"><i class="zlv zlv-${it.lv}">${GLV[it.lv]}</i>${fn?`<i class="zkfn">🎒${fn}</i>`:''}<span class="zi">${it.ico}</span><span class="zn">${esc(it.n)}</span><span class="zp">${own?'✓ もってる':it.p?'🪙'+it.p.toLocaleString():'むりょう'}</span>${it.kind==='food'?`<span class="zkhp">❤+${it.hp}</span>`:''}${it.kind==='tool'?`<span class="zkhp zktl">${esc(it.s)}</span>`:''}</button>`};
+  const tile=it=>{const own=gOwned(it),fn=it.kind==='food'&&window.FOOD?(FOOD.rec().bag[it.id]||0):it.kind==='tool'&&window.MINE?MINE.toolN(it.id):0;return `<button class="zkit zkg ${own?'own':''}" data-g="${it.kind}:${it.id}"><i class="zlv zlv-${it.lv}">${GLV[it.lv]}</i>${fn?`<i class="zkfn">🎒${fn}</i>`:''}<span class="zi">${it.ico}</span><span class="zn">${esc(it.n)}</span><span class="zp">${own?'✓ もってる':it.p?'🪙'+it.p.toLocaleString():'むりょう'}</span>${it.kind==='food'&&window.FOOD?`<span class="zkhp">${FOOD.fxTxt(it)}</span>`:''}${it.kind==='tool'?`<span class="zkhp zktl">${esc(it.s)}</span>`:''}</button>`};
   let h=list.length?`<div class="zkshelf zkgs zkgs-${kind}">${list.map(tile).join('')}</div>`:`<p class="note">${kind==='music'?'🎵 レコードは ぜんぶ もってるよ！':'いまは なにも ないみたい'}</p>`;
-  if(kind==='food')h+=`<p class="note zkrot">🔄 食べ物は 毎日 入れかわるよ ・ 持ち帰り用。 🎒 もちものから 食べたり、 プレゼントしたり できる${window.FOOD?`<br>🍙 おなか ${FOOD.hp()}/${FOOD.MAX}`:''}</p>`;
-  else if(kind==='tool')h+=`<p class="note zkrot">⛏️ 単語の 鉱山で つかう 道具だよ。 🔦⛑️🔍 は ほっている とちゅうに 🎒 から、 🪵🔋🗺️ は 🏕️ 休憩所で、 📒 は お話の ときに 自動で（1回 つかうと なくなる）${list.some(it=>it.hr)?'<br>🌙 の 品は 深夜（0〜4時）の ふしぎな できごとに つかうよ':''}</p>`;
+  if(kind==='food')h+=`<p class="note zkrot">🔄 食べ物は 毎日 入れかわるよ ・ 持ち帰り用。 🍙 おなかが もどる${window.FOOD?`（いま ${FOOD.hp()}/${FOOD.MAX}）`:''}<br>⛏️ 鉱山には 3つまで もっていける。 あまい物・くだものは 鉱山で ❤HPも もどる</p>`;
+  else if(kind==='tool')h+=`<p class="note zkrot">🌙 深夜（0〜4時）の お店の ふしぎな できごとに つかう 品だよ</p>`;
   else if(kind!=='radio')h+=`<p class="note zkrot">🔄 あと やく${nextMin()}分で たなが 入れかわるよ</p>`;
   if(kind==='music'){const mine=ST.music.filter(id=>typeof TRACKS!=='undefined'&&TRACKS[id]);
     {const nid=bgmSong(),ng=nid&&good('music',nid);if(ng){const own=gOwned(ng),pv=H.playing&&H.playing!==H.bgmOn;
@@ -242,7 +242,7 @@ function goodsShelf(kind){const L=lineup(),list=L[kind]||[];
     if(mine.length)h+=`<details class="mfold zkjuke" ${jukeOpen?'open':''}><summary>🎵 もってる 曲 ${mine.length}</summary><p class="note">試聴できるよ。 カードショップの BGMにも なるよ</p><div class="zkbag">${mine.map(id=>{const m=CATALOG.music.find(x=>x[0]===id)||[id,0,'🎵'],on=H.playing===id&&H.bgmOn!==id;
       return `<div class="ritem zkbi ${on?'has':''}"><span class="ri">${m[2]}</span><span class="rn"><b>${esc(trackShort(id))}</b>${on?'<small>🎵 試聴中</small>':''}</span><span class="rbtn"><button class="play ${on?'on':''}" data-pl="${id}">${on?'■ とめる':'▶ 試聴'}</button>${GD.music[id]?`<button class="sub" data-sm="${id}">売る</button>`:''}</span></div>`}).join('')}</div></details>`}
   return h}
-function shop(tab){hush();pvDone(false);if(typeof tab==='string'&&TABS.some(t=>t[0]===tab))tabNow=tab;const [en,ja]=greet(),TD=today();
+function shop(tab){hush();pvDone(false);if(tab==='tool'){tab='zakka';nightOpen=true}if(typeof tab==='string'&&TABS.some(t=>t[0]===tab))tabNow=tab;const [en,ja]=greet(),TD=today();
   if(TD.rare&&tabNow==='zakka'&&!(ZD.rareSeen||{})[TD.rare.id]){ZD.rareSeen=Object.assign(ZD.rareSeen||{},{[TD.rare.id]:1});save()}
   const tile=it=>{const own=UNIQ.includes(it.k)?ZD.own[it.id]:0,out=it.k==='pc'&&pcDone(),held=ZD.hold===it.id;
     return `<button class="zkit ${own?'own':''} ${out?'out':''}" data-i="${it.id}"><span class="zi">${it.ico}</span><span class="zn">${esc(it.n.replace(/^絵本/,''))}</span><span class="zp">${own?'✓ もってる':out?'うりきれ':held?'🔖 とりおき':'🪙'+it.p}</span></button>`};
@@ -252,7 +252,8 @@ function shop(tab){hush();pvDone(false);if(typeof tab==='string'&&TABS.some(t=>t
     <div class="seg tabs zktabs">${TABS.map(([k,i,n])=>`<button data-zt="${k}" class="${tabNow===k?'on':''}"><span>${i}</span>${n}</button>`).join('')}</div>
     ${tabNow==='zakka'?`${TD.rare?`<div class="zkrare"><small>✨ きょうだけの めずらしい 品</small><div>${tile(TD.rare)}</div></div>`:TD.sold?`<div class="zkrare sold"><small>✨ きょうだけの めずらしい 品 ・ あなたが 買ったよ</small><div><span class="zkit out"><span class="zi">${TD.sold.ico}</span><span class="zn">${esc(TD.sold.n.replace(/^(幻の )?絵本/,''))}</span><span class="zp">うりきれ</span></span></div></div>`:''}<div class="zkshelf">${[...TD.day,...TD.fixed].map(tile).join('')}</div>
     <p class="note zkrot">🔄 あしたは べつの 品物が ならぶよ${ownBooks().length?'　<small>📖 買った 絵本は 🎒 もちもの に あるよ</small>':''}</p>
-    <div class="zkcase"><small>🔒 ガラスケース</small><div>${IT.filter(i=>i.lux&&loveOk(i)).map(tile).join('')}</div></div>`:goodsShelf(tabNow)}
+    <div class="zkcase"><small>🔒 ガラスケース</small><div>${IT.filter(i=>i.lux&&loveOk(i)).map(tile).join('')}</div></div>
+    ${lineup().tool.length?`<details class="mfold zknight" ${nightOpen?'open':''}><summary>🌙 夜の 道具</summary>${goodsShelf('tool')}</details>`:''}`:goodsShelf(tabNow)}
     <div class="row zkrow"><button id="zkrec" class="sub">💬 おすすめ</button><button id="zksell" class="sub">💰 売る</button><button id="zkret" class="sub" ${sellable().length?'':'disabled'}>↩️ 返品</button></div>
     <div class="row zkrow"><button id="zkbag" class="sub">🎒 もちもの ${bagN()?`<small>${bagN()}</small>`:''}</button>${ZD.own.note?'<button id="zknote" class="sub">📒 フレーズ手帳</button>':''}${window.UNK?'<button id="zkunk" class="sub">📜 うんちく</button>':''}</div>
     <details class="mfold"><summary>📊 きろく</summary><div class="zkrec"><span>🏁 見つけた エンド <b>${endsN()}/${endsAll()}</b></span><span>📒 言えた フレーズ <b>${phN()}/${PHK.length}</b></span><span>📮 絵はがき <b>${ZD.pc.length}/${PCS.length}</b></span><span>✨ 会えた めずらしい 品 <b>${Object.keys(ZD.rareSeen||{}).length}/${rareAll().length}</b></span>
@@ -365,7 +366,7 @@ function quick(kind,sid,init,x){hush();const it=init.it,buy=kind==='buy',p=buy?i
   $('zkqok').onclick=()=>{if(buy&&ST.coins<p){SFX.wrong();H.toast(`🪙 コインが たりないよ <small>あと ${p-ST.coins}まい</small>`);return}
     const act=buy?(it.kind?'gbuy':'buy'):({bot:'sellBottles',tg:'sellTg',gf:'sellGift',bk:'sell',g:'gsell',dg:'sellDg'})[init.pk];
     const R=deal1(act,Object.assign({},init,buy?{rcpt:1}:{sellP:p}));pvDone(!!(R.good&&R.good.kind==='music'));ZD.last=Date.now();save();quickDone(R,buy)}}
-const DG_SOLD=[["Oh, a mine item! The miners in town will want this.","あら、 鉱山の 品ね！ 町の 鉱夫さんたちが ほしがるわ。"],["Straight from the deep mine? Thank you, dear.","深い 鉱山から とってきたの？ ありがとう。"],["I'll put this on the mining shelf. Here are your coins.","鉱山たなに ならべるわね。 はい、 コイン。"]];
+const DG_SOLD=[["Oh, a mine item! The miners in town will want this.","あら、 鉱山の 品ね！ 町の 鉱夫さんたちが ほしがるわ。"],["Straight from the deep mine? Thank you, dear.","深い 鉱山から とってきたの？ ありがとう。"],["I'll find a good home for this. Here are your coins.","いい 引きとり手を さがすわね。 はい、 コイン。"]];
 const DG_SOLD_SP=[["Oh my… Is this real? I've never seen one! Thank you!","まあ… これ 本物？ はじめて 見たわ！ ありがとう！"],["A legendary item! This goes in my glass case. Here, take these coins.","伝説の 品！ これは ガラスケース行きね。 はい、 コインを どうぞ。"],["Pip, look! A real treasure! …Don't touch it, Pip.","ピップ、 見て！ 本物の お宝よ！ …さわっちゃ だめ、 ピップ。"]];
 function quickDone(R,buy){const [en,ja]=R.dg?pickL(R.sp?DG_SOLD_SP:DG_SOLD):Z.pickV(buy?'q_done':'q_sold',Q_HI[buy?'done':'sold']),[res,more]=resOf(R,null),x=R.it||R.good;
   const uk=window.UNK&&R.dg?'dg:'+R.dg:window.UNK&&x&&buy?(R.it?R.it.id:({food:'f:',event:'ev:',music:'mu:',tool:'to:'}[R.good.kind]||'x:')+R.good.id):null,ut=uk&&UNK.get('zakka',uk),unew=!!ut&&UNK.hear('zakka',uk);
@@ -494,7 +495,6 @@ function resOf(R,N){let res='',more='';
   else if(R.good){res=`🛍️ ${R.good.ico} <b>${esc(R.good.n)}</b> を ${R.paid?`<b>${R.paid.toLocaleString()}まい</b>で 買った${R.paid<R.good.p?` <small>（${R.good.p-R.paid}まい おトク）</small>`:''}`:'もらった'}`;
     if(R.good.kind==='event')more+=`<button data-go="ev">🏖️ 浜辺で 見る</button>`;
     if(R.good.kind==='radio')more+=`<button data-go="beach">🏖️ 浜辺に おいた ラジオを 見る</button>`;
-    if(R.good.kind==='tool'&&window.MINE)more+=`<button data-go="mine">⛏️ 鉱山へ</button>`;
     if(R.good.kind==='food'){more+=`<button data-go="eat">😋 いま 食べる</button>`;if(window.GIFT)more+=`<button data-go="fgive" class="sub">🎁 だれかに あげる</button>`}}
   else if(R.gsold&&!R.got)res=`🤲 ${esc(R.sold)} を ノラさんに かえした`;
   else if(R.got)res=`💰 ${esc(R.sold)} を ${R.ret?'返して':'売って'} <b>${R.got}まい</b> もらった`;
