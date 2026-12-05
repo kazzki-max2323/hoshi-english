@@ -154,11 +154,22 @@ return I.k==='w'&&I.lv===stF});
     <div class="shf">${F.map(([k,n])=>`<button data-f="${k}" class="${stF===k?'on':''}">${n}</button>`).join('')}</div>
     <div class="shgrid">${shown.map(id=>{
       return `<div class="shcell" data-id="${esc(id)}">${C.face(id,{mini:1,n:stock(id)})}${onFloor(id)?`<u title="売り場にも ${onFloor(id)}まい">🏷️</u>`:''}</div>`}).join('')||'<p class="note">カードが ないよ</p>'}</div>
-    ${SH().floor.length?'<p class="note">🏷️ 売り場に ならべた カードは 売り場で 見てね（🏷️は 売り場にも ある しるし）</p>':''}
+    <p class="note">カードを タップ → 「🏷️ 売り場に ならべる」 で お店に 出せるよ${SH().floor.length?'（🏷️は 売り場にも ある しるし）':''}</p>
+    <button id="shtof" class="shtoc">🏷️ 売り場を 見る（${SH().floor.length}/${FLOOR_N}）</button>
     ${ids.length>shown.length?`<p class="note">ほか ${ids.length-shown.length}しゅるい（しぼりこんで 見てね）</p>`:''}</section>`);
   $('shb').onclick=()=>{sf('back');open()};
   H.panel.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{stF=b.dataset.f;sf('tap');store()});
-  H.panel.querySelectorAll('.shcell').forEach(c=>c.onclick=()=>{sf('card');C.detail(c.dataset.id,null,{from:'store'})})}
+  $('shtof').onclick=()=>{sf('step');floor()};
+  /* 12/5 倉庫の カードを タップ → くわしく 画面の 下に 「🏷️ 売り場に ならべる」（売り場は 10まいまで・ブック/ケースの ルールは free() の まま） */
+  H.panel.querySelectorAll('.shcell').forEach(c=>c.onclick=()=>{const id=c.dataset.id;sf('card');
+    C.detail(id,null,{from:'store',btns:[free(id)>0?[SH().floor.length>=FLOOR_N?`🏷️ 売り場に ならべる（いっぱい ${FLOOR_N}/${FLOOR_N}）`:'🏷️ 売り場に ならべる',()=>toFloorFromStore(id)]:null]})})}
+function toFloorFromStore(id){cleanFloor();const S=SH();
+  if(S.floor.length>=FLOOR_N){sf('back');H.toast(`🏷️ 売り場が いっぱい（${FLOOR_N}まい）<small>売り場で 1まい 下げてから ならべてね</small>`,2600);return store()}
+  if(free(id)<1){H.toast('ならべられる カードが ないよ');return store()}
+  S.floor.push(id);save();sf('card');const I=C.info(id);
+  H.toast(`🏷️ 「${esc(cnm(I))}」を 売り場に ならべたよ<small>売り場 ${S.floor.length}/${FLOOR_N}</small>`,2000);
+  try{if(!S.stF1){S.stF1=1;save();if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()){const [ex,tx]=ML('sh_storeShelf',{w:cnm(I)});if(tx)setTimeout(()=>MINA.say('m',ex,tx,6000),900)}}}catch(e){}
+  store()}
 
 /* ================================================================ 🏷️ the sales floor */
 function floor(){cleanFloor();const S=SH();
