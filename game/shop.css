@@ -653,3 +653,16 @@
 .dgboxb{display:block;width:100%;margin:6px 0}
 .dgshop .dgiv1{flex-basis:46%}
 body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacity .2s}
+/* 12/5 🎣 単語つり */
+.dgfish .dgpond{position:relative;height:90px;border-radius:50%;margin:4px auto 6px;width:80%;background:radial-gradient(ellipse at 50% 40%,#3a8ad0,#14406e 70%,#0a2440);box-shadow:inset 0 4px 14px #0008}
+.dgfish .dgfloat{position:absolute;left:50%;top:30%;font-size:1.6rem;transform:translate(-50%,-50%);transition:top .4s}
+.dgfish .dgpond.cast .dgfloat{top:45%;animation:dmfloat 1.6s ease-in-out infinite}
+.dgfish .dgpond.bite .dgfloat{animation:dmshake .25s infinite}
+.dgfish .dgfishx{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:1.8rem}
+.dgfq{min-height:120px}
+.dgfq .dgsign{font-size:1.3rem;margin:4px 0}
+.dgfch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dgfch button{min-height:40px;font-size:.9rem}
+.dgtbar{display:inline-block;width:80px;height:6px;background:#0006;border-radius:3px;overflow:hidden;vertical-align:middle;margin-left:6px}
+.dgtbar i{display:block;height:100%;background:#ffd24a;animation:dgtb 7s linear forwards}
+@keyframes dgtb{from{width:100%}to{width:0}}
