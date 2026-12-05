@@ -323,13 +323,18 @@ function bubbleQ(q,from,to,label,kind,lv,cb){const wrap=document.querySelector('
   /* 答えの 置き場所: 2ひきの まわり（上の 単語と かさならない ように 下がわ 中心） */
   /* 2ひきの 足もとに 2×2（かさならない・キャラを かくさない）。下が たりなければ 上へ */
   const bs=[...L.querySelectorAll('.dmch')],h=Math.max(...bs.map(e=>e.offsetHeight||30)),gap=7;
-  let y0=Math.max(a.y,b.y)+T*.55;if(y0+h*2+gap>oy+Hh-2)y0=Math.min(a.y,b.y)-T*.55-h*2-gap;y0=cl(y0,oy+2,oy+Hh-h*2-gap-2);
-  if(q.wide){/* 長い 答え: 1列に たてに ならべる */let y=Math.max(a.y,b.y)+T*.55;const tot=bs.reduce((t,e)=>t+e.offsetHeight+5,0);if(y+tot>oy+Hh-2)y=Math.max(oy+2,oy+Hh-2-tot);
+  /* 12/5 ユーザー「文字が被ってる」: 上の 単語の ふだと かさならない 高さを 順に さがす（足もと→頭の上→ふだの すぐ下→地図の 下はし） */
+  const wd0=L.querySelector('.dmword'),wR=wd0?{t:wd0.offsetTop-wd0.offsetHeight,b:wd0.offsetTop+8}:{t:-1,b:-1},gh=h*2+gap,lo=oy+2,hi=oy+Hh-gh-2;
+  const hitW=y=>y<wR.b+4&&y+gh>wR.t-4;
+  let y0=[Math.max(a.y,b.y)+T*.55,Math.min(a.y,b.y)-T*.55-gh,wR.b+6,hi].map(y=>cl(y,lo,hi)).find(y=>!hitW(y));
+  if(y0==null){y0=hi;if(wd0&&hitW(y0))wd0.style.top=Math.max(oy+2+wd0.offsetHeight,y0-10)+'px'}
+  if(q.wide){/* 長い 答え: 1列に たてに ならべる */const tot=bs.reduce((t,e)=>t+e.offsetHeight+5,0),hi2=Math.max(oy+2,oy+Hh-2-tot),hw=y=>y<wR.b+4&&y+tot>wR.t-4;let y=[Math.max(a.y,b.y)+T*.55,wR.b+6,hi2].map(v=>cl(v,oy+2,hi2)).find(v=>!hw(v));if(y==null){y=hi2;if(wd0&&hw(y))wd0.style.top=Math.max(oy+2+wd0.offsetHeight,y-10)+'px'}
     bs.forEach(e=>{const w=e.offsetWidth;e.style.left=cl(mx-w/2,ox+2,ox+W-w-2)+'px';e.style.top=y+'px';y+=e.offsetHeight+5})}else{
-  const ord=[0,1,2,3].sort(()=>Math.random()-.5);
-  bs.forEach((e,i)=>{const k=ord[i],w=e.offsetWidth||80,c=k%2,r=k>>1,j=(Math.random()-.5)*10;
-    const x=c?mx+gap/2+j+(r?T*.25:0):mx-gap/2-w+j-(r?0:T*.25);
-    e.style.left=cl(x,ox+2,ox+W-w-2)+'px';e.style.top=(y0+r*(h+gap))+'px'});}
+  const ord=[0,1,2,3].sort(()=>Math.random()-.5),cell=[];bs.forEach((e,i)=>cell[ord[i]]=e);
+  /* 2つずつ 横に。 左右が かさならない ように ならべ、 はみだしたら 行ごと ずらす */
+  for(let r=0;r<2;r++){const L0=cell[r*2],R0=cell[r*2+1];if(!L0||!R0)continue;const wl=L0.offsetWidth||80,wr=R0.offsetWidth||80,j=(Math.random()-.5)*10,sh=r?T*.25:-T*.25;
+    let xl=mx-gap/2-wl+j+sh,xr=xl+wl+gap;if(xl<ox+2){xr+=ox+2-xl;xl=ox+2}if(xr+wr>ox+W-2){const d=xr+wr-(ox+W-2);xl=Math.max(ox+2,xl-d);xr=xl+wl+gap}
+    L0.style.left=xl+'px';R0.style.left=xr+'px';L0.style.top=R0.style.top=(y0+r*(h+gap))+'px'}}
   if(kind==='atk'||q.sayFirst)try{H.say(q.say[0],q.say[1])}catch(e){}
   let over=false;
   L.querySelectorAll('.dmch').forEach(e=>e.onclick=()=>{if(over)return;over=true;const i=+e.dataset.i,ok=i===q.ans;
