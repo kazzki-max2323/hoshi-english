@@ -66,7 +66,8 @@ const nearFloor=(M,x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(w
 
 /* ---------------------------------------------------------------- うごく */
 let busy=false,auto=null;
-function step(dx,dy){if(!S||busy)return;const M=S.M;M.fd=[dx,dy];if(dx<0)M.flip=1;else if(dx>0)M.flip=0;
+function step(dx,dy){if(!S||busy)return;const M=S.M;
+  /* 12/5 😵 こんらん: 半分は 思った 方へ 行けない */if(S.h.conf&&S.h.conf()&&Math.random()<.5){const r=[[1,0],[-1,0],[0,1],[0,-1]][R(4)];dx=r[0];dy=r[1]}M.fd=[dx,dy];if(dx<0)M.flip=1;else if(dx>0)M.flip=0;
   const nx=M.px+dx,ny=M.py+dy;
   const m=monAt(M,nx,ny);if(m){stopAuto();return attack(m)}
   if(!walk(M,nx,ny)){bump();stopAuto();return}
@@ -83,20 +84,36 @@ function step(dx,dy){if(!S||busy)return;const M=S.M;M.fd=[dx,dy];if(dx<0)M.flip=
 function attack(m){if(!S)return;busy=true;stopAuto();m.awake=true;m.deep=0;const M=S.M;M.fd=[Math.sign(m.x-M.px),Math.sign(m.y-M.py)];if(m.x<M.px)M.flip=1;else if(m.x>M.px)M.flip=0;S.swing=Date.now();S.sw=[Math.sign(m.x-M.px),Math.sign(m.y-M.py)];draw();
   S.h.attack(m,()=>{if(!S)return;if(m.hp<=0){m.dead=Date.now();setTimeout(()=>{if(S){S.M.ents=S.M.ents.filter(e=>e!==m);draw()}},500)}draw();monTurn()})}
 /* モンスターの 番: 起きていれば 1歩 ちかづく。 となりに いれば こうげき（S.h.defend を 1ぴきずつ） */
-function monTurn(){if(!S)return;const M=S.M,hits=[];busy=true;
-  for(const e of M.ents){if(e.k!=='mon'||e.hp<=0)continue;
-    const d=Math.abs(e.x-M.px)+Math.abs(e.y-M.py);
-    if(!e.awake){if(e.deep||(S.h.quiet&&S.h.quiet()&&d>1))continue;if(isVis(M,e.x,e.y)&&(d<=2||Math.random()<.25))e.awake=true;continue}
+function monTurn(again){if(!S)return;const M=S.M,hits=[],H=S.h;busy=true;
+  /* 12/5 ⚡ばいそく: 2回に 1回 モンスターは うごかない ／ 🐢どんそく: モンスターが 2回 うごく */
+  const sp=H.speed?H.speed():null;if(!again&&H.turn)H.turn();
+  if(sp==='fast'&&!again&&(S.tk=(S.tk||0)+1)%2){busy=false;draw();return}
+  const twice=sp==='slow'&&!again;
+  const inb=(x,y)=>x>0&&y>0&&x<MW-1&&y<MH-1;
+  const free=(e,x,y)=>(e.tr==='wall'?inb(x,y):walk(M,x,y))&&!monAt(M,x,y)&&!(x===M.px&&y===M.py)&&!thingAt(M,x,y);
+  const go1=(e)=>{const d=Math.abs(e.x-M.px)+Math.abs(e.y-M.py);
+    const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>free(e,x,y));
+    opts.sort((a,b)=>(Math.abs(a[0]-M.px)+Math.abs(a[1]-M.py))-(Math.abs(b[0]-M.px)+Math.abs(b[1]-M.py)));
+    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.mv={x:e.x,y:e.y,b:Date.now()};e.x=opts[0][0];e.y=opts[0][1]}};
+  for(const e of [...M.ents]){if(e.k!=='mon'||e.hp<=0)continue;
+    let d=Math.abs(e.x-M.px)+Math.abs(e.y-M.py);
+    if(!e.awake){if(e.deep||(H.quiet&&H.quiet()&&d>1))continue;if(isVis(M,e.x,e.y)&&(d<=2||Math.random()<.25))e.awake=true;continue}
     if(e.sleep>0){e.sleep--;continue}
+    /* 😵 こんらんした モンスターは ふらふら */
+    if(e.conf>0){e.conf--;const r=[[1,0],[-1,0],[0,1],[0,-1]][R(4)];if(free(e,e.x+r[0],e.y+r[1])){e.mv={x:e.x,y:e.y,b:Date.now()};e.x+=r[0];e.y+=r[1]}continue}
     if(d===1){hits.push(e);continue}
     if(d>9)continue;
-    const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>walk(M,x,y)&&!monAt(M,x,y)&&!(x===M.px&&y===M.py)&&!thingAt(M,x,y));
-    opts.sort((a,b)=>(Math.abs(a[0]-M.px)+Math.abs(a[1]-M.py))-(Math.abs(b[0]-M.px)+Math.abs(b[1]-M.py)));
-    if(opts.length&&Math.abs(opts[0][0]-M.px)+Math.abs(opts[0][1]-M.py)<d&&Math.random()<.85){e.mv={x:e.x,y:e.y,b:Date.now()};e.x=opts[0][0];e.y=opts[0][1]}}
+    /* 📣 なかまを よぶ */
+    if(e.tr==='call'&&isVis(M,e.x,e.y)&&(e.calls||0)<2&&Math.random()<.14&&H.call){e.calls=(e.calls||0)+1;H.call(e);continue}
+    /* 🏹 まっすぐ ならぶと とおくから うつ */
+    if(e.tr==='shoot'&&d<=6&&(e.x===M.px||e.y===M.py)&&isVis(M,e.x,e.y)&&Math.random()<.45&&H.shot){const sx=Math.sign(M.px-e.x),sy=Math.sign(M.py-e.y);let x=e.x+sx,y=e.y+sy,ok=true;while(!(x===M.px&&y===M.py)){if(!walk(M,x,y)||monAt(M,x,y)){ok=false;break}x+=sx;y+=sy}if(ok){hits.push(Object.assign(Object.create(e),{_shot:1,_m:e}));continue}}
+    go1(e);if(e.fast>0){e.fast--;d=Math.abs(e.x-M.px)+Math.abs(e.y-M.py);if(d===1){hits.push(e);continue}go1(e)}}
   draw();if(hits.length)stopAuto();
-  const next=()=>{if(!S)return;const e=hits.shift();if(!e||e.hp<=0){if(e)return next();busy=false;draw();return}
-    setTimeout(()=>{if(!S)return;snd('tease');e.atkT=Date.now();draw();S.h.defend(e,next)},200)};
+  const fin=()=>{busy=false;draw();if(twice&&S)monTurn(true)};
+  const next=()=>{if(!S)return;const e=hits.shift();if(!e)return fin();const m=e._m||e;if(m.hp<=0||(!e._shot&&Math.abs(m.x-M.px)+Math.abs(m.y-M.py)!==1))return next();
+    setTimeout(()=>{if(!S)return;snd('tease');m.atkT=Date.now();draw();if(e._shot)H.shot(m,next);else H.defend(m,next)},200)};
   next()}
+function wait(){if(!S||busy)return;stopAuto();const M=S.M;M.turn++;S.h.moved&&S.h.moved();S.h.wait&&S.h.wait();draw();monTurn()}
 function bump(){if(!S)return;S.shake=Date.now();draw()}
 /* タップした マスへ 歩く（見えた 道だけ・モンスターは よける） */
 function goTo(tx,ty){const M=S.M;if(!M.seen[ty]||!M.seen[ty][tx]||!walk(M,tx,ty))return;
@@ -113,7 +130,7 @@ function mount(el,ctl,M,hooks){stopAuto();busy=false;
   size();
   c.addEventListener('click',e=>{if(!S)return;if(S.big){S.big=0;size();draw();return}const r=c.getBoundingClientRect(),T=S.T,[cx,cy]=cam();
     const tx=Math.floor((e.clientX-r.left)/T)+cx,ty=Math.floor((e.clientY-r.top)/T)+cy,M=S.M;
-    const dx=tx-M.px,dy=ty-M.py;if(Math.abs(dx)+Math.abs(dy)===1)return step(dx,dy);if(!dx&&!dy)return;goTo(tx,ty)});
+    const dx=tx-M.px,dy=ty-M.py;if(Math.abs(dx)+Math.abs(dy)===1)return step(dx,dy);if(!dx&&!dy)return wait();goTo(tx,ty)});
   /* 十字ボタン（おしっぱなしで 歩きつづける） */
   if(ctl){ctl.innerHTML=`<div class="dmpad"><button data-d="0,-1" aria-label="上">▲</button><button data-d="-1,0" aria-label="左">◀</button><button class="dmmap" aria-label="ぜんたい地図">🗺️</button><button data-d="1,0" aria-label="右">▶</button><button data-d="0,1" aria-label="下">▼</button></div>`;
     ctl.querySelectorAll('[data-d]').forEach(b=>{const [dx,dy]=b.dataset.d.split(',').map(Number);let tm=null,iv=null;
@@ -127,7 +144,7 @@ function mount(el,ctl,M,hooks){stopAuto();busy=false;
   size();const P=el.closest('#panel');if(P)P.scrollTop=0;
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);draw()}
 const onRs=()=>{if(S){size();draw()}};
-function key(e){if(!S||!S.c.isConnected)return;const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(K&&!document.querySelector('.dgov,.cgov')){e.preventDefault();step(...K)}}
+function key(e){if(!S||!S.c.isConnected)return;if((e.key===' '||e.key==='.')&&!document.querySelector('.dgov,.cgov')&&!busy){e.preventDefault();return wait()}const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(K&&!document.querySelector('.dgov,.cgov')){e.preventDefault();step(...K)}}
 /* 12/5 ユーザー「スクロールしない 画面に」: 地図の 行数（と マスの 大きさ）は #panel の 下の あきに 合わせる。 11行まで・7行より へるときは マスを 小さく */
 function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,d=Math.min(3,window.devicePixelRatio||1);let T=Math.floor(w/cols),rows;
   const put=()=>{S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d};
@@ -160,7 +177,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   /* 物 */
   M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;emo(e.ico,e.x,e.y,.7,isVis(M,e.x,e.y)?1:.55)});
   /* モンスター（見えている ときだけ）。 上に もっている ことば */
-  M.ents.forEach(e0=>{if(e0.k!=='mon'||!isVis(M,e0.x,e0.y))return;const [ix,iy]=lerpP(e0,e0.x,e0.y),e=Object.create(e0,{x:{value:ix},y:{value:iy}});const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
+  const blind=S.h.blind&&S.h.blind();M.ents.forEach(e0=>{if(e0.k!=='mon'||!isVis(M,e0.x,e0.y)||(blind&&!S.big&&Math.abs(e0.x-M.px)+Math.abs(e0.y-M.py)>1))return;const [ix,iy]=lerpP(e0,e0.x,e0.y),e=Object.create(e0,{x:{value:ix},y:{value:iy}});const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
     const now=Date.now(),fresh=e.atkT&&now-e.atkT<400,hit=e.hitT&&now-e.hitT<350,dead=e.dead?Math.min(1,(now-e.dead)/500):0;
     let ox=0;if(hit)ox=(S.t%2?.12:-.12);if(fresh){const dx=Math.sign(M.px-e.x),dy=Math.sign(M.py-e.y);ox+=dx*.25;g.save();g.translate(0,dy*.25*T)}
     g.save();g.translate(ox*T,0);emo(e.ico,e.x,e.y+bob/T,fresh?.95:.8,1-dead);if(hit){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect((e.x-cx+.1)*T,(e.y-cy+.1)*T,T*.8,T*.8);g.globalAlpha=1}g.restore();if(fresh)g.restore();

@@ -25,7 +25,11 @@ const HERBS={
  eye:{ja:'見とおしの 葉',s:'この 階が ぜんぶ 見える'},
  full:{ja:'まんぷく草',s:'🍙おなか +30'},
  fire:{ja:'ほのおの 葉',s:'前に ほのおを はく（モンスターに ダメージ）'},
- lvup:{ja:'レベルの 実',s:'レベルが 1 あがる'}};
+ lvup:{ja:'レベルの 実',s:'レベルが 1 あがる'},
+ conf:{ja:'まどわし草',s:'こんらんする（なげると モンスターが こんらん）'},
+ blind:{ja:'目つぶし草',s:'目が 見えなくなる（なげると モンスターが ふらふら）'},
+ speed:{ja:'すばやさの 草',s:'足が はやくなる（fast）'},
+ cure:{ja:'毒けし草',s:'どく・こんらん・目つぶし・どんそくが なおる'}};
 const SCROLLS={
  sleep:{en:'All monsters fall asleep.',ja:'すべての モンスターが ねむる',n:'ねむりの 巻物'},
  map:{en:'Show me the map of this floor.',ja:'この 階の 地図を 見せて',n:'地図の 巻物'},
@@ -35,7 +39,8 @@ const SCROLLS={
  know:{en:'Tell me the names of my things.',ja:'もちものの 名前を 教えて',n:'名前の 巻物'},
  warp:{en:'Take me to another room.',ja:'べつの 部屋へ つれていって',n:'ワープの 巻物'},
  blast:{en:'Hurt every monster in this room.',ja:'この 部屋の モンスター 全員に ダメージ',n:'ばくはの 巻物'},
- feast:{en:'Fill my stomach.',ja:'おなかを いっぱいに して',n:'ごちそうの 巻物'}};
+ feast:{en:'Fill my stomach.',ja:'おなかを いっぱいに して',n:'ごちそうの 巻物'},
+ uncurse:{en:'Remove the curse.',ja:'のろいを とりのぞいて',n:'おはらいの 巻物'}};
 const STAFFS={
  sleep:{v:'sleep',ja:'ねむる',n:'ねむりの 杖',s:'あたった モンスターが しばらく ねむる'},
  stop:{v:'stop',ja:'とまる',n:'とまれの 杖',s:'あたった モンスターが 長い あいだ 動かない'},
@@ -132,6 +137,7 @@ function walked(){const d=D();const M=d.map;
   if(M&&M.house&&!M.house.on&&M.rm[M.py]&&M.rm[M.py][M.px]===M.house.ri){M.house.on=1;M.ents.forEach(e=>{if(e.k==='mon'&&e.deep){e.deep=0;e.awake=true}});
     sf('mTrap');log('<b>モンスターハウス</b>だ！ 👾👾👾 みんな 起きた！');try{DMAP.draw()}catch(e){}tell('house')}
   if(ringOn('healthy')&&d.steps%3===0)K().setPhp(K().php()+1);
+  if(window.DGP&&DGP.sealOn('s','heal')&&d.steps%3===1)K().setPhp(K().php()+1);
   if(ringOn('hungry')&&d.steps%8===4){K().setHp(Math.max(1,K().hp()-1))}
   return false}
 
@@ -186,6 +192,10 @@ function herb(it){const d=D();takeOut(it);const was=known(it);know().herb[it.id]
    case 'eye':if(onMap())DMAP.reveal(true);say('この 階が ぜんぶ 見えた！');break;
    case 'full':K().setHp(Math.min(80,K().hp()+30));say('🍙 おなか +30');break;
    case 'lvup':say('');lvUp();break;
+   case 'conf':say('');window.DGP&&DGP.give('conf');break;
+   case 'blind':say('');window.DGP&&DGP.give('blind');break;
+   case 'speed':say('');window.DGP&&DGP.give('fast');break;
+   case 'cure':{const c=window.DGP?DGP.cure(true):0;say(c?'からだが すっきりした！ (You feel better.)':'… なにも おきない');break}
    case 'fire':{say('ほのおを はいた！');if(onMap()){const a=aim();if(a.r&&a.r.m){const m=a.r.m;return DMAP.shoot('🔥',a.r.x,a.r.y,()=>{dmg(m,12+d.floor,'#ffb060');log(`${mn(m)}に ほのお！`);done()})}}break}}
   if(d.fallen)return;done()}
 function read(it){const sc=SCROLLS[it.id],pool=Object.values(SCROLLS).map(x=>x.ja);
@@ -200,7 +210,8 @@ function read(it){const sc=SCROLLS[it.id],pool=Object.values(SCROLLS).map(x=>x.j
      case 'know':{inv().forEach(x=>{if(know()[x.c])know()[x.c][x.id]=1});log('📖 もちものの 名前が ぜんぶ わかった！');break}
      case 'warp':{const rs=M.rooms.filter(r=>M.rm[M.py][M.px]!==r.i);const r=pick(rs.length?rs:M.rooms);for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!DMAP.monAt(x,y)&&!DMAP.thingAt(x,y)&&!(x===M.sx&&y===M.sy)){DMAP.warp(x,y);break}}log('🌀 べつの 部屋に とんだ！');break}
      case 'blast':{const ri=M.rm[M.py][M.px];let c=0;M.ents.filter(e=>e.k==='mon'&&e.hp>0&&(ri>=0?M.rm[e.y][e.x]===ri:Math.abs(e.x-M.px)+Math.abs(e.y-M.py)<=3)).forEach(e=>{dmg(e,10+d.floor,'#ffb060');c++});log(c?`💥 ドカン！ ${c}ぴきに ダメージ`:'💥 ドカン！ … でも だれも いなかった');break}
-     case 'feast':K().setHp(80);log('🍙 おなかが いっぱいに なった！');break}
+     case 'feast':K().setHp(80);log('🍙 おなかが いっぱいに なった！');break;
+     case 'uncurse':{const c=window.DGP?DGP.uncurse():0;log(c?`✨ のろいが とけた！ （${c}こ）`:'✨ … のろわれた 物は なかった');tell('uncurse');K().mapTop();break}}
     done()},{wide:1})}
 function zap(it){const s=STAFFS[it.id],a=aim(),d=D();
   if(it.n<=0){log(`${label(it)} を ふった… なにも おきない（もう 力が ない）`);return done()}
@@ -230,11 +241,11 @@ function potOut(pot,it){if(inv().length>=CAP){HE.toast('もちものが いっ�
   pot.in.splice(pot.in.indexOf(it),1);inv().push(it);sf('pickup');log(`🏺 ${label(it)} を とりだした（Take … <b>out of</b> the pot.）`);done()})}
 /* まぜる壺: 同じ しゅるいの そうびを 2つ → 1つ（合成） */
 function potMix(pot,a,b){const G=K().GR(),ga=G.gear.find(x=>x.u===a),gb=G.gear.find(x=>x.u===b);if(!ga||!gb)return;
-  const na=K().gname(ga).split(' +')[0],nb=K().gname(gb).split(' +')[0];
+  const na=K().gname(ga).replace(/ [+-]\d+$/,''),nb=K().gname(gb).replace(/ [+-]\d+$/,'');
   prepQ(`Mix the ${na} ___ the ${nb}.`,'with',['on','in','under','at','from'],'🏺 どれが 入る？',ok=>{if(!D())return;
     if(!ok){sf('wrong');log('うまく まざらなかった… 「〜と まぜる」は <b>with</b> だよ');return K().upd()}
     const va=K().gdef(ga).v,vb=K().gdef(gb).v,base=va>=vb?ga:gb,other=base===ga?gb:ga;
-    base.p=(ga.p||0)+(gb.p||0)+1;G.gear=G.gear.filter(x=>x!==other);['w','s'].forEach(k=>{if(G.eq[k]===other.u)G.eq[k]=base.u});pot.n--;if(pot.n<=0)takeOut(pot);K().save();
+    base.p=Math.max(0,ga.p||0)+Math.max(0,gb.p||0)+1;const unc=window.DGP?DGP.mix(base,other):0;if(unc)setTimeout(()=>log('✨ まぜたら のろいも とけた！'),200);G.gear=G.gear.filter(x=>x!==other);['w','s'].forEach(k=>{if(G.eq[k]===other.u)G.eq[k]=base.u});pot.n--;if(pot.n<=0)takeOut(pot);K().save();
     try{SFX.fanfare(1)}catch(e){sf('correct')}log(`🏺 まぜた！ ✨ <b>${esc(K().gname(base))}</b> が できた（Mix … <b>with</b> …）`);tell('mix');done()})}
 
 /* ---------------------------------------------------------------- 🎒 バッグの 画面 */
@@ -247,6 +258,7 @@ function act(o,it){const box=o.querySelector('#dgiact');if(!box)return;sf('pop')
   if(verb)B.push([verb,()=>use(it)]);
   if(it.c==='pot'&&it.id==='keep'){B.push(['⬇️ 入れる',()=>pickFor(o,box,'入れる 物は？',inv().filter(x=>x.c!=='pot'),x=>{C().closeOv();potPut(it,x)})]);if(it.in.length)B.push(['⬆️ とりだす',()=>pickFor(o,box,'とりだす 物は？',it.in,x=>{C().closeOv();potOut(it,x)})])}
   if(it.c==='pot'&&it.id==='mix')B.push(['🔀 まぜる',()=>mixPick(o,box,it)]);
+  if(window.DGP&&onMap()){B.push(['🤾 なげる',()=>DGP.throwIt(it),'sub']);B.push(['⬇️ おく',()=>DGP.drop(it),'sub'])}
   B.push(['🗑️ すてる',()=>{takeOut(it);C().closeOv();log(`${label(it)} を すてた`);K().upd()},'sub']);
   box.innerHTML=`<div class="dgiact"><b>${label(it)}</b><p>${esc(jaOf(it))}<br><small>${esc(sOf(it))}</small><br><small class="dgiuse">${USE[it.c]||''}</small>${it.c==='pot'&&it.in&&it.in.length?`<br><small>中: ${it.in.map(label).join('、 ')}</small>`:''}</p><div class="row">${B.map((b,i)=>`<button data-ia="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;
   box.querySelectorAll('[data-ia]').forEach(e=>e.onclick=()=>B[+e.dataset.ia][1]());box.scrollIntoView({block:'nearest'})}
@@ -261,7 +273,7 @@ function mixPick(o,box,pot){const G=K().GR();const sel=[];
 /* ---------------------------------------------------------------- 🐹 モグラの お店（How much?） */
 const priceOf=it=>{const b={herb:40,scroll:60,food:30,staff:150,ring:280,pot:120,arrow:6}[it.c]*(it.c==='arrow'?it.n:1),f=D().floor;return Math.max(10,Math.round(b*(1+f/25)/10)*10)};
 const numX=p=>shuf([p+10,Math.max(10,p-10),p*10,p<100?p+100:p+100,Number(String(p).split('').reverse().join(''))||p+20].filter(x=>x!==p)).slice(0,3);
-function shop(back){const d=D(),M=d.map||d;tell('shop');M.shopG=M.shopG||[0,1,2,3].map(()=>make(rollKind(),d.floor));
+function shop(back){const d=D(),M=d.map||d;tell('shop');if(M.shopX){log('🐹 "Go away, thief!" （でていけ、 どろぼう！） … お店に 入れない');return back()}M.shopG=M.shopG||[0,1,2,3].map(()=>make(rollKind(),d.floor));
   const o=C().ov(`<div class="dgev dgst dgshop"><div class="dgstage"><span class="dgact dga-pop">🐹</span></div><b class="dgtt">モグラの お店</b>
     <p class="en">"Welcome! Buy or sell?"</p><p class="dghint">いらっしゃい！ 買う？ 売る？ ・ 🪙 この 回の コイン <b>${d.got.coins}</b></p>
     <div id="dgsh"></div><div class="row"><button id="dgshB">🛒 買う</button><button id="dgshS">💰 売る</button><button id="dgshX" class="sub">またね</button></div></div>`,'dgov');o.dataset.stay=1;
@@ -269,11 +281,13 @@ function shop(back){const d=D(),M=d.map||d;tell('shop');M.shopG=M.shopG||[0,1,2,
   try{HE.say('es','Welcome! Buy or sell?')}catch(e){}
   o.querySelector('#dgshX').onclick=()=>{sf('step');try{HE.say('es','See you!')}catch(e){}end()};
   const ask=(it,p,line,cb)=>{const ch=shuf([p,...numX(p)]);sh.innerHTML=`<div class="dgiact"><b>${label(it)}</b><p class="en">"${esc(line)}"</p><p class="dghint">いくら？</p><div class="row dgnum">${ch.map(x=>`<button data-n="${x}">🪙 ${x}</button>`).join('')}</div></div>`;
-    try{HE.say('es',line)}catch(e){}sh.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>cb(+b.dataset.n===p,b))};
+    try{HE.say('es',line)}catch(e){}sh.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>cb(+b.dataset.n===p,b));
+    /* 12/5 🤫 だまって もっていく（買う ときだけ） */
+    if(/^It's/.test(line)&&window.DGP&&!M.shopX){const x=document.createElement('button');x.className='sub dgsteal';x.textContent='🤫 だまって もっていく';x.onclick=()=>cb('steal',x);sh.querySelector('.dgiact').appendChild(x)}};
   o.querySelector('#dgshB').onclick=()=>{sf('pop');const L=M.shopG;if(!L.length){sh.innerHTML='<p>"Sorry, sold out!"（うりきれ）</p>';return}
     sh.innerHTML=`<div class="dgiv">${L.map((it,i)=>`<button class="dgiv1" data-g="${i}">${label(it)}</button>`).join('')}</div><p class="note">タップで 値段を 聞く（How much is it?）</p>`;
     sh.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const it=L[+b.dataset.g],p=priceOf(it);
-      ask(it,p,`It's ${numEn(p)} coins.`,(ok,btn)=>{if(!ok){sf('wrong');btn.classList.add('ng');sh.querySelector('.dghint').innerHTML=`"${esc(numEn(p))}" は 🪙${p} だよ。 もう いちど どうぞ`;return}
+      ask(it,p,`It's ${numEn(p)} coins.`,(ok,btn)=>{if(ok==='steal')return window.DGP&&DGP.shoplift(it,L,back);if(!ok){sf('wrong');btn.classList.add('ng');sh.querySelector('.dghint').innerHTML=`"${esc(numEn(p))}" は 🪙${p} だよ。 もう いちど どうぞ`;return}
         if(d.got.coins<p){sf('wrong');sh.querySelector('.dghint').textContent='"Not enough coins!"（コインが たりない）';return}
         if(inv().length>=CAP){sh.querySelector('.dghint').textContent='もちものが いっぱい';return}
         d.got.coins-=p;L.splice(L.indexOf(it),1);inv().push(it);sf('coin');try{HE.say('es','Thank you!')}catch(e){}log(`🐹 ${label(it)} を 🪙${p}で 買った`);
@@ -336,5 +350,6 @@ try{Object.assign(MINA_LINES,{
 
 window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,loseAll,bagHtml,bagBind,boxBtn,boxBind,
   quiet:()=>ringOn('quiet'),atkB:()=>{const d=D();return (d&&d.str||0)+(ringOn('strong')?3:0)},defB:()=>ringOn('hard')?3:0,coinK:()=>ringOn('lucky')?1.5:1,
-  askName:(en,ja,pool,cb)=>quiz(en,ja,pool,'🍽️ これは なに？',cb),rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn};
+  askName:(en,ja,pool,cb)=>quiz(en,ja,pool,'🍽️ これは なに？',cb),rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn,
+  _i:{inv,label,quiz,takeOut,aim,dmg,done,icoOf,know,onMap}};
 })();
