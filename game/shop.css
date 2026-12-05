@@ -553,7 +553,14 @@
 .dmwrap .dgbang.bad{color:#ff6a6a}
 .dmpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,46px);gap:4px;justify-content:center;margin:2px auto 0;user-select:none;-webkit-user-select:none}
 .dmpad button{padding:0!important;min-height:0!important;font-size:1.2rem;border-radius:12px;touch-action:none}
+/* 12/5 十字の あきに 🎒・🏠・🎵（.dmside）。 地図の 画面は スクロールしない（行数は dungeon-map.js size） */
+.dmpad.dmside{grid-template-columns:minmax(0,84px) repeat(3,58px) minmax(0,84px);width:100%;max-width:440px}
+.dmpad .dmsb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:.68rem!important;line-height:1.1;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;touch-action:manipulation}
+.dmpad .dmsb i{font-style:normal;font-size:1.15rem;line-height:1.1}
+.dmpad .dgbagb{grid-column:1;grid-row:1}.dmpad .dghomeb{grid-column:5;grid-row:1}.dmpad .dgmusb{grid-column:5;grid-row:3}
+.dgmapp{padding-bottom:4px!important}
 .dmpad [data-d="0,-1"]{grid-column:2;grid-row:1}.dmpad [data-d="-1,0"]{grid-column:1;grid-row:2}.dmpad .dmmap{grid-column:2;grid-row:2;font-size:1.1rem}.dmpad [data-d="1,0"]{grid-column:3;grid-row:2}.dmpad [data-d="0,1"]{grid-column:2;grid-row:3}
+.dmside [data-d="0,-1"],.dmside .dmmap,.dmside [data-d="0,1"]{grid-column:3}.dmside [data-d="-1,0"]{grid-column:2}.dmside [data-d="1,0"]{grid-column:4}
 .dmbt{background:#2a2340;border:2px solid #e8b84a;border-radius:12px;padding:8px 10px;color:#fff7e6;text-shadow:none}
 .dmfoe{display:flex;align-items:center;gap:10px}
 .dmfi{font-size:2.4rem;display:inline-block}

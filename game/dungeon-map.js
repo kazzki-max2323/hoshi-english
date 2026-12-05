@@ -124,11 +124,19 @@ function mount(el,ctl,M,hooks){stopAuto();busy=false;
     const mb=ctl.querySelector('.dmmap');mb.onclick=()=>{if(!S)return;S.big=!S.big;size();draw();snd('open');}}
   window.removeEventListener('keydown',key);window.addEventListener('keydown',key);
   window.removeEventListener('resize',onRs);window.addEventListener('resize',onRs);
+  size();const P=el.closest('#panel');if(P)P.scrollTop=0;
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);draw()}
 const onRs=()=>{if(S){size();draw()}};
 function key(e){if(!S||!S.c.isConnected)return;const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(K&&!document.querySelector('.dgov,.cgov')){e.preventDefault();step(...K)}}
-function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,rows=S.big?MH:(S.vr=(window.innerHeight||800)<740?7:(window.innerHeight||800)<800?VR:11),T=Math.floor(w/cols),d=Math.min(3,window.devicePixelRatio||1);
-  S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d}
+/* 12/5 ユーザー「スクロールしない 画面に」: 地図の 行数（と マスの 大きさ）は #panel の 下の あきに 合わせる。 11行まで・7行より へるときは マスを 小さく */
+function size(){const w=Math.min(S.el.clientWidth||340,440),cols=S.big?MW:VC,d=Math.min(3,window.devicePixelRatio||1);let T=Math.floor(w/cols),rows;
+  const put=()=>{S.T=T;S.c.style.width=T*cols+'px';S.c.style.height=T*rows+'px';S.c.width=T*cols*d;S.c.height=T*rows*d;S.d=d};
+  if(S.big){rows=MH;put();return}
+  rows=S.vr||((window.innerHeight||800)<740?7:VR);put();
+  /* いったん 高く して #panel を いちばん 大きく → はみだした 分だけ へらす */
+  const P=S.el.closest('#panel');if(P&&S.c.isConnected&&P.clientHeight){const H0=1600;S.c.style.height=H0+'px';const av=H0-(P.scrollHeight-P.clientHeight)-2;
+    rows=Math.min(11,Math.floor(av/T));if(rows<7){rows=7;T=Math.max(20,Math.min(T,Math.floor(av/7)))}put()}
+  S.vr=rows}
 function cam(){if(S.big)return [0,0];const M=S.M;const vr=S.vr||VR,oy=S.q?Math.max(0,Math.min(vr>>1,Math.floor(((vr*S.T-(S.qh||S.T*5))/S.T-1)/2))):(vr>>1);return [Math.max(0,Math.min(MW-VC,M.px-(VC>>1))),Math.max(0,Math.min(MH-vr,M.py-oy))]}
 /* 12/5 なめらかに 歩く: 1マスを MV ミリ秒で すべる。 カメラも いっしょに */
 const ease=k=>k<0?0:k>1?1:1-(1-k)*(1-k);
@@ -175,7 +183,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
     const X=(f.x-cx+.5)*T,Y=(f.y-cy+.2-k*.7)*T;g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.txt,X,Y);g.fillStyle=f.col;g.fillText(f.txt,X,Y);g.globalAlpha=1});
   g.restore()}
 
-window.DMAP={gen,px:(x,y)=>{if(!S)return null;const [cx,cy]=cam(),T=S.T;return {x:(x-cx+.5)*T,y:(y-cy+.5)*T,T}},qmode:(on,h)=>{if(S){S.q=!!on;S.qh=h||0;draw()}},fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),stop:()=>{stopAuto();S=null},
+window.DMAP={gen,px:(x,y)=>{if(!S)return null;const [cx,cy]=cam(),T=S.T;return {x:(x-cx+.5)*T,y:(y-cy+.5)*T,T}},qmode:(on,h)=>{if(S){S.q=!!on;S.qh=h||0;draw()}},fx:(x,y,txt,col='#fff')=>{if(!S)return;(S.fx=S.fx||[]).push({x,y,txt,col,b:Date.now()});draw()},hitMon:m=>{m.hitT=Date.now();draw()},hurtMe:()=>{if(S){S.hurtT=Date.now();S.shake=Date.now();draw()}},mount,reveal:(all)=>{if(S){reveal(S.M,all);draw()}},draw:()=>draw(),fit:()=>{if(S){size();draw()}},stop:()=>{stopAuto();S=null},
   cur:()=>S&&S.M,busy:b=>{busy=b},addMon:m=>{if(!S)return;const M=S.M,rs=M.rooms.filter(r=>r!==M.rooms[M.rm[M.py][M.px]]);const r=rs.length?pickR(rs):M.rooms[0];for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!monAt(M,x,y)&&!thingAt(M,x,y)&&!(x===M.px&&y===M.py)){M.ents.push(Object.assign({k:'mon',x,y,awake:true,hp:2,max:2},m));break}}draw()},
   /* 12/5 アイテム用（dungeon-items.js） */
   endTurn:()=>{if(S){busy=false;monTurn()}},fd:()=>S?(S.M.fd||[S.M.flip?-1:1,0]):[1,0],walk:(x,y)=>S&&walk(S.M,x,y),monAt:(x,y)=>S&&monAt(S.M,x,y),thingAt:(x,y)=>S&&thingAt(S.M,x,y),
