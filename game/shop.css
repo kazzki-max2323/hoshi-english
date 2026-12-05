@@ -682,3 +682,11 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .dgiv1 .dgides{display:block;font-size:.68rem;line-height:1.35;color:#e8e0ff;margin-top:2px}
 .dgiv1 .dgiuse{display:block;font-size:.64rem;line-height:1.3;color:#ffd98a;margin-top:1px}
 .dgiact small.dgiuse{color:#ffd98a}
+/* 12/5 鉱山の しくみ ふやし（dungeon-plus.js）: 状態・印・のろい・どろぼう */
+.dmwrap .dmst .dmef{font-style:normal;margin-right:3px}
+.dgtags{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0}
+.dgseal{display:inline-block;font-size:.62rem;font-weight:700;background:#2c4a2a;color:#d8ffd0;border:1px solid #7fd07a;border-radius:7px;padding:0 5px;text-shadow:none}
+.dgcurse{display:inline-block;font-size:.62rem;font-weight:700;background:#4a1f3a;color:#ffd0ec;border:1px solid #d070b0;border-radius:7px;padding:0 5px;text-shadow:none}
+.dgsealp{font-size:.8rem;line-height:1.5;background:#ffffff12;border-radius:8px;padding:4px 8px;margin:4px 0}
+.dgsteal{margin-top:6px;width:100%}
+.dgit .dgtags,.dgit .dgtags span{grid-row:auto;font-size:.62rem;align-self:auto}.dgit .dgtags{display:flex;font-size:inherit}

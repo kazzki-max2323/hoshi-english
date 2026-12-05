@@ -215,13 +215,15 @@ function mapScreen(){const Z=window.DGART?DGART.zone(D.floor):null;
   H.show('cg',`<section class="pnl cgp shp dgp dgmapp" data-stay>${hdr()}
     <div class="dmwrap"><div class="dmst" id="dmst">${stLine()}</div>${Z?`<span class="dgzn">${Z.ico} ${Z.n}</span>`:''}<div id="dmap" class="dmap"></div><div class="dmlog" id="dmlog"></div><div id="dmbt" class="dmbt" hidden></div></div>
     <div id="dmctl" class="dmctl"></div></section>`);
-  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked,quiet:()=>!!(window.DGI&&DGI.quiet())});
+  DMAP.mount($('dmap'),$('dmctl'),D.map,{attack:attackQ,defend:defendQ,tile:onTile,stairs:onStairs,moved:walked,quiet:()=>!!(window.DGI&&DGI.quiet()),
+    conf:()=>!!(window.DGP&&DGP.conf()),blind:()=>!!(window.DGP&&DGP.blind()),speed:()=>window.DGP?DGP.speed():null,turn:()=>{if(window.DGP)DGP.turn()},wait:()=>{if(window.DGP)DGP.wait()},
+    shot:(m,next)=>window.DGP?DGP.shot(m,next):next(),call:m=>{if(window.DGP)DGP.call(m)}});
   padSide();bindTop();DMAP.fit();if(!D.map.hi){D.map.hi=1;setTimeout(()=>logm(`地下 <em>${D.floor}</em> 階に ついた。 👾ことばモンスターに ぶつかると こうげき！`),300)}}
 /* 上の 数字（のこりの モンスター・拾った 物） */
 /* 12/5 ユーザー「トルネコの 動画に できるだけ 近づけて」: 地図の 上に 階・Lv・HP・おなかの 1行、 下に メッセージ窓 */
 function stLine(){if(!D)return '';const r=php()/pmax();return `<b>B${D.floor}F</b><span>Lv<b>${D.lv}</b></span><span>HP<b class="${r<=.25?'low':''}">${php()}</b>/${pmax()}<i class="dmhpb"><i style="width:${Math.max(0,Math.min(100,r*100))}%;background:${r>.5?'#6ee06e':r>.25?'#ffd24a':'#ff6060'}"></i></i></span><span>🍙<b>${hp()}</b></span><span>🪙<b>${D.got.coins}</b></span><span class="dmst2" id="dmst2">${stLine2()}</span>`}
 /* 12/5 ユーザー「この表示の場所を変えて 画面を大きく」: ⚔️🛡️👾 は 地図の 上の 右（地図の 外の 行は かくす） */
-function stLine2(){if(!D||!D.map)return '';return `⚔️<b>${atkP()}</b> 🛡️<b>${defP()}</b> 👾×<b>${D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length}</b>`}
+function stLine2(){if(!D||!D.map)return '';return `${window.DGP?DGP.icons():''}⚔️<b>${atkP()}</b> 🛡️<b>${defP()}</b> 👾×<b>${D.map.ents.filter(e=>e.k==='mon'&&e.hp>0).length}</b>`}
 function logm(t){const L=document.getElementById('dmlog');if(!L)return;const p=document.createElement('p');p.innerHTML=t;L.appendChild(p);while(L.children.length>3)L.firstChild.remove();
   clearTimeout(L._t);L.classList.add('on');L._t=setTimeout(()=>{L.classList.remove('on');setTimeout(()=>{if(!L.classList.contains('on'))L.innerHTML=''},400)},4200)}
 const mnm=m=>`${m.ico}<b>${esc(m.en)}</b>`;
@@ -234,7 +236,7 @@ function mapTop(){const st=document.getElementById('dmst');if(st&&D)st.innerHTML
    - HPは 鉱山の 中だけ。 たおすと 経験値 → レベルアップで HPと 力が 上がる（帰ると Lv1） */
 const mStr=f=>1+f/5;
 const RUSTY=/^(crab|frog|octopus|squid|slime)$/;
-const mkMon=(m,f)=>{const k=.8+Math.random()*.45,st=mStr(f),hp=Math.round((6+f*2)*k);return {rust:RUSTY.test(m[1]),ico:m[0],en:m[1],ja:m[2],str:st*k,hp,max:hp,atk:Math.max(2,Math.round((2+f*.8)*k)),exp:Math.round((3+f*1.5)*k)}};
+const mkMon=(m,f)=>{const k=.8+Math.random()*.45,st=mStr(f),hp=Math.round((6+f*2)*k);const o={rust:RUSTY.test(m[1]),ico:m[0],en:m[1],ja:m[2],str:st*k,hp,max:hp,atk:Math.max(2,Math.round((2+f*.8)*k)),exp:Math.round((3+f*1.5)*k)};return window.DGP?DGP.trait(o,f):o};
 const lvOf=sc=>sc<3?'es':sc<5.5?'jh':sc<8?'hs':'adv';
 const LVJ={es:'小学',jh:'中学',hs:'高校',adv:'ハイレベル'};
 const expNeed=l=>5*l*(l+1);
@@ -260,8 +262,9 @@ const SHIELDS=[
  {id:'dshield',en:'Dragon Shield',ja:'竜の 盾',v:16,t:7,w:[['dragon','竜'],['shield','盾']]}];
 const gdef=g=>(g.k==='w'?WEAPONS:SHIELDS).find(x=>x.id===g.id);
 const gname=g=>{const d=gdef(g);return d?d.en+(g.p>0?` +${g.p}`:g.p<0?` ${g.p}`:'')+(g.coat?' ✨':''):''};
+const gtags=g=>window.DGP?DGP.curseTag(g)+DGP.sealTxt(g):'';
 function rollGear(f){const k=Math.random()<.5?'w':'s',L=k==='w'?WEAPONS:SHIELDS,mt=Math.min(7,1+Math.floor(f/4));let t=Math.floor(Math.random()*(mt+1));if(Math.random()<.5)t=Math.floor(t/2);
-  const c=L.filter(x=>x.t===t),d=c.length?pickL(c):L[0];const r=Math.random();return {k,id:d.id,p:r<.6?0:r<.88?1:r<.97?2:3}}
+  const c=L.filter(x=>x.t===t),d=c.length?pickL(c):L[0];const r=Math.random(),g={k,id:d.id,p:r<.6?0:r<.88?1:r<.97?2:3};return window.DGP?DGP.rollExtra(g,f):g}
 const GR=()=>{const G=DG();G.gear=G.gear||[];G.eq=G.eq||{};return G};
 const eqOf=k=>{const G=GR(),u=G.eq[k];return u?G.gear.find(g=>g.u===u)||null:null};
 const wpn=()=>eqOf('w'),shd=()=>eqOf('s');
@@ -275,13 +278,13 @@ function rust(k,why){const g=eqOf(k);if(!g)return false;if(g.coat){logm(`${esc(g
 const carried=()=>D?[...new Set([...(D.carry||[]),...D.got.gear])]:[];
 function gearAdd(g){const G=GR();g.u=Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.gear.push(g);save();return g}
 function gearRows(){const G=GR(),cs=carried(),L=D?G.gear.filter(g=>cs.includes(g.u)):G.gear;if(!L.length)return '';
-  return `<p class="dglbl">⚔️ そうび（タップで つける・はずす）</p>${L.map(g=>{const d=gdef(g),on=G.eq[g.k]===g.u;return d?`<button class="dgit ${on?'on':''}" data-gu="${g.u}"><span>${g.k==='w'?'🗡️':'🛡️'}</span><b>${esc(gname(g))}${on?' ✔ そうび中':''}</b><small><i class="dgien">${esc(d.ja)}</i> ${g.k==='w'?'こうげき':'まもり'} ${d.v+g.p}${g.k==='w'&&d.t?` ・ 問題 むずかしさ +${d.t}`:''}</small></button>`:''}).join('')}`}
-function bindGear(o){o.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>{const G=GR(),g=G.gear.find(x=>x.u===b.dataset.gu);if(!g)return;G.eq[g.k]=G.eq[g.k]===g.u?null:g.u;save();sf('pickup');C.closeOv();bag();try{mapTop()}catch(e){}})}
+  return `<p class="dglbl">⚔️ そうび（タップで つける・はずす）</p>${L.map(g=>{const d=gdef(g),on=G.eq[g.k]===g.u;return d?`<button class="dgit ${on?'on':''}" data-gu="${g.u}"><span>${g.k==='w'?'🗡️':'🛡️'}</span><b>${esc(gname(g))}${on?' ✔ そうび中':''}</b><small><i class="dgien">${esc(d.ja)}</i> ${g.k==='w'?'こうげき':'まもり'} ${d.v+g.p}${g.k==='w'&&d.t?` ・ 問題 むずかしさ +${d.t}`:''}${gtags(g)?`<span class="dgtags">${gtags(g)}</span>`:''}</small></button>`:''}).join('')}`}
+function bindGear(o){o.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>{const G=GR(),g=G.gear.find(x=>x.u===b.dataset.gu);if(!g)return;if(G.eq[g.k]&&window.DGP&&!DGP.canChange(g.k))return;G.eq[g.k]=G.eq[g.k]===g.u?null:g.u;if(G.eq[g.k]===g.u&&window.DGP)DGP.onEquip(g);save();sf('pickup');C.closeOv();bag();try{mapTop()}catch(e){}})}
 /* 拾った 装備: 英語の 名前と その 単語の いみ */
 function gearFound(t,go){const g=t.g,d=gdef(g);tell('gear');try{H.say('es',d.en)}catch(e){}
   const cur=eqOf(g.k),cd=cur&&gdef(cur);
-  card(g.k==='w'?'🗡️':'🛡️',`<span class="en">${esc(gname(g))}</span>`,`<p class="dggw">${d.w.map(([e,j])=>`<b>${esc(e)}</b>＝${esc(j)}`).join(' ・ ')}</p><p>${esc(d.ja)}${g.p?` ＋${g.p}`:''} ・ ${g.k==='w'?'こうげき':'まもり'} <b>${d.v+g.p}</b>${cd?` <small>（いま: ${cd.v+cur.p}）</small>`:''}</p>${g.k==='w'?`<p class="dghint">強い 武器ほど 大ダメージ。 でも こうげきの 問題も むずかしく なる</p>`:'<p class="dghint">強い 盾ほど うける ダメージが へる</p>'}`,
-    [['⚔️ そうびする',()=>{const n=gearAdd(g);D.got.gear.push(n.u);GR().eq[g.k]=n.u;save();sf('pickup');mapTop();go()}],['🎒 しまう',()=>{const n=gearAdd(g);D.got.gear.push(n.u);mapTop();go()},'sub']])}
+  card(g.k==='w'?'🗡️':'🛡️',`<span class="en">${esc(gname(g))}</span>`,`<p class="dggw">${d.w.map(([e,j])=>`<b>${esc(e)}</b>＝${esc(j)}`).join(' ・ ')}</p><p>${esc(d.ja)}${g.p?` ＋${g.p}`:''} ・ ${g.k==='w'?'こうげき':'まもり'} <b>${d.v+g.p}</b>${cd?` <small>（いま: ${cd.v+cur.p}）</small>`:''}</p>${window.DGP&&DGP.sealDesc(g)?`<p class="dgsealp">🔖 ${DGP.sealDesc(g)}</p>`:''}${g.k==='w'?`<p class="dghint">強い 武器ほど 大ダメージ。 でも こうげきの 問題も むずかしく なる</p>`:'<p class="dghint">強い 盾ほど うける ダメージが へる</p>'}`,
+    [['⚔️ そうびする',()=>{const n=gearAdd(g);D.got.gear.push(n.u);if(window.DGP&&GR().eq[g.k]&&!DGP.canChange(g.k)){mapTop();return go()}GR().eq[g.k]=n.u;if(window.DGP)DGP.onEquip(n);save();sf('pickup');mapTop();go()}],['🎒 しまう',()=>{const n=gearAdd(g);D.got.gear.push(n.u);mapTop();go()},'sub']])}
 /* ことばを えらぶ（レベル・さいきん 出した ものは さける・まちがえた ことばは ときどき もう一度） */
 function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-12));
   if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>!rec.has(id)&&C.info(id)&&hard(C.info(id)));if(m.length){const id=pickL(m);qLog(id);return id}}
@@ -328,19 +331,21 @@ function bubbleQ(q,from,to,label,kind,lv,cb){const wrap=document.querySelector('
 /* ⚔️ こうげき: 和訳 */
 function attackQ(m,done){if(!D)return;tell('mon');const lv=lvOf(m.str+wTier()),id=wordAt(lv);
   const q=DQ(id,{type:'mean'});bubbleQ(q,{x:D.map.px,y:D.map.py},m,word(q.I),'atk',lv,r=>{if(!D)return;const ok=r.ok&&!r.hint;tally(id,ok);
-    const base=atkP()*(.85+Math.random()*.3),crit=ok&&Math.random()<.08,dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
+    const base=atkP()*(.85+Math.random()*.3)*(window.DGP?DGP.atkMul(m):1),crit=ok&&Math.random()<(window.DGP?DGP.critP():.08),dm=Math.max(1,Math.round(ok?base*(crit?1.8:1):base/3));
     m.hp-=dm;DMAP.hitMon(m);logm(ok?`${crit?'かいしんの いちげき！ ':''}${mnm(m)}に <em>${dm}</em> の ダメージ！`:`ことばが ずれた… ${mnm(m)}に <em>${dm}</em> の ダメージ`);DMAP.fx(m.x,m.y,(crit?'会心！':'')+dm,ok?(crit?'#ffe060':'#fff'):'#c8c8c8');sf(ok?(crit?'mCrit':'mHit'):'mGraze');
     qClose();mapTop();
     if(m.hp<=0)return setTimeout(()=>{kill(m);done()},350);
+    if(window.DGP)DGP.split(m);
     setTimeout(done,250)})}
 /* 🛡️ ぼうぎょ: 英訳 */
-function defendQ(m,done){if(!D)return;tell('def');const lv=lvOf(m.str),id=wordAt(lv);
+function defendQ(m,done){if(!D)return;if(m.tr==='thief'&&window.DGP)return DGP.steal(m,done);tell('def');const lv=lvOf(m.str),id=wordAt(lv);
   const q=DQ(id,{type:'rev'});bubbleQ(q,m,{x:D.map.px,y:D.map.py},String(q.I.ja).split(/[、,]/)[0],'def',lv,r=>{if(!D)return;D.fthr=0;const ok=r.ok&&!r.hint;tally(id,ok);
     const D0=defP(),raw=Math.max(1,Math.round(m.atk*(1-D0/(D0+12))*(.85+Math.random()*.3)));let dm=ok||D.fthr?Math.max(1,Math.round(raw/3)):raw;
     qClose();
     logm(ok?`${mnm(m)}の こうげき！ 🛡️ふせいで <em>${dm}</em> の ダメージ`:`${mnm(m)}の こうげき！ <em class="bad">${dm}</em> の ダメージを うけた`);
     if(ok){DMAP.fx(D.map.px,D.map.py,'🛡️'+dm,'#a0d8ff');setPhp(php()-dm);upd();sf('mGuard')}else{hurt(dm,'fight');if(m.rust&&Math.random()<.35)rust('s',`${mnm(m)}の しぶき！`)}
     if(D.fallen)return;
+    if(window.DGP){DGP.spike(m,dm);if(!ok&&php()>0)DGP.onHurt(m)}
     if(php()<=0){if(itTake('dscale')){setPhp(pmax());upd();H.toast('🐉 竜の うろこが 光った！<small>HP まんたんで 立ちあがった</small>',3600)}else{D.fallen=1;setTimeout(collapse,900);return}}
     lowHpWarn();mapTop();setTimeout(done,250)})}
 function lowHpWarn(){if(!D||D.hpTold||php()>pmax()/4)return;D.hpTold=1;setTimeout(()=>{if(D)H.toast('❤ HPが 少ないよ！<small>はなれて 歩くと 少しずつ 回復する。 🧪くすりも つかえる</small>',3200)},400)}
@@ -350,12 +355,13 @@ function kill(m){if(!D)return;const f=D.floor,v=Math.round((3+Math.floor(f*1.5)+
   if(Math.random()<.18){const id=oreWord(f,true);if(id){D.got.ore.push(id);t+=' 🪨';sf('pickup')}}
   if(Math.random()<.07){D.map.ents.push({k:'thing',x:m.x,y:m.y,t:'gear',ico:'🗡️',g:rollGear(f),shown:1});t+=' 🗡️'}
   if(window.DGI&&Math.random()<.1){const it=DGI._make(DGI.rollKind(),f);D.map.ents.push({k:'thing',x:m.x,y:m.y,t:'pick',ico:DGI.ico(it),it,shown:1});t+=' 🎁'}
+  if(window.DGP)DGP.onKill(m);
   flyTxt(t);logm(`${mnm(m)}（${esc(m.ja)}）を たおした！ けいけんち <em>${m.exp}</em>`);
   const G=DG();G.kills=(G.kills||0)+1;save();
   while(D.exp>=expNeed(D.lv)){D.lv++;D.mhp+=5;setPhp(php()+5);const lv=D.lv;logm(`レベルが <em>${lv}</em> に あがった！`);setTimeout(()=>{try{SFX.fanfare(1)}catch(e){}if(D)H.toast(`⬆️ レベル ${lv}！<small>HP ${pmax()} ・ こうげき ${atkP()}</small>`,2600)},500);if(lv===2)tell('lvup')}
   upd();mapTop()}
 /* 1歩 あるくと: HPが 少し もどる・おなかが 少し へる（0で へとへと＝ぜんぶ もちかえる） */
-function walked(){if(!D)return;D.steps++;if(window.DGI&&DGI.walked())return;
+function walked(){if(!D)return;D.steps++;if(window.DGP&&D.map&&D.map.vis)D.map.ents.forEach(e=>{if(e.k==='mon'&&e.hp>0&&e.tr&&D.map.vis[e.y]&&D.map.vis[e.y][e.x])DGP.seen(e)});if(window.DGI&&DGI.walked())return;
   if(D.steps%3===0&&php()<pmax())setPhp(php()+1+Math.floor(D.lv/4));
   if(D.steps%8===0){const h=Math.max(0,hp()-1);setHp(h);lowWarn()}
   /* 12/5 🍙0は 帰るのでは なく 1歩ごとに HPが へる（もっと 不思議のダンジョンらしく） */
