@@ -9,7 +9,7 @@
    - 見えている 所だけ 描く（部屋に 入ると 部屋ぜんぶ、 通路は まわり 1マス）
    - 画面に ないときと スリープ中は 描かない */
 (()=>{
-const MW=30,MH=21,VC=9,VR=9,MV=130;
+const MW=30,MH=21,VC=9,VR=9,MV=130,ATK=420;
 const R=n=>Math.random()*n|0;
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 let S=null,raf=0;
@@ -160,7 +160,7 @@ const ease=k=>k<0?0:k>1?1:1-(1-k)*(1-k);
 function lerpP(o,x,y){if(!o||!o.mv)return [x,y];const k=ease((Date.now()-o.mv.b)/MV);return k>=1?[x,y]:[o.mv.x+(x-o.mv.x)*k,o.mv.y+(y-o.mv.y)*k]}
 function camF(){if(S.big)return [0,0];const M=S.M,[fx,fy]=lerpP(S,M.px,M.py),vr=S.vr||VR,oy=S.q?Math.max(0,Math.min(vr>>1,Math.floor(((vr*S.T-(S.qh||S.T*5))/S.T-1)/2))):(vr>>1);
   return [Math.max(0,Math.min(MW-VC,fx-(VC>>1))),Math.max(0,Math.min(MH-vr,fy-oy))]}
-const animOn=()=>{const n=Date.now();return S.proj||(S.mv&&n-S.mv.b<MV+20)||(S.swing&&n-S.swing<260)||S.M.ents.some(e=>e.mv&&n-e.mv.b<MV+20)};
+const animOn=()=>{const n=Date.now();return S.proj||(S.mv&&n-S.mv.b<MV+20)||(S.swing&&n-S.swing<ATK+20)||S.M.ents.some(e=>e.mv&&n-e.mv.b<MV+20)};
 function loop(){if(!S||!S.c.isConnected){if(S&&!S.c.isConnected){S=null;stopAuto()}return}raf=requestAnimationFrame(loop);if(document.hidden)return;S.t++;if(animOn()){draw();return}if(S.t%((S.fx&&S.fx.length)||(S.M.ents.some(e=>e.dead||e.hitT&&Date.now()-e.hitT<400))?2:6)===0)draw()}
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255;return `rgb(${r*k|0},${g*k|0},${b*k|0})`};
 function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038','#a8865a'],wall:'#5a3e26',wall2:'#6e4c2e',light:'#ffc870'},[cx,cy]=camF(),cols=S.big?MW:VC,rows=S.big?MH:(S.vr||VR);
@@ -170,7 +170,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   const TI=window.DTILE?DTILE.tiles(window.DGART?DGART.zoneI(M.f):0):null;g.imageSmoothingEnabled=true;
   const fx0=Math.floor(cx),fy0=Math.floor(cy),sxo=Math.round((cx-fx0)*T)/T,syo=Math.round((cy-fy0)*T)/T;for(let Y=fy0;Y<=fy0+rows;Y++)for(let X=fx0;X<=fx0+cols;X++){if(Y>=MH||X>=MW)continue;const x=X-fx0-sxo,y=Y-fy0-syo;if(!M.seen[Y]||!M.seen[Y][X])continue;const v=isVis(M,X,Y),k=v?1:.45;
     if(TI){const TS=DTILE.TS,hh=(X*7+Y*13+((X*Y)>>1))%17;let ti;
-      if(M.g[Y][X])ti=hh<12?hh%6:0;else{const bl=Y+1<MH&&M.g[Y+1][X];ti=bl?(hh%5===0?7:hh%4===0?8:6):9}
+      if(M.g[Y][X])ti=hh<15?hh%4:hh-11;else{const bl=Y+1<MH&&M.g[Y+1][X];ti=bl?(hh%5===0?7:hh%4===0?8:6):9}
       g.drawImage(TI,ti*TS,0,TS,TS,Math.floor(x*T),Math.floor(y*T),Math.ceil(T)+1,Math.ceil(T)+1);
       const dk=(M.g[Y][X]===2?.12:0)+(v?0:.5)+(ti===9&&!S.big?.15:0);if(dk){g.fillStyle=`rgba(0,0,0,${Math.min(.8,dk)})`;g.fillRect(Math.floor(x*T),Math.floor(y*T),Math.ceil(T)+1,Math.ceil(T)+1)}continue}
     if(M.g[Y][X]){g.fillStyle=shade(((X+Y)&1)?z.rock[0]:z.rock[1],k*(M.g[Y][X]===2?.8:1));g.fillRect(x*T,y*T,T,T);
@@ -181,7 +181,8 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   if(M.seen[M.sy][M.sx]||M.stairSeen){const X=(M.sx-cx)*T,Y=(M.sy-cy)*T;if(TI){g.drawImage(TI,10*DTILE.TS,0,DTILE.TS,DTILE.TS,X,Y,T,T);if(M.stairSeen&&!M.seen[M.sy][M.sx]&&!S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(X+1,Y+1,T-2,T-2)}}else{g.fillStyle='#1a1410';g.fillRect(X+T*.1,Y+T*.1,T*.8,T*.8);g.fillStyle=z.light;for(let i=0;i<3;i++)g.fillRect(X+T*.18+i*T*.08,Y+T*(.22+i*.22),T*(.64-i*.16),T*.12);
     if(M.stairSeen&&!M.seen[M.sy][M.sx]&&!S.big){g.strokeStyle='#ffe08a';g.lineWidth=2;g.strokeRect(X+1,Y+1,T-2,T-2)}}}
   /* 物 */
-  M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;emo(e.ico,e.x,e.y,.7,isVis(M,e.x,e.y)?1:.55)});
+  M.ents.forEach(e=>{if(e.k!=='thing')return;if(e.hid&&!e.shown)return;if(!M.seen[e.y][e.x])return;const al=isVis(M,e.x,e.y)?1:.55,II=window.DTILE&&DTILE.item(e.ico);
+    if(II){const s=T*.78,w=s*Math.min(1.3,II.width/II.height);g.globalAlpha=al;g.drawImage(II,(e.x-cx+.5)*T-w/2,(e.y-cy+.88)*T-s,w,s);g.globalAlpha=1}else emo(e.ico,e.x,e.y,.7,al)});
   /* モンスター（見えている ときだけ）。 上に もっている ことば */
   const blind=S.h.blind&&S.h.blind();M.ents.forEach(e0=>{if(e0.k!=='mon'||!isVis(M,e0.x,e0.y)||(blind&&!S.big&&Math.abs(e0.x-M.px)+Math.abs(e0.y-M.py)>1))return;const [ix,iy]=lerpP(e0,e0.x,e0.y),e=Object.create(e0,{x:{value:ix},y:{value:iy}});const bob=e.awake?Math.sin((S.t+e.x*3)/3)*T*.04:0;
     const now=Date.now(),fresh=e.atkT&&now-e.atkT<400,hit=e.hitT&&now-e.hitT<350,dead=e.dead?Math.min(1,(now-e.dead)/500):0;
@@ -195,10 +196,10 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   const [pfx,pfy]=lerpP(S,M.px,M.py);let PX=(pfx-cx)*T,PY=(pfy-cy)*T;
   if(S.swing&&S.sw){const k=(Date.now()-S.swing)/240;if(k<1){const a=Math.sin(Math.PI*Math.min(1,k))*.38*T;PX+=S.sw[0]*a;PY+=S.sw[1]*a}}
   /* 12/5 Gemini の 主人公（4方向・歩くと コマが すすむ）。 ないときは 前の 鉱夫 */
-  const fd=M.fd||[M.flip?-1:1,0],hdir=fd[1]<0?'up':fd[1]>0?'down':'side',HR=window.DTILE&&DTILE.hero(hdir);
-  if(HR){const j=HR.j,now=Date.now(),mov=(S.mv&&now-S.mv.b<MV+60)||(S.swing&&now-S.swing<260)||auto;S.wf=mov?((S.wf||0)+1):0;const fi=mov?Math.floor(now/70)%j.n:0,hh=T*1.25,ww=hh*j.w/j.h;
+  const fd=M.fd||[M.flip?-1:1,0],now=Date.now(),atk=S.swing&&now-S.swing<ATK&&fd[0]&&!fd[1],hdir=atk?'atk':fd[1]<0?'up':fd[1]>0?'down':'side',HR=window.DTILE&&(DTILE.hero(hdir)||(atk&&DTILE.hero('side')));
+  if(HR){const j=HR.j,mov=(S.mv&&now-S.mv.b<MV+60)||(S.swing&&now-S.swing<260)||auto;const fi=atk?Math.min(j.n-1,Math.floor((now-S.swing)/ATK*j.n)):mov?Math.floor(now/80)%j.n:0,hh=T*1.25*(j.sc||1),ww=hh*j.w/j.h;
     g.fillStyle='#0006';g.beginPath();g.ellipse(PX+T/2,PY+T*.9,T*.3,T*.09,0,0,7);g.fill();
-    g.save();if(hdir==='side'&&fd[0]<0){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(HR.im,fi*j.w,0,j.w,j.h,PX+T/2-ww*j.fx/j.w,PY+T*.95-hh*j.fy/j.h,ww,hh);g.restore()}
+    g.save();if((hdir==='side'||hdir==='atk')&&fd[0]<0){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(HR.im,fi*j.w,0,j.w,j.h,PX+T/2-ww*j.fx/j.w,PY+T*.95-hh*j.fy/j.h,ww,hh);g.restore()}
   else if(minerImg.complete&&minerImg.naturalWidth){const fw=169,fh=213,hh=T*1.15,ww=hh*fw/fh;g.save();g.imageSmoothingEnabled=true;
     if(M.flip){g.translate(PX+T/2,0);g.scale(-1,1);g.translate(-(PX+T/2),0)}g.drawImage(minerImg,0,0,fw,fh,PX+T/2-ww*64/fw,PY+T-hh+T*.05,ww,hh);g.restore()}
   else emo('⛏️',M.px,M.py);
@@ -207,7 +208,7 @@ function draw(){if(!S)return;const {g,M,T,d}=S,z=M.z||{rock:['#8a6a48','#6a5038'
   /* とんでいく 物（矢・杖の 光） */
   if(S.proj){const P=S.proj,k=Math.min(1,(Date.now()-P.b)/P.ms),x=P.x0+(P.x1-P.x0)*k,y=P.y0+(P.y1-P.y0)*k;emo(P.ico,x,y,.6);if(k>=1){S.proj=null;setTimeout(P.cb,0)}}
   /* うかぶ 数字 */
-  const now=Date.now();S.fx=(S.fx||[]).filter(f=>now-f.b<1000);S.fx.forEach(f=>{const k=(now-f.b)/1000;g.globalAlpha=1-k*k;g.font=`900 ${Math.round(T*.5)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  S.fx=(S.fx||[]).filter(f=>now-f.b<1000);S.fx.forEach(f=>{const k=(now-f.b)/1000;g.globalAlpha=1-k*k;g.font=`900 ${Math.round(T*.5)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
     const X=(f.x-cx+.5)*T,Y=(f.y-cy+.2-k*.7)*T;g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.txt,X,Y);g.fillStyle=f.col;g.fillText(f.txt,X,Y);g.globalAlpha=1});
   g.restore()}
 

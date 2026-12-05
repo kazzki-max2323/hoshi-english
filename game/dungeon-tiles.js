@@ -18,5 +18,9 @@ function tiles(zi){const a=img('z'+zi,'assets/mine/tiles/z'+(zi+1)+'.png');if(a)
 const monKey=en=>String(en||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
 function mon(en){if(!en)return null;const k=monKey(en);return img('m_'+k,'assets/mine/mon/'+k+'.png')||null}
 function hero(dir){const im=img('h_'+dir,'assets/mine/hero/'+dir+'.png'),j=json('h_'+dir,'assets/mine/hero/'+dir+'.json');return im&&j?{im,j}:null}
-window.DTILE={TS,tiles,mon,hero,off};
+/* 床の 物（絵文字 → assets/mine/item/<名前>.png） */
+const ITEM={'💎':'gem','📦':'chest','🪨':'ore','🎁':'present','📜':'mapsign','🌿':'herb','📃':'scroll','🪄':'staff','💍':'ring','🏺':'pot','🏹':'arrow','🍙':'riceball','🍞':'bread','🍖':'meat','🗡️':'sword','⚠️':'trap',
+  '🥖':'bigbread','🍎':'apple','🍌':'banana','🧀':'cheese','🐹':'merchant','🪧':'sign','⛲':'spring','✨':'vein','🗿':'golem','🦴':'fossil','🌀':'warp','🎩':'gamble','🗺️':'mapp','🐈':'cat','🔤':'rune','🧵':'thread'};
+function item(ico){const k=ITEM[ico];return k?img('i_'+k,'assets/mine/item/'+k+'.png')||null:null}
+window.DTILE={TS,tiles,mon,hero,item,off,ITEM};
 })();
