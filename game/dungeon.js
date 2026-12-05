@@ -430,7 +430,7 @@ function music(){const L=mSongs(),cur=mSong(),own=new Set(ST.music||[]);
     <p class="dglbl">📻 ミオの 鉱山ラジオ（いつでも ながせる）</p>
     ${L.filter(id=>MINE_FREE.includes(id)).map(row).join('')}
     ${L.some(id=>!MINE_FREE.includes(id))?`<p class="dglbl">💿 もっている レコード</p>${L.filter(id=>!MINE_FREE.includes(id)).map(row).join('')}`:'<p class="note">💿 雑貨店で レコードを 買うと ここでも ながせるよ</p>'}
-    <button id="dgbx" class="sub">とじる</button></div>`,'dgov');o.dataset.stay=1;
+    <button id="dgbx" class="sub">とじる</button></div>`,'dgov');
   function row(id){return `<button class="dgit dgmo ${cur===id?'on':''}" data-mu="${esc(id)}"><span>${cur===id?'🎶':'🎵'}</span><b>${esc(trName(id))}</b><small>${cur===id?'いま ながれているよ':MINE_FREE.includes(id)&&!own.has(id)?'鉱山ラジオ':'レコード'}</small></button>`}
   o.querySelector('#dgbx').onclick=()=>{sf('back');C.closeOv()};
   o.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{const id=b.dataset.mu;DG().bgm=id;save();sf('pop');C.closeOv();
@@ -737,7 +737,7 @@ function bag(){const own=Object.keys(DG_ITEMS).filter(itN),F=window.FOOD?FOOD.ba
     ${T.length?`<p class="dglbl">🧰 道具</p>${T.map(t=>`<button class="dgit" data-tl="${t.id}"><span>${t.ico}</span><b>${t.n} ×${MINE.toolN(t.id)}</b><small>${TL_S[t.id]}</small></button>`).join('')}`:''}
     ${F.length?`<p class="dglbl">🥪 食べ物</p>${F.map(s=>`<button class="dgit" data-fd="${s.id}"><span>${s.ico}</span><b>${s.n} ×${FOOD.rec().bag[s.id]}</b><small>❤ +${s.hp||0}</small></button>`).join('')}`:''}
     ${!own.length&&!F.length&&!T.length&&!(window.DGI&&DGI.n())?'<p>なにも ないよ。 鉱山で 見つけるか、 雑貨屋で 買おう</p>':''}
-    <button id="dgbx" class="sub">とじる</button></div>`,'dgov');o.dataset.stay=1;
+    <button id="dgbx" class="sub">とじる</button></div>`,'dgov');
   o.querySelector('#dgbx').onclick=()=>{sf('back');C.closeOv()};
   o.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>useIt(b.dataset.it));bindGear(o);if(window.DGI)DGI.bagBind(o);
   o.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const id=b.dataset.tl;if(!MINE.takeTool(id))return;C.closeOv();sf('pickup');
