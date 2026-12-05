@@ -636,3 +636,20 @@
 .dmwrap:has(.dmql) .dmst{opacity:.35}
 /* 12/5 カードショップが 横に はみ出して 左に ずれないように（作業台の 石の 列など） */
 #panel:has(.shmain){overflow-x:hidden}
+/* 12/5 鉱山の もちもの（dungeon-items.js） */
+.dmword.long b{display:block;white-space:normal;max-width:min(260px,78vw);font-size:.95rem}
+.dmword.itm{background:#f0fff0;border-color:#5ab070;color:#1c3a24}.dmword.itm::after{border-top-color:#5ab070}.dmword.itm em{color:#2e7a44}
+.dmql.wide .dmch{max-width:92%;white-space:normal;font-size:.82rem!important;line-height:1.25}
+.dgiv{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+.dgiv1{flex:1 1 46%;min-height:34px;text-align:left;font-size:.82rem;padding:4px 8px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff30;color:inherit}
+.dgiv1.on{border-color:#ffd24a;background:#ffd24a26}
+.dgiv1 i{font-style:normal;font-size:.65rem;color:#ffd24a}
+.dgiv1 small{display:block;font-size:.66rem;opacity:.8}
+.dgiact{background:#0006;border:1px solid #ffffff40;border-radius:10px;padding:6px 8px;margin:4px 0 8px}
+.dgiact p{margin:4px 0;font-size:.85rem}.dgiact small{opacity:.85}
+.dgiact .row{gap:6px;flex-wrap:wrap}
+.dgnum button{min-width:70px}
+.dgnum button.ng{background:#c84a5a}
+.dgboxb{display:block;width:100%;margin:6px 0}
+.dgshop .dgiv1{flex-basis:46%}
+body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacity .2s}
