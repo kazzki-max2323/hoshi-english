@@ -78,20 +78,27 @@ function seen(m){if(!m.tr||m.trTold)return;m.trTold=1;log(`${mn(m)}（${esc(m.ja
 function onHurt(m){const t=m.tr;if(!t||Math.random()>.5)return;if(t==='poison')give('poison');else if(t==='conf')give('conf');else if(t==='blind')give('blind');else if(t==='slow')give('slow')}
 /* 🌵 Spikes */
 function spike(m,dm){if(!sealOn('s','spike')||dm<3)return;const n=Math.max(1,Math.round(dm/3));m.hp-=n;DMAP.hitMon(m);DMAP.fx(m.x,m.y,'🌵'+n,'#bfe08a');if(m.hp<=0){K().kill(m);DMAP.killMon(m)}}
-/* 🐀 どろぼう */
-function steal(m,done){const d=D();if(!d)return done();
+/* 🐀 どろぼう（12/5 ユーザー「問題って 毎回 一緒？」→ 14こから えらぶ・さいきん 出した 5つは さける） */
+const THIEF=[['Stop, thief!','まて、 どろぼう！'],['Give it back!','かえして！'],['Hey! That\'s mine!','ちょっと！ それ わたしの！'],['Hands off!','さわらないで！'],['Drop it!','それを はなして！'],
+ ['Don\'t touch my bag!','わたしの かばんに さわらないで！'],['Leave my things alone!','わたしの 物に 手を 出さないで！'],['Not so fast!','そうは いかないよ！'],['Come back here!','もどって きなさい！'],
+ ['I saw that!','いまの 見たよ！'],['Put it down!','それを おきなさい！'],['Catch that thief!','あの どろぼうを つかまえて！'],['Don\'t steal!','ぬすまないで！'],['Keep away from my stuff!','わたしの 物に ちかよらないで！']];
+const T_ODD=['こんにちは！','おなかが すいた','もっと 早く！','いっしょに 行こう','おやすみなさい','ありがとう！','すごく きれい！','ちょっと まって、 ねむい'];
+function thiefQ(){const G=K().DG(),r=G.thf=G.thf||[];let L=THIEF.filter(t=>!r.includes(t[0]));if(!L.length)L=THIEF;const t=pick(L);r.push(t[0]);if(r.length>5)r.shift();
+  /* まちがいの 選択肢は ほかの どろぼうの ことば2つ＋ 関係ない ことば */
+  const near=THIEF.filter(x=>x!==t).map(x=>x[1]).sort(()=>Math.random()-.5).slice(0,2),odd=[...T_ODD].sort(()=>Math.random()-.5).slice(0,2);return [t[0],t[1],[...near,...odd]]}
+function steal(m,done){const d=D();if(!d)return done();const [qe,qj,qw]=thiefQ();
   const L=(d.inv||[]).filter(x=>x.u!==d.ring);
   const go=ok=>{if(!D())return;
-    if(ok){sf('correct');log(`"Stop, thief!" … ${mn(m)}の 手を つかまえた！ ぬすまれなかった`);return done()}
+    if(ok){sf('correct');log(`"${esc(qe)}" … ${mn(m)}の 手を つかまえた！ ぬすまれなかった`);return done()}
     if(sealOn('s','nothief')){log(`🔒 <b>No Thief</b> の 印で ${mn(m)}は なにも とれなかった`);return done()}
     let what='';if(L.length){const it=pick(L);I().takeOut(it);m.loot=it;what=I().label(it)}else if(d.got.coins>0){const c=Math.min(d.got.coins,10+R(20));d.got.coins-=c;m.lootC=c;what=`🪙${c}`}
     if(!what){log(`${mn(m)}は なにも とれなかった`);return done()}
-    sf('wrong');log(`${mn(m)}に ${what} を ぬすまれた！ "Stop, thief!" … たおせば とりかえせる`);tell('thief');
+    sf('wrong');log(`${mn(m)}に ${what} を ぬすまれた！ "${esc(qe)}"（${esc(qj)}） … たおせば とりかえせる`);tell('thief');
     /* べつの 部屋へ にげる */
     const M=d.map,rs=M.rooms.filter(r=>M.rm[M.py][M.px]!==r.i);const r=pick(rs.length?rs:M.rooms);
     for(let t=0;t<40;t++){const x=r.x+R(r.w),y=r.y+R(r.h);if(!DMAP.monAt(x,y)&&!DMAP.thingAt(x,y)&&!(x===M.px&&y===M.py)){m.x=x;m.y=y;m.mv=null;break}}
     m.tr='';m.ico=m.ico;K().mapTop();try{DMAP.draw()}catch(e){}done()};
-  I().quiz('Stop, thief!','まて、 どろぼう！',['こんにちは！','おなかが すいた','もっと 早く！','いっしょに 行こう'],'🐀 ぬすもうと している！',r=>go(r===true))}
+  I().quiz(qe,qj,qw,'🐀 ぬすもうと している！',r=>go(r===true),{wide:qe.length>14})}
 /* たおした とき（とりかえす・Life Steal） */
 function onKill(m){const d=D();if(!d)return;
   if(m.loot){d.map.ents.push({k:'thing',x:m.x,y:m.y,t:'pick',ico:I().icoOf(m.loot),it:m.loot,shown:1});log(`${I().label(m.loot)} を とりかえした！ （足もとに おちた）`)}
@@ -156,7 +163,7 @@ try{Object.assign(MINA_LINES,{
  dg_fast:[['wow','fast は 「はやい」。 モンスターの 2ばい うごけるよ！ 走って にげるのも、 先に たたくのも できるね']],
  dg_curse:[['think',"It's cursed! は 「のろわれている」。 curse は のろい。 Remove the curse.（のろいを とって）の 巻物を さがそう"]],
  dg_uncurse:[['happy','remove は 「とりのぞく」。 Remove the curse. で のろいが とけたね！']],
- dg_thief:[['point','Stop, thief! は 「まて、 どろぼう！」。 thief は どろぼう。 にげた どろぼうを たおせば とりかえせるよ']],
+ dg_thief:[['point','Stop, thief! は 「まて、 どろぼう！」。 Give it back!（かえして）や Hands off!（さわらないで）も 使えるよ。 にげた どろぼうを たおせば とりかえせる']],
  dg_call:[['think','Help! は 「たすけて！」。 なかまを よぶ モンスターは 早めに たおそう']],
  dg_split:[['wow','split は 「わかれる」。 分裂する モンスターは まとめて 強い こうげきで！']],
  dg_shoot:[['point','とおくから うってくる ときは 命令を 聞いて よけて！ Duck! は 「しゃがめ！」。 duck は アヒルと 同じ つづりなの']],

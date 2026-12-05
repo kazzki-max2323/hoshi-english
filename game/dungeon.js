@@ -296,9 +296,18 @@ function gearFound(t,go){const g=t.g,d=gdef(g);tell('gear');try{H.say('es',d.en)
   card(g.k==='w'?'🗡️':'🛡️',`<span class="en">${esc(gname(g))}</span>`,`<p class="dggw">${d.w.map(([e,j])=>`<b>${esc(e)}</b>＝${esc(j)}`).join(' ・ ')}</p><p>${esc(d.ja)}${g.p?` ＋${g.p}`:''} ・ ${g.k==='w'?'こうげき':'まもり'} <b>${d.v+g.p}</b>${cd?` <small>（いま: ${cd.v+cur.p}）</small>`:''}</p>${window.DGP&&DGP.sealDesc(g)?`<p class="dgsealp">🔖 ${DGP.sealDesc(g)}</p>`:''}${g.k==='w'?`<p class="dghint">強い 武器ほど 大ダメージ。 でも こうげきの 問題も むずかしく なる</p>`:'<p class="dghint">強い 盾ほど うける ダメージが へる</p>'}`,
     [['⚔️ そうびする',()=>{const n=gearAdd(g);D.got.gear.push(n.u);if(window.DGP&&GR().eq[g.k]&&!DGP.canChange(g.k)){mapTop();return go()}GR().eq[g.k]=n.u;if(window.DGP)DGP.onEquip(n);save();sf('pickup');mapTop();go()}],['🎒 しまう',()=>{const n=gearAdd(g);D.got.gear.push(n.u);mapTop();go()},'sub']])}
 /* ことばを えらぶ（レベル・さいきん 出した ものは さける・まちがえた ことばは ときどき もう一度） */
-function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-12));
-  if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>!rec.has(id)&&C.info(id)&&hard(C.info(id)));if(m.length){const id=pickL(m);qLog(id);return id}}
-  let pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c)&&!rec.has(c.id));if(!pool.length)pool=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c));const id=pickL(pool).id;qLog(id);return id}
+/* 12/5 ユーザー「単語の 問題 同じのが 多い」: さいきん 出した ことばは 鉱山を 出ても おぼえておく（見出し語で 400こ・G.wh）。
+   まだ 出して いない ことばから えらび、 つきたら いちばん 前に 出した ものから。 まちがえた ことばの 再出題は 15問 あけて 1回の 鉱山で 2回まで */
+const WH_MAX=400;
+function whAdd(id){const c=C.info(id);if(!c)return;const G=DG(),h=c.h||id;G.wh=(G.wh||[]).filter(x=>x!==h);G.wh.push(h);if(G.wh.length>WH_MAX)G.wh.splice(0,G.wh.length-WH_MAX)}
+function wordAt(lv){D.qlog=D.qlog||[];const rec=new Set(D.qlog.slice(-20));D.mAsk=D.mAsk||{};
+  if(D.missed.length&&Math.random()<.3){const m=D.missed.filter(id=>{const a=D.mAsk[id];return !rec.has(id)&&(!a||(a.n<2&&D.q-a.at>=15))&&C.info(id)&&hard(C.info(id))});
+    if(m.length){const id=pickL(m),a=D.mAsk[id]||{n:0};D.mAsk[id]={n:a.n+1,at:D.q};qLog(id);whAdd(id);return id}}
+  const G=DG(),wh=G.wh||[],pos=new Map(wh.map((h,i)=>[h,i]));
+  let all=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c)&&!rec.has(c.id));if(!all.length)all=C.W.filter(c=>c.lv===lv&&c.ja&&hard(c));
+  let pool=all.filter(c=>!pos.has(c.h));
+  if(!pool.length){/* ぜんぶ 出した: いちばん 前に 出した 1わりから */const s=[...all].sort((a,b)=>pos.get(a.h)-pos.get(b.h));pool=s.slice(0,Math.max(1,s.length/10|0))}
+  const id=pickL(pool).id;qLog(id);whAdd(id);return id}
 /* 答えた ことばの きろく（れんさ・まちがいノート・📿） */
 function tally(id,ok){D.q++;try{C.record(id,ok)}catch(e){}if(!D.seenW.includes(id))D.seenW.push(id);
   if(ok){D.ok++;if(D.b.beads){setPhp(php()+3)}}
@@ -529,8 +538,8 @@ function tell(k){const G=DG();G.told=G.told||{};if(G.told[k])return;G.told[k]=1;
 /* しかけの 中の 1問（この 回に 答えた ことばの ふくしゅう）。 cb(ok) */
 /* 11/23 ユーザー「同じ 単語が 何度も 出てくる」: しかけの 問題は 「さいきん 出した 8つ」を さけ、 1回の 鉱山で 同じ ことばは 2回まで。
    ふくしゅう（この 回に 答えた ことば）が つきたら 新しい ことばを まぜる */
-const qLog=id=>{D.qlog=D.qlog||[];D.qlog.push(id);if(D.qlog.length>8)D.qlog.shift()};
-function revW(){D.rc=D.rc||{};const rec=new Set(D.qlog||[]),ok=id=>!rec.has(id)&&(D.rc[id]||0)<2&&C.info(id)&&hard(C.info(id));
+const qLog=id=>{D.qlog=D.qlog||[];D.qlog.push(id);if(D.qlog.length>20)D.qlog.shift()};
+function revW(){D.rc=D.rc||{};const rec=new Set((D.qlog||[]).slice(-8)),ok=id=>!rec.has(id)&&(D.rc[id]||0)<2&&C.info(id)&&hard(C.info(id));
   let pool=[...new Set([...D.seenW,...D.ws])].filter(ok);
   if(pool.length<2)pool=pool.concat(words5(D.floor).filter(ok));
   if(!pool.length)pool=words5(D.floor);
