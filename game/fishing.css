@@ -1,0 +1,95 @@
+/* 🎣 つり 第1弾（game/fishing.js・game/fish-shop.js）。 もとの .fshsea などは game/food.css */
+.fshp .fshtabs{display:flex;gap:6px;margin:4px 0 0;flex-wrap:wrap}
+.fshtab{flex:1;min-width:0;padding:6px 4px;border-radius:12px;font-size:.92rem;background:rgba(255,255,255,.12);border:2px solid transparent}
+.fshtab.on{border-color:#ffd65a;background:rgba(255,214,90,.18);font-weight:bold}
+.fshtab:disabled{opacity:.45}
+.fshsea.sp-pier{background:linear-gradient(#a8dcf2,#3d8fc2 55%,#22628f)}
+.fshsea.sp-pier::before{content:'';position:absolute;left:0;top:14px;width:92px;height:10px;background:repeating-linear-gradient(90deg,#8a5d3b 0 12px,#6e4a2e 12px 14px);box-shadow:0 2px 0 #0003}
+.fshsea.sp-pier::after{content:'';position:absolute;left:10px;top:24px;width:6px;height:90px;background:#6e4a2e;box-shadow:40px 0 0 #6e4a2e,78px 0 0 #6e4a2e}
+.fshsea.sp-pier.nt{background:linear-gradient(#22305a,#1a4a78 55%,#123a5e)}
+.fshsea .fshrod{z-index:2}
+.fshsea{height:124px;transition:transform .2s}
+.fshsea.pull{animation:fshPull .4s}
+.fshsea.reel .fshflt{transform:translateY(-4px)}
+@keyframes fshPull{0%,100%{transform:none}25%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+/* 影 */
+.fshshadow{position:absolute;left:var(--x,190px);top:78px;width:0;height:0;border-radius:50%;background:rgba(5,20,40,.75);opacity:0;transition:opacity .8s,left .4s,width .8s,height .8s;filter:blur(1px)}
+.fshshadow.come{opacity:1;animation:fshSwim 2.2s ease-in-out infinite}
+.fshshadow.c-s{width:34px;height:13px}.fshshadow.c-m{width:58px;height:20px}.fshshadow.c-b{width:92px;height:30px}
+.fshshadow.come{left:calc(220px - var(--p,0)*70px)}
+.fshshadow.glow{background:radial-gradient(rgba(255,240,170,.9),rgba(255,210,90,.55) 55%,rgba(5,20,40,.4));box-shadow:0 0 14px 4px rgba(255,220,120,.55)}
+@keyframes fshSwim{0%,100%{transform:translateX(0) scaleX(1)}50%{transform:translateX(-10px) scaleX(.94)}}
+.fshsea.tense .fshline{border-top-color:#ff8a7a}
+.fmina{position:absolute;right:6px;top:6px;left:60px;display:flex;gap:6px;align-items:center;z-index:3;animation:fshUp .3s}
+.fmina .lface{width:34px;height:34px;flex:none}.fmina .lface svg{width:100%;height:100%}
+.fmina p{margin:0;background:#fffdf4;color:#3a2f2a;border-radius:10px;padding:5px 8px;font-size:.8rem;text-shadow:none;line-height:1.35}
+/* えさ */
+.fshbaits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.fshbait{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid transparent;min-width:0}
+.fshbait span{grid-row:1/3;font-size:1.4rem}.fshbait b{font-size:.9rem}.fshbait small{grid-column:2;font-size:.68rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fshbait i{grid-row:1/3;grid-column:3;font-style:normal;font-weight:bold;font-size:.9rem}
+.fshbait.on{border-color:#ffd65a;background:rgba(255,214,90,.18)}
+.fshbait:disabled{opacity:.4}
+.fshsub{gap:6px;margin-top:6px}.fshsub button{flex:1;min-width:0}
+/* ファイト */
+.fgauge{position:relative;height:12px;border-radius:6px;background:rgba(0,0,0,.25);margin:4px 0 4px;overflow:visible}
+.fgauge i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#6fd08a,#ffd65a);transition:width .25s}
+.fgfish{position:absolute;top:-9px;left:-10px;font-size:1.1rem;transition:left .25s}
+.ftense{display:flex;gap:4px;align-items:center;justify-content:flex-end;font-size:.72rem;opacity:.85;margin-bottom:2px}
+.ftense b{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.ftense b.on{background:#ff6a55;box-shadow:0 0 4px #ff6a55}
+.fbox{min-height:176px}
+.frush{text-align:center;margin:0;color:#ffd65a;font-weight:bold;animation:fshUp .3s}
+.ftop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:46px;margin:2px 0 4px}
+.fqen{font-size:1.6rem;font-weight:bold;letter-spacing:.02em}
+.fqja{font-size:1.25rem;font-weight:bold}
+.fqeq{opacity:.7}
+.fqhint{font-size:.85rem;opacity:.85}
+.fqplay{font-size:1.5rem;padding:4px 14px;border-radius:12px}
+.ftime{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.2);overflow:hidden;margin:0 0 8px}
+.ftime i{display:block;height:100%;background:#e0543c;transform-origin:left;animation:fshTime linear forwards}
+.fopts{display:grid;gap:7px}
+.fopts.two,.fopts.tf{grid-template-columns:1fr 1fr}
+.pnl .fopt{padding:11px 8px;font-size:1.05rem;font-weight:bold;border-radius:12px;touch-action:manipulation}
+.pnl .fopt.ok{background:#3f9a52;border-color:#7fe08f;color:#fff;opacity:1}.pnl .fopt.ng{background:#a8443a;border-color:#ff8a7a;color:#fff;opacity:1}
+.fans{text-align:center;margin:6px 0 0;font-size:.95rem}
+.fshcatch.rare{filter:drop-shadow(0 0 10px #ffd65a)}
+.fshcm{text-align:center}.fshcm b{color:#ffd65a}
+.fshopen{text-align:center;color:#ffd65a}
+/* 🏪 釣具屋 */
+#fspHut{position:absolute;z-index:1;pointer-events:auto;padding:0;margin:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fspHut .fspBody{display:block;filter:drop-shadow(0 2px 2px #0007) brightness(calc(1 - var(--dk,0)*.38)) saturate(calc(1 - var(--dk,0)*.3));transition:filter 2s}
+#fspHut .fspGlow{position:absolute;inset:0;pointer-events:none;opacity:var(--dk,0);transition:opacity 2s}
+#fspHut svg{display:block;width:100%;height:auto;overflow:visible}
+#fspHut svg rect[fill^="var(--win"]{--win:color-mix(in srgb,#ffcf7a calc(var(--dk,0)*70%),#3d4a6b);transition:fill 2s}
+#fspHut.off{pointer-events:none}
+#fspHut:active{transform:translateY(1px)}
+.gnbox{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.gnface{width:46px;height:46px;flex:none;border-radius:50%;background:#cfe6f5;overflow:hidden}.gnface svg{width:100%;height:100%}
+.gnbox p{margin:0;background:#fffdf4;color:#3a2f2a;text-shadow:none;border-radius:12px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}
+.gnbox p .en{font-weight:bold}.gnbox p small{color:#5a5070;font-size:.78rem}
+.fspmenu{display:grid;gap:7px}
+.fspmenu button small{opacity:.85;margin-left:4px}
+.fsplist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.fspit{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 8px}
+.fspi{font-size:1.6rem;flex:none}
+.fspn{flex:1;min-width:0;display:flex;flex-direction:column}.fspn small{font-size:.72rem;opacity:.85}
+.fspbuy,.fspsl{flex:none;padding:8px 12px;border-radius:10px;font-weight:bold}
+.fsplv{display:grid;gap:6px;margin:6px 0}
+.fsplv button.on{outline:3px solid #ffd65a}
+/* 📖 図鑑 */
+.fzh{margin:10px 0 4px;font-size:.95rem}
+.fzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.fzc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;background:rgba(0,0,0,.22);min-width:0}
+.fzc span{font-size:1.5rem;line-height:1.2;opacity:.5}
+.fzc small{font-size:.62rem;opacity:.7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fzc.got{background:rgba(255,255,255,.14)}.fzc.got span{opacity:1}.fzc.got small{opacity:1}
+.fzc.rare{box-shadow:inset 0 0 0 2px #ffd65a}
+.fzbig{font-size:4rem;text-align:center;margin:4px 0 0}.fzbig.unk{opacity:.4}
+.fzname{text-align:center;margin:0 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fzsay{font-size:1.3rem;font-weight:bold;padding:4px 12px;border-radius:10px}
+.fzinfo{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0 8px}
+.fzinfo span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px;font-size:.8rem}
+.fzbox{background:#fffdf4;color:#3a2f2a;text-shadow:none;border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.fzbox p{margin:4px 0}.fzbox small{color:#5a5070}.fzbox .en{font-weight:bold}
+.fzd{cursor:pointer}.fzdj{color:#5a5070}
