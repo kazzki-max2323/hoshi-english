@@ -96,9 +96,9 @@
 .unkno span{opacity:.35;filter:grayscale(.7)}
 .unkno small{font-size:.7rem;color:var(--mute);margin-left:4px}
 .cgdi .unkf{text-align:left}
-/* ❤ 右上の 体力（上の列の すぐ 下） */
+/* 🍙 おなか（上の列・時計の すぐ 右。12/6） */
 header{position:relative}
-.hpchip{position:absolute;right:0;top:calc(100% + 5px);z-index:6;display:flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;
+.hpchip{position:relative;flex:0 0 auto;margin-right:auto;z-index:6;display:flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;
   background:rgba(12,14,40,.62);border:1px solid rgba(255,190,110,.55);color:#fff;font:inherit;font-size:.82rem;line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hpchip .hh{font-size:.8rem}
 .hpchip .hb{display:block;width:38px;height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -109,7 +109,7 @@ header{position:relative}
 .hpchip.low .hb i{background:linear-gradient(90deg,#ff6a5a,#ff9a7a)}
 .hpchip.bump{animation:cbump .35s}
 @keyframes hpBeat{0%,100%{transform:scale(1)}20%{transform:scale(1.25)}}
-#hpPop{position:absolute;right:0;top:calc(100% + 36px);z-index:7;width:min(260px,calc(100vw - 40px));display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;
+#hpPop{position:absolute;left:var(--hpx,0px);top:calc(100% + 6px);z-index:7;width:min(260px,calc(100vw - 40px));display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;
   background:rgba(20,22,52,.95);border:1px solid rgba(255,122,154,.5);border-radius:12px;color:#fff;font-size:.82rem;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #hpPop .lface{width:40px;height:40px;flex:0 0 40px}#hpPop .lface svg{width:100%;height:100%}
 #hpPop p{margin:0;flex:1 1 150px}
@@ -186,3 +186,6 @@ header{position:relative}
 .fshsay{text-align:center}
 .fshnx{gap:8px;margin-top:8px}
 .fshbag{text-align:center}
+header .clk{white-space:nowrap}
+@media (max-width:400px){.hpchip{gap:3px;padding:2px 8px 2px 6px}.hpchip .hb{display:none}}
+@media (max-width:340px){header,header .hr{gap:3px}header .clk{padding:3px 5px}header .coin{font-size:.86em;padding:2px 7px 2px 4px}.hpchip{padding:2px 6px 2px 4px;font-size:.76rem}}
