@@ -93,7 +93,7 @@ function nushiNow(spot){const r=R();const x=LIST.find(z=>z.c==='x'&&z.sp[0]===sp
   if((r.nday||{})[x.id]===gday())return null;
   const h=GHr(),n=night(),rn=raining();
   const ok={n:n,rain:rn||n,eve:h>=16&&h<19,day:h>=9&&h<16,dawn:rn||(h>=4&&h<7)}[x.nt];return ok?x:null}
-function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
+function open(bk){back=bk||back||(()=>H.home());stop();inFight=false;const r=R(),L=rawList();
   if(!spotOpen(r.spot))r.spot='rock';const sel=baitN(r.sel)>0?r.sel:(FISH_BAITS.find(b=>baitN(b.id)>0)||{id:r.sel}).id;r.sel=sel;
   const tk=TK();
   const needBoat=!tk&&!!SPOT[r.spot].boat&&r.boat!==gday(),nushi=tk?null:nushiNow(r.spot);
@@ -154,6 +154,8 @@ function waitMs(sp,force){const k=window.FISH_WAIT_SCALE||1;if(force)return (15+
   const sec=Math.max(6,Math.min(600,-Math.log(1-Math.random()*.999)*mean));return sec*1000*k}
 const WAIT_EN=[['Fishing takes patience.','つりには がまんが ひつよう。'],['Good things come to those who wait.','まつ 人には いい ことが ある。'],['The sea is calm today.','きょうの 海は おだやか。'],['I can hear the waves.','波の 音が 聞こえる。'],['Is something coming?','なにか 来てる？'],['Wait for it...','もう ちょっと まって…'],['Keep your eyes on the float.','浮きから 目を はなさないで。'],['Take it easy.','のんびり いこう。'],['What a nice breeze!','いい 風！'],['The fish are thinking.','魚が まよってるのかも。']];
 let wtk=null;
+let inFight=false;const radioOk=()=>!inFight;
+const radioHush=()=>{inFight=true;try{HE.radioQuiet()}catch(e){}};
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use();lastSrc=''}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
   const sec=H.panel.querySelector('.fshp');sec.dataset.stay=1;
@@ -170,7 +172,7 @@ function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0
     if(Date.now()>nextNib&&Date.now()<t0+WT-4000){nextNib=Date.now()+10000+Math.random()*25000;try{FSCENE.set('nibble')}catch(er){}const w=q.querySelector('.fwt');if(w)w.innerHTML='… ちょん？ …';sf('tap')}
     if(!talked&&e>=45&&Math.random()<.04){talked=1;const [ex,tx]=ML('fs_waiting',{});if(tx){const m=document.createElement('div');m.className='fmina';m.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>`;sea.appendChild(m);setTimeout(()=>m.remove(),5000)}}},1000);
   {const up=$('fshup');if(up)up.onclick=()=>{clearTimeout(tm);clearInterval(wtk);sf('back');const rr=R();if(lastSrc==='free')rr.used=Math.max(0,(rr.used||0)-1);else if(lastSrc==='bag')rr.bait[bait]=(rr.bait[bait]||0)+1;sv();try{FSCENE.set('idle')}catch(e){}open()}}
-  tm=setTimeout(()=>{clearInterval(wtk);if(H.screen!=='fish')return;try{FSCENE.set('come',{c:fish.c,r:fish.r,id:fish.junk?'':fish.id,ms:d2})}catch(e){}const sh=sea.querySelector('.fshshadow');sh.className=`fshshadow c-${fish.c} ${fish.r>=4?'glow':''} come`;
+  tm=setTimeout(()=>{clearInterval(wtk);if(H.screen!=='fish')return;radioHush();try{FSCENE.set('come',{c:fish.c,r:fish.r,id:fish.junk?'':fish.id,ms:d2})}catch(e){}const sh=sea.querySelector('.fshshadow');sh.className=`fshshadow c-${fish.c} ${fish.r>=4?'glow':''} come`;
     q.innerHTML=`<p class="note fshwait">${fish.c==='x'?'👑 海が ざわめいた… ヌシだ！！':fish.r>=4?'✨ 影が 光ってる…！':shCls(fish.c)+'が よってきた…'}</p>`;
     tm=setTimeout(()=>{if(H.screen!=='fish')return;sea.classList.remove('cast');sea.classList.add('bite');try{FSCENE.set('bite')}catch(e){}sf('mTrap');fight(fish,bait,spot)},d2)},
     WT)}
@@ -220,7 +222,7 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   upd();setTimeout(next,450);setTimeout(fitSea,520)}
 
 /* ---------------------------------------------------------------- 結果 */
-function after(html){const q=$('fshq');if(!q)return;
+function after(html){inFight=false;try{HE.rest(4000)}catch(e){}const q=$('fshq');if(!q)return;
   {const sea=q.parentNode;if(sea&&sea.classList.contains('fshsea')){sea.classList.remove('fin');const sub=H.panel.querySelector('.fshsub');if(sub)sub.parentNode.insertBefore(q,sub);else sea.after(q);setTimeout(fitSea,30)}}setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
   const sec=H.panel.querySelector('.fshp');if(sec)delete sec.dataset.stay;const bx=$('fshx');if(bx)bx.hidden=false;
   const sea=H.panel.querySelector('.fshsea');if(sea){sea.className=`fshsea sp-${r.spot} ${night()?'nt':''} ${sea.querySelector('.fscv')?'fsc':''}`;const sh=sea.querySelector('.fshshadow');if(sh)sh.className='fshshadow'}
@@ -332,7 +334,7 @@ Object.assign(MINA_LINES,{
  fs_caveOpen:[['wow','160ぴき！ 洞くつの おくの 地底湖（cave lake）が 見つかったよ'],['happy','cave は「洞くつ」。 光の ない 所で くらす ふしぎな 生きものが いるの']],
  fs_caveNew:[['wow','つららいしが きらきら…。 ここの 魚は 目が ない子も 多いんだよ'],['think','光が ないと 目を つかわないから だんだん 消えたんだって。 blind は「目の 見えない」']],
  fs_treasure:[['wow','お宝！ treasure は「たから」。 ea は「エ」で「トレジャー」'],['happy','「What a lucky day!」＝ なんて ラッキーな 日！']],
- fs_waiting:[['smile','のんびり まとうね。 wait は「まつ」、 patience は「がまん づよさ」'],['think','魚は いま えさを 見てるのかも。 「Be patient.」＝ あせらないで'],['smile','同じ 場所で たくさん つると 魚が へって くるよ。 ほかの 釣り場も ためしてね'],['happy','待つ 時間も 釣りの 楽しみ。 波の 音を 聞いてみて']],
+ fs_waiting:[['smile','待ってる あいだ ラジオも 聞けるよ。 浜辺の 答えを タップしてね（聞きながすだけでも だいじょうぶ）'],['smile','のんびり まとうね。 wait は「まつ」、 patience は「がまん づよさ」'],['think','魚は いま えさを 見てるのかも。 「Be patient.」＝ あせらないで'],['smile','同じ 場所で たくさん つると 魚が へって くるよ。 ほかの 釣り場も ためしてね'],['happy','待つ 時間も 釣りの 楽しみ。 波の 音を 聞いてみて']],
  fs_fewFish:[['think','ここは 魚が 少なく なってきたみたい。 少し 時間を おくか、 ほかの 釣り場へ 行くと いいよ']],
  fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
  fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
@@ -361,5 +363,5 @@ if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fishNew',2,()=>{const r=R();return !r.n&&FOOD.hp()<60?{}:null},()=>['🎣 岩場へ',()=>open(()=>H.home())]]);
 Object.assign(MINA_LINES,{x_fishNew:[['point','浜辺の 左の 岩場で つりが できるよ。 つった 魚は たき火で 焼けるの'],['smile','おなかが すいたら 🎣つりも どうぞ。 魚の 英語の 名前も 覚えられるよ']]});
 
-window.FISH={pic,open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
+window.FISH={radioOk,pic,open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
 })();
