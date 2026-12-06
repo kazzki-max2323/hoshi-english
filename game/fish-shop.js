@@ -98,7 +98,8 @@ function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,
   const ms=[10,20,30,40,50,60,70,80,90,100].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
   H.show('fzk',`<section class="pnl fzp">
     <div class="qtop"><button class="x" id="fzx" aria-label="もどる">←</button><b>📖 魚図鑑</b><span class="qn">${got}/${L.length}</span></div>
-    ${FISH_SPOTS.map(s=>`<h4 class="fzh">${s.ico} ${esc(s.ja)}</h4><div class="fzgrid">${L.filter(x=>x.sp[0]===s.id&&!x.junk).map(x=>cell(x,r)).join('')}</div>`).join('')}
+    ${FISH_SPOTS.map(s=>`<h4 class="fzh">${s.ico} ${esc(s.ja)}</h4><div class="fzgrid">${L.filter(x=>x.sp[0]===s.id&&!x.junk&&x.c!=='x').map(x=>cell(x,r)).join('')}</div>`).join('')}
+    <h4 class="fzh">👑 ヌシ</h4><div class="fzgrid">${L.filter(x=>x.c==='x').map(x=>cell(x,r)).join('')}</div>
     <h4 class="fzh">🗑️ ハズレ</h4><div class="fzgrid">${L.filter(x=>x.junk).map(x=>cell(x,r)).join('')}</div>
     ${minaBox(mk||(got?'fz_open':'fz_none'),{n:got})}
     <button id="fzbk" class="sub" data-back>もどる</button></section>`);
@@ -107,7 +108,7 @@ function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,
 const cell=(x,r)=>r.got[x.id]?`<button class="fzc got ${x.r>=4?'rare':''}" data-id="${x.id}"><span>${F().pic(x)}</span><small class="en">${esc(x.en)}</small></button>`
   :`<button class="fzc" data-id="${x.id}"><span>？</span><small>${'★'.repeat(x.r)}</small></button>`;
 function detail(id){const x=F().info(id),r=F().rec(),got=r.got[id],tk=r.tk[id];
-  const when=[x.t==='n'?'🌙 夜に 多い':x.t==='d'?'☀️ 昼に 多い':'🕒 いつでも',x.mo?'📅 '+MON(x.mo):'📅 1年中',x.rain?'🌧️ 雨の日に 多い':''].filter(Boolean);
+  const when=x.c==='x'?['👑 '+x.hint]:[x.t==='n'?'🌙 夜に 多い':x.t==='d'?'☀️ 昼に 多い':'🕒 いつでも',x.mo?'📅 '+MON(x.mo):'📅 1年中',x.rain?'🌧️ 雨の日に 多い':''].filter(Boolean);
   const where=x.sp.map(s=>F().SPOT[s].ico+' '+F().SPOT[s].ja).join('・');
   const bt=x.bt&&F().BAIT[x.bt];
   H.show('fzk',`<section class="pnl fzp">
