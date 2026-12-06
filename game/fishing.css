@@ -188,3 +188,8 @@
 .pnl .fbo.ok{background:#3fa76a;color:#fff}.pnl .fbo.ng{background:#c9544a;color:#fff}
 .fbans{margin-top:6px!important}
 .fbcheer{left:auto;right:6px}.fbcheer p{background:#fff7e6;color:#3b3020}.fbcheer small{display:block;color:#6a5a40}
+/* 🎣 釣り場の ドット絵の 場面（game/fish-scene.js） */
+.fshsea.fsc{height:auto;aspect-ratio:600/376;background:#2a6f9e;box-shadow:0 2px 0 #0003,inset 0 0 0 2px #0002}
+.fshsea.fsc>span,.fshsea.fsc::before,.fshsea.fsc::after{display:none!important}
+.fshsea .fscv{display:none}
+.fshsea.fsc .fscv{display:block;width:100%;height:100%;image-rendering:pixelated}
