@@ -174,7 +174,7 @@ function open(){gen++;P=null;FD.v=(FD.v||0)+1;save();const M=menu(),[en,ja]=gree
     <div class="fdboard"><p class="fdbh">${B[0]} ${B[1]}の お品書き</p>${M.list.map(row).join('')}
       <p class="fdrot">🔄 あと やく${menuMin()}分で ${BANDS[NEXT_B[M.b]][1]}の お品書きに。 あしたは べつの 料理だよ</p></div>
     ${h<MAX?hpLine():''}
-    <div class="row zkrow"><button id="fdbook" class="sub">📜 うんちく図鑑 <small>${Object.keys(FD.eaten).length}</small></button>${count()?`<button id="fdbag" class="sub">🎒 もちもの</button>`:''}</div>
+    <div class="row zkrow"><button id="fdbook" class="sub">📜 うんちく図鑑 <small>${Object.keys(FD.eaten).length}</small></button>${count()?`<button id="fdbag" class="sub">🎒 もちもの</button>`:''}${window.FCOOK&&FCOOK.has()?'<button id="fdfish" class="sub">🐟 つった魚を 料理</button>':''}</div>
     <details class="mfold"><summary>📊 きろく</summary><div class="zkrec"><span>🍽️ 食べた 料理 <b>${Object.keys(FD.eaten).length}/${DISH.length}</b></span><span>🌍 行った 国の 味 <b>${countries().length}</b></span><span>💬 言えた フレーズ <b>${Object.keys(FD.ph).length}</b></span>
       <label class="kjat"><input type="checkbox" id="fdja" ${FD.ja?'checked':''}> 日本語訳を いつも 出す</label></div></details>
   </section>`);
@@ -182,6 +182,7 @@ function open(){gen++;P=null;FD.v=(FD.v||0)+1;save();const M=menu(),[en,ja]=gree
   $('fdx').onclick=()=>{sf('back');speechSynthesis&&speechSynthesis.cancel();H.home()};
   $('fdbook').onclick=()=>{sf('book');book(open)};
   if($('fdbag'))$('fdbag').onclick=()=>{sf('open');window.ZAKKA?ZAKKA.bag(open):eatPick(open)};
+  if($('fdfish'))$('fdfish').onclick=()=>{sf('open');try{speechSynthesis.cancel()}catch(e){}FCOOK.open(open)};
   $('fdja').onchange=e=>{FD.ja=e.target.checked?1:0;save()};
   if(window.GIFT)GIFT.bindBtn('marco','fdgv',open);
   H.panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=dish(b.dataset.d);if(!d)return;
