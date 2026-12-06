@@ -41,7 +41,7 @@ function takeRaw(id){const r=R();if(!r.raw[id])return false;r.raw[id]--;if(r.raw
 const eatable=()=>LIST.filter(x=>!x.no);
 /* ---------- どの 魚が かかるか ---------- */
 function weightOf(x,spot,bait){if(!x.sp.includes(spot))return 0;let w=x.w;
-  if(x.mo&&!x.mo.includes(month()))w*=.15;
+  if(x.mo&&!x.mo.includes(month()))w*=x.ev?0:.15;
   const n=night();if(x.t==='n'&&!n)w*=.25;if(x.t==='d'&&n)w*=.3;
   if(x.rain&&raining())w*=2.2;if(x.bt&&x.bt===bait)w*=2.5;if(bait==='kira'&&x.r>=3)w*=1.6;return w}
 function pickCatch(spot,bait){const ws=LIST.map(x=>weightOf(x,spot,bait)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
@@ -288,6 +288,13 @@ Object.assign(MINA_LINES,{
  fs_seaNew:[['wow','沖は 大物の 海！ かつおや しいら、 まぼろしの かじきも いるんだって'],['point','沖では メタルジグが 大活躍。 まなびの ことば（learn）が 出るよ']],
  fs_streamOpen:[['happy','60ぴき！ 山の 渓流（mountain stream）でも つれるように なったよ。 stream は「小川・ながれ」だよ']],
  fs_streamNew:[['smile','渓流の 水は つめたくて すんでるね。 いわな（char）や やまめ（masu trout）が かくれてるよ'],['wow','渓流には まぼろしの いとう（taimen）も いるんだって…！']],
+ fs_xmasworm:[['wow','クリスマスツリーみたいな 生きもの！ 12月 だけの 季節イベントだよ'],['happy','「Merry Christmas!」 海の 中にも ツリーが あるんだね']],
+ fs_pumpkinseed:[['happy','ハロウィンの 魚！ 10月 だけの 季節イベントだよ。 「Trick or treat!」']],
+ fs_heartcockle:[['happy','ハートの 貝…！ 2月 だけ。 「Happy Valentine\'s Day!」']],
+ fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
+ fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
+ fs_iceOpen:[['wow','120ぴき！ 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],
+ fs_iceNew:[['smile','さむ〜い！ 流氷の 上から つるんだね。 ほっけや けがに、 大きな みずだこも いるよ'],['think','冬は はたはたが 来るの。 季節イベントの 魚は その月 だけだから 見のがさないでね']],
  fs_deepOpen:[['wow','80ぴき！ ゲンじいの 小舟で 夜の 深海（deep sea）を ねらえるように なったよ'],['happy','deep は「深い」。 しずめる 糸の 先は どんな 生きものかな']],
  fs_deepNew:[['wow','まっくらな 海の そこ…。 光る 魚や ふしぎな 形の 生きものが いるよ'],['think','深海の 生きものは 食べられない子も 多いの。 図鑑に のこして そっと かえそうね']],
  fs_coveNew:[['happy','火山島の 入り江は あたたかい 海。 南の 色の 魚が いっぱい！'],['smile','入り江には ぶだい（parrotfish）や かくれくまのみ（clownfish）が いるよ']],
