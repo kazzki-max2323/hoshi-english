@@ -164,6 +164,18 @@ function waitMs(sp,force){const k=window.FISH_WAIT_SCALE||1;if(force)return (15+
 const WAIT_EN=[['Fishing takes patience.','つりには がまんが ひつよう。'],['Good things come to those who wait.','まつ 人には いい ことが ある。'],['The sea is calm today.','きょうの 海は おだやか。'],['I can hear the waves.','波の 音が 聞こえる。'],['Is something coming?','なにか 来てる？'],['Wait for it...','もう ちょっと まって…'],['Keep your eyes on the float.','浮きから 目を はなさないで。'],['Take it easy.','のんびり いこう。'],['What a nice breeze!','いい 風！'],['The fish are thinking.','魚が まよってるのかも。']];
 let wtk=null;
 let inFight=false;const radioOk=()=>!inFight;
+/* 🎣 HIT！の 音と ふるえ（12/6 ユーザー「ヒットしたとき 何か 音と 演出」）。 キラキラは 使わない */
+function hitSnd(big){try{if(typeof tone!=='function'||typeof noise!=='function')return sf('pop');
+  noise(.05,{v:.09,type:'highpass',f:3800,attack:.002});                         /* ビシッ（糸が はる） */
+  tone(big?70:95,.22,'sine',.14,0,big?38:55);                                    /* ドン */
+  noise(.38,{v:.07,type:'lowpass',f:2400,f2:280,delay:.03,attack:.004});          /* ザバッ（しぶき） */
+  const N=big?[[392,.05],[523,.12],[784,.2]]:[[659,.06],[988,.13],[1319,.21]];
+  N.forEach(([f,d],i)=>tone(f,i===2?.26:.09,big?'sawtooth':'square',big?.032:.036,d));
+  if(big)tone(196,.42,'sawtooth',.03,.2);
+ }catch(e){}}
+function hitFx(fish){const big=fish&&(fish.c==='b'||fish.c==='x'||fish.r>=4);hitSnd(big);
+  try{navigator.vibrate&&navigator.vibrate(big?[80,50,160]:[70,40,90])}catch(e){}
+  try{const p=H.panel.querySelector('.fshsea');if(p){p.classList.remove('fshhit');void p.offsetWidth;p.classList.add('fshhit')}}catch(e){}try{const w=H.panel.querySelector('.fshwait');if(w)w.innerHTML='🎣 <b>かかった！</b>'}catch(e){}}
 const radioHush=()=>{inFight=true;try{HE.radioQuiet()}catch(e){}};
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use();lastSrc=''}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
@@ -183,7 +195,7 @@ function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0
   {const up=$('fshup');if(up)up.onclick=()=>{clearTimeout(tm);clearInterval(wtk);sf('back');const rr=R();if(lastSrc==='free')rr.used=Math.max(0,(rr.used||0)-1);else if(lastSrc==='bag')rr.bait[bait]=(rr.bait[bait]||0)+1;sv();try{FSCENE.set('idle')}catch(e){}open()}}
   tm=setTimeout(()=>{clearInterval(wtk);if(H.screen!=='fish')return;radioHush();try{FSCENE.set('come',{c:fish.c,r:fish.r,id:fish.junk?'':fish.id,ms:d2})}catch(e){}const sh=sea.querySelector('.fshshadow');sh.className=`fshshadow c-${fish.c} ${fish.r>=4?'glow':''} come`;
     q.innerHTML=`<p class="note fshwait">${fish.c==='x'?'👑 海が ざわめいた… ヌシだ！！':fish.r>=4?'✨ 影が 光ってる…！':shCls(fish.c)+'が よってきた…'}</p>`;
-    tm=setTimeout(()=>{if(H.screen!=='fish')return;sea.classList.remove('cast');sea.classList.add('bite');try{FSCENE.set('bite')}catch(e){}sf('mTrap');fight(fish,bait,spot)},d2)},
+    tm=setTimeout(()=>{if(H.screen!=='fish')return;sea.classList.remove('cast');sea.classList.add('bite');try{FSCENE.set('bite')}catch(e){}hitFx(fish);tm=setTimeout(()=>{if(H.screen!=='fish')return;fight(fish,bait,spot)},950)},d2)},
     WT)}
 
 /* ---------------------------------------------------------------- ファイト */
