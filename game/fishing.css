@@ -109,3 +109,16 @@
 .gnface img{width:100%;height:100%;object-fit:cover;display:block}
 #fspHut.art .fspBody img,#fspHut.art .fspGlow img{display:block;width:100%;height:auto}
 #fspHut.art .fspGlow{opacity:calc(var(--dk,0)*.95)}
+
+/* 📋 依頼板（fish-quest.js） */
+.fqlist{display:grid;gap:8px;margin:6px 0}
+.fqcard{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;border:2px solid transparent}
+.fqcard.ok{border-color:#ffd65a}.fqcard.got{opacity:.6}
+.fqen{margin:0 0 4px;font-weight:bold;font-size:1rem;cursor:pointer}
+.fqja{margin:0 0 6px;font-size:.85rem;opacity:.9}.fqja small{display:block;opacity:.85;margin-top:2px}
+.fqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fqbar{flex:1;min-width:60px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}.fqbar i{display:block;height:100%;background:#ffd65a}
+.fqrw{font-size:.85rem}.fqdone{font-size:.8rem;opacity:.8}
+.pnl .fqget{padding:4px 10px;font-size:.85rem}
+.fqnew{color:#ffd65a}
+.fqhit{color:#ffe28a}

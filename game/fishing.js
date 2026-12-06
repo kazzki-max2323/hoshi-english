@@ -163,8 +163,9 @@ function after(html){const q=$('fshq');if(!q)return;const r=R(),left=baitN(r.sel
   q.innerHTML=html+`<div class="row fshnx">${left?`<button id="fshag" class="big">🎣 もう いちど <small>${BAIT[r.sel].ico}${left}</small></button>`:''}<button id="fshdone" class="${left?'sub':'big'}">${left?'えさ・釣り場を かえる':'もどる'}</button></div>`;
   if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
   $('fshdone').onclick=()=>{sf('step');open()}}
-function escape(F){const I=F.miss[F.miss.length-1];
-  after(`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
+const fq=e=>{try{return FQUEST.note(FQUEST.hit(e))}catch(er){return ''}};
+function escape(F){const I=F.miss[F.miss.length-1];const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
+  after(qn+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
     ${minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
 const sizeOf=x=>{const [a,b]=x.z,u=Math.random();return Math.round(a+(b-a)*Math.pow(u,1.7))};
 const art=en=>en==='seaweed'?'some':/^[aeiou]/.test(en)?'an':'a';
@@ -177,13 +178,14 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
   setTimeout(()=>{try{H.say('es',say)}catch(e){}},300);
   const key=first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
   const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
+  const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
     <p class="fshres">${x.junk?'あれ…？':x.r>=4?'まぼろしの…！！':x.c==='b'?'大物だ！！':'つれた！'} <b class="en">${esc(x.en)}</b><small>（${esc(x.ja)}）${first?' 🆕':''}</small></p>
     ${x.junk?'':`<p class="note fshcm">📏 ${cm} cm${best&&!first?' <b>自己ベスト！</b>':''}</p>`}
     <p class="note en fshsay">"${esc(say)}"</p>
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
-    ${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
+    ${qn}${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
     ${minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
 
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
