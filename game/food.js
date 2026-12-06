@@ -581,7 +581,7 @@ Object.assign(MINA_LINES,{
  hp_mid:[['think','🍙 {h}。 ちょっと 小腹が すいてきた？ 「I\'m a little hungry.」 だね'],['smile','食堂の ごはんや 🎒の 食べ物で もどるよ。 夜は 浜辺の たき火でも 焼けるの']],
  hp_low:[['worry','🍙 {h}… おなか ぺこぺこ だよ。 何か 食べないと たおれちゃう！'],['think','「I\'m starving!」って 感じ だね。 しおかぜ食堂か、 夜なら たき火で 何か 焼こう']],
  hp_zero:[['worry','おなかが 0… ふらふら だよ！ 何か 食べて！'],['smile','このままだと 浜辺で たおれちゃう。 でも なにも なくさないから、 あんしんしてね']],
- x_hpChip:[['point','右上の 🍙は おなかだよ。 時間で へって、 食べると もどるの。 0に なると たおれちゃうから 気をつけてね'],['smile','❤体力は 🍙おなかに なったよ。 タップすると いまの ようすが わかるの']],
+ x_hpChip:[['point','時計の となりの 🍙は おなかだよ。 時間で へって、 食べると もどるの。 0に なると たおれちゃうから 気をつけてね'],['smile','❤体力は 🍙おなかに なったよ。 タップすると いまの ようすが わかるの']],
  x_fdShop:[['smile','雑貨屋の 🥪食べ物の たなは 毎日 かわるよ。 パンや くだもの、 おかしも あるの。 鉱山の おともに 1つ どう？'],['point','ノラさんの お店で 食べ物が 買えるよ。 持ち帰って あとで 食べたり、 プレゼントしたり できるの']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_hpChip',2,()=>{try{return MINE.rec().dives>0&&!FD.chipTap?{}:null}catch(e){return null}},()=>['⛏️ 鉱山へ',()=>{try{MINE.open()}catch(e){}}]],
@@ -631,16 +631,16 @@ function chipPop(){let pop=$('hpPop');if(pop){pop.remove();return}
     :has?['🍪 食べる',()=>eatPick(H.home)]:h<50?['🍽️ 食堂へ',open]:null;
   pop=document.createElement('div');pop.id='hpPop';
   pop.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>${btn?`<button>${btn[0]}</button>`:''}`;
-  chip.parentNode.appendChild(pop);sf('tap');if(!FD.chipTap){FD.chipTap=1;save()}
+  chip.parentNode.appendChild(pop);pop.style.setProperty('--hpx',Math.max(0,Math.min(chip.offsetLeft,chip.parentNode.clientWidth-pop.offsetWidth))+'px');sf('tap');if(!FD.chipTap){FD.chipTap=1;save()}
   if(btn)pop.querySelector('button').onclick=e=>{e.stopPropagation();pop.remove();sf('open');btn[1]()};
   clearTimeout(chip._t);chip._t=setTimeout(()=>pop.isConnected&&pop.remove(),7000)}
 document.addEventListener('pointerdown',e=>{const pop=$('hpPop');if(pop&&!e.target.closest('#hpPop,#hpChip'))pop.remove()},true);
 (function chipInit(){const hd=document.querySelector('header');if(!hd)return;
   chip=document.createElement('button');chip.id='hpChip';chip.className='hpchip';
   chip.innerHTML='<span class="hh">🍙</span><span class="hb"><i></i></span><b>0</b>';
-  hd.appendChild(chip);chip.onclick=chipPop;chipUpd();setInterval(chipUpd,1000);
+  const ck=$('clock');if(ck)ck.after(chip);else hd.appendChild(chip);chip.onclick=chipPop;chipUpd();setInterval(chipUpd,1000);
   /* a tall screen reaches up to the top: the 🍙 steps aside so it never sits on the screen's own title row */
-  const pn=$('panel'),fit=()=>{const cb=hd.getBoundingClientRect().bottom+32,q=pn&&pn.firstElementChild?pn.getBoundingClientRect():null;
+  const pn=$('panel'),fit=()=>{const cb=hd.getBoundingClientRect().bottom,q=pn&&pn.firstElementChild?pn.getBoundingClientRect():null;
     const hide=!!q&&q.height>0&&q.top<cb;if(chip.hidden!==hide){chip.hidden=hide;if(hide){const pop=$('hpPop');if(pop)pop.remove()}}};
   setInterval(fit,250);fit()})();
 
