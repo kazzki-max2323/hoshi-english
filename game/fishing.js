@@ -108,7 +108,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
     ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
-  try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night())}catch(e){}
+  try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea(H.panel.querySelector('#fbox')?100:150))}catch(e){}
   /* 「なげる」は 釣り場の 絵の 中・釣り人の 足もとに（スクロールしなくても おせる） */
   try{const sea=H.panel.querySelector('.fshsea');['fshcast','fshres'].forEach(id=>{const b=$(id);if(b&&sea){b.classList.add('fshin');b.style.top=FSCENE.castTop(r.spot)+'%';sea.appendChild(b)}})}catch(e){}
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
@@ -127,6 +127,12 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     ST.coins-=BOAT_P;R().boat=gday();sv();H.head();try{SFX.buy()}catch(e){sf('tap')};H.toast('⛵ <span class="en">"Take good care of her!"</span> <small>だいじに たのむぞ！（ゲンじい）</small>');open()}}
 
 const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
+/* スクロールしないで 遊べるように 釣り場の 絵の 高さを 画面に あわせる（ファイト中も 投げる前も） */
+function fitSea(min){const P=H.panel,sea=P&&P.querySelector('.fshsea');if(!sea||!sea.classList.contains('fsc'))return;
+  sea.style.height='';const nat=sea.offsetHeight,box=(P.offsetParent||document.body).clientHeight-64,rest=P.scrollHeight-nat;
+  const h=Math.max(min||120,Math.min(nat,box-rest-6));sea.style.height=h+'px';
+  try{FSCENE.fit();const cb=['fshcast','fshres'].map(i=>$(i)).filter(b=>b&&b.classList.contains('fshin'));cb.forEach(b=>b.style.top=FSCENE.castTop(R().spot)+'%')}catch(e){}}
+addEventListener('resize',()=>{if(H.screen==='fish')setTimeout(()=>fitSea(H.panel.querySelector('#fbox')?100:150),60)});
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use()}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
   const sec=H.panel.querySelector('.fshp');sec.dataset.stay=1;
@@ -179,7 +185,7 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   const win=()=>{if(F.over)return;F.over=true;stop();land(fish,spot,F)};
   const lose=()=>{if(F.over)return;F.over=true;stop();escape(F)};
   try{FBUDDY.cheer(sea)}catch(e){}
-  upd();setTimeout(next,450)}
+  upd();setTimeout(next,450);setTimeout(()=>fitSea(100),520)}
 
 /* ---------------------------------------------------------------- 結果 */
 function after(html){const q=$('fshq');if(!q)return;setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
