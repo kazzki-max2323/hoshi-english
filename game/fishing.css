@@ -236,3 +236,10 @@
 /* 時間帯・季節・天気の ラベル（12/6） */
 .fshsea .fshenv{display:block!important;position:absolute;left:6px;top:6px;z-index:3;font-size:11px;line-height:1;padding:4px 8px;border-radius:999px;background:rgba(10,20,40,.55);color:#fff;text-shadow:none;pointer-events:none;white-space:nowrap}
 .fshsea.fin .fshenv{display:none!important}
+
+/* 待ち時間（12/6） */
+.fshsea.fin .fshwait .fwt{display:inline}
+.fshsea.fin .fshwait .fwt small{font-size:.72rem;opacity:.85;margin-left:4px}
+.fshsea.fin .fshwait .fwc{font-size:.72rem;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
+.pnl .fshsea button.fshup{position:absolute;right:8px;bottom:8px;z-index:4;width:auto;min-width:0;margin:0;padding:5px 12px;font-size:.78rem;font-weight:700;border-radius:999px;background:rgba(14,24,44,.7);color:#fff!important;border:1px solid #fff6;text-shadow:none;box-shadow:none}
+.fshsea.fin .fshwait:has(+.fshup){margin-bottom:46px}

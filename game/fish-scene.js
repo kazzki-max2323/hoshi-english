@@ -99,6 +99,7 @@ function set(st,o){if(!S)return;const t=now();o=o||{};
   else if(st==='land'){S.st='land';S.t0=t;S.land=o.x;S.flash=.7;const f=S.fish||{x:tx(),y:S.P.wl*H+30};S.lx=f.x;S.ly=S.P.wl*H;splash(S.lx,S.ly,22,1.6);ring(S.lx,3);
     if(o.x&&o.x.id)img('assets/fish/'+o.x.id+'.png')}
   else if(st==='escape'){S.st='escape';S.t0=t;const f=S.fish;if(f){S.ex=f.x;S.ey=f.y}splash(lineX(),S.P.wl*H,8,1)}
+  else if(st==='nibble'){S.nib=t}
   else if(st==='idle'){S.st='idle';S.fish=null;S.t0=t;S.tense=false;S.p=0}}
 const tx=()=>Math.min(S.P.tx*W,VW-70);
 const lineX=()=>S.fish?S.fish.x:S.bx||tx();
@@ -164,7 +165,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
     if(s.st==='cast'&&fl<1){if(fl>0){bx=lerp(tipx,TX,fl);by=lerp(tipy,WL,fl)-Math.sin(fl*Math.PI)*110;x.beginPath();x.moveTo(tipx,tipy);x.quadraticCurveTo((tipx+bx)/2,Math.min(tipy,by)-20,bx,by);x.stroke();float(x,bx,by,s.night,t,false)}
       else{bx=tipx;by=tipy+14;x.beginPath();x.moveTo(tipx,tipy);x.lineTo(bx,by);x.stroke()}}
     else{if(!s.landed&&s.st==='cast'){s.landed=1;splash(TX,WL,8,.8);ring(TX,2);try{SFX&&SFX.splash&&SFX.splash()}catch(e){}}
-      bx=TX;by=WL-2+Math.sin(t/420)*2;
+      bx=TX;by=WL-2+Math.sin(t/420)*2;if(s.nib&&t-s.nib<800){by+=(Math.sin((t-s.nib)/45)>0?4:0);if(!s.nibR){s.nibR=1;ring(TX,1)}}else s.nibR=0;
       /* ちょん ちょん（影が 来たら） */
       if(s.st==='come'){const k=(t-s.fish.t0)/s.fish.dur;if(k>.62){by+=(Math.sin(t/55)>.4?5:0);if(Math.random()<dt*3)ring(TX,1)}}
       x.beginPath();x.moveTo(tipx,tipy);x.quadraticCurveTo((tipx+bx)/2,Math.max(tipy,by)+24,bx,by-5);x.stroke();
