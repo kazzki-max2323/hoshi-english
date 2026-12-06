@@ -1,0 +1,123 @@
+/* 🎣 つりの データ 追加 その9（12/6 ユーザー「もう200種いける？」の 後半100しゅ）
+   かたちは fish-data8.js と 同じ */
+(()=>{
+const E=(hp,p,v)=>({hp,p,v:v||'grilled'}),N=no=>({no,p:0}),T=(g,no)=>({junk:1,gold:g,p:0,no});
+const A=[
+ /* ---------- 岩場 ---------- */
+ ['gangaze','🦔','long-spined sea urchin','がんがぜ',['rock','cove'],'s',2,[8,12],'worm',3,N('長い とげ！ さわらないで かえそう'),'A black sea urchin with very long, sharp spines.','とても 長くて するどい とげの 黒い うに。','long は「長い」。 long spines で「長い とげ」'],
+ ['isosujiebi','🦐','rock pool shrimp','いそすじえび',['rock'],'s',1,[3,5],'worm',6,N('すきとおった 小えび。 かえそう'),'A clear shrimp with thin stripes. It lives in tide pools.','細い しまの すきとおった えび。 潮だまりに すむ。','tide pool は「潮だまり」'],
+ ['matsukasauo','🍍','pinecone fish','まつかさうお',['rock'],'s',3,[10,15],'krill',1.5,N('まつぼっくりの 魚！ かえそう'),'A fish covered with hard scales like a pinecone. Its jaw glows.','まつぼっくりの ような かたい うろこの 魚。 あごが 光る。','pinecone は「まつぼっくり」',{t:'n'}],
+ ['hanaokoze','🐟','sargassumfish','はなおこぜ',['rock','sea'],'s',3,[10,15],'krill',1.5,N('海そうに なりきる。 かえそう'),'A fish that hides in floating seaweed. It walks with its fins.','うかぶ 海そうに かくれる 魚。 ひれで 歩く。','floating は「うかんで いる」'],
+ ['kokeginpo','🐟','kokeginpo blenny','こけぎんぽ',['rock'],'s',2,[5,8],'worm',3,N('頭に ふさふさ。 かえそう'),'A small blenny with fluffy things on its head. It peeks out of holes.','頭に ふさふさの ある 小さな ぎんぽ。 あなから のぞく。','peek は「のぞく」'],
+ ['sasanohabera','🐟','bambooleaf wrasse','ささのはべら',['rock','pier'],'s',1,[12,18],'worm',6,E(6,20),'A wrasse with a pattern like bamboo leaves.','ささの 葉の ような もようの べら。','pattern は「もよう」'],
+ ['akayagara','🐟','red cornetfish','あかやがら',['rock','sea'],'m',3,[80,150],'minnow',.8,E(22,500),'A very long, thin red fish with a long tube mouth.','長い つつの 口の とても 細長い 赤い 魚。','tube は「つつ・くだ」'],
+ ['iwagaki','🦪','rock oyster','いわがき',['rock'],'m',2,[12,20],'worm',2,E(14,200),'A big oyster that is eaten in summer.','夏に 食べる 大きな かき。','in summer で「夏に」',{mo:[6,7,8]}],
+ /* ---------- 桟橋 ---------- */
+ ['shirouo','🐟','ice goby','しろうお',['pier','river'],'s',2,[4,6],'krill',4,E(4,40),'A tiny see-through goby that goes up rivers in spring.','春に 川を のぼる すきとおった 小さな はぜ。','see-through は「すけて 見える」',{mo:[2,3,4]}],
+ ['hirasuzuki','🐟','blackfin seabass','ひらすずき',['pier','rock'],'b',4,[60,90],'minnow',.5,E(36,900),'A big seabass that loves rough waves near rocks.','岩の 近くの あらい 波が すきな 大きな すずき。','rough は「あらい」。 wave は「波」',{hp:36}],
+ ['kibire','🐟','yellowfin seabream','きびれ',['pier','river'],'m',2,[25,35],'krill',3,E(16,160),'A sea bream with yellow fins.','黄色い ひれの たい。','fin は「ひれ」'],
+ ['hedai','🐟','sobaity seabream','へだい',['pier','rock'],'m',2,[25,35],'krill',3,E(16,140),'A silver sea bream with a round head.','まるい 頭の 銀色の たい。','round head で「まるい 頭」'],
+ ['maruaji','🐟','round scad','まるあじ',['pier','sea'],'s',1,[20,30],'krill',5,E(12,40),'A round jack with a blue back.','せなかが 青い まるい あじ。','back は「せなか」'],
+ ['mimiika','🦑','bobtail squid','みみいか',['pier','sand'],'s',2,[3,6],'egi',3,N('耳の ある 小さな いか。 かえそう'),'A tiny squid with round fins like ears.','耳の ような まるい ひれの 小さな いか。','ear は「耳」',{t:'n'}],
+ ['noresore','🐍','conger eel larva','のれそれ',['pier'],'s',3,[5,8],'krill',2,N('あなごの 赤ちゃん。 かえそう'),'A see-through baby conger eel. It is flat like a leaf.','すきとおった あなごの 赤ちゃん。 葉っぱの ように 平たい。','baby は「赤ちゃん」',{mo:[2,3,4]}],
+ ['akakurage','🪼','Japanese sea nettle','あかくらげ',['pier','sea'],'s',2,[15,25],'krill',2,N('さされると いたい！ かえそう'),'A jellyfish with red lines and long, stinging arms.','赤い 線と 長い さす うでの くらげ。','sting は「さす」'],
+ /* ---------- 砂浜 ---------- */
+ ['kuroushinoshita','🐟','black cow-tongue sole','くろうしのした',['sand'],'m',2,[25,40],'worm',3,E(16,200),'A sole shaped like a cow\'s tongue.','牛の 舌の ような 形の したびらめ。','tongue は「舌」'],
+ ['hiratsumegani','🦀','hiratsume crab','ひらつめがに',['sand'],'s',1,[5,8],'worm',5,E(6,30),'A sand crab with paddle legs. It digs into the sand fast.','オールの ような 足の 砂の かに。 すばやく 砂に もぐる。','fast は「はやく」'],
+ ['nagarami','🐚','button snail','ながらみ',['sand'],'s',1,[2,3],'worm',5,E(4,30),'A small, round sea snail. It is boiled and eaten with a pin.','小さな まるい まき貝。 ゆでて ピンで 食べる。','boil は「ゆでる」'],
+ ['shiofuki','🐚','trough shell','しおふき',['sand'],'s',1,[4,5],'worm',6,E(5,15),'A clam that shoots out water when you pick it up.','ひろうと 水を ふき出す 貝。','shoot out で「いきおいよく 出す」'],
+ ['tsubakuroei','🐟','butterfly ray','つばくろえい',['sand'],'m',3,[60,100],'krill',1,N('ちょうの ような えい。 かえそう'),'A ray with very wide fins, like a butterfly.','ちょうの ような とても はばの 広い ひれの えい。','wide は「はばの 広い」'],
+ ['torafugu','🐡','tiger puffer','とらふぐ',['sand','sea'],'m',4,[40,60],'krill',.7,N('とても つよい どく！ プロだけが 料理できる。 かえそう'),'The king of puffers. Only special chefs can cook it because of its poison.','ふぐの 王さま。 どくが あるので とくべつな 料理人しか 料理できない。','because of で「〜の ために」。 chef は「料理人」',{mo:[11,12,1,2]}],
+ ['momijigai','⭐','sand star','もみじがい',['sand'],'s',1,[8,12],'worm',4,N('もみじの ひとで。 かえそう'),'A starfish shaped like a maple leaf. It eats clams.','もみじの 葉の 形の ひとで。 貝を 食べる。','maple は「かえで・もみじ」'],
+ ['tairagi','🐚','pen shell','たいらぎ',['sand'],'m',3,[20,30],'worm',1.2,E(16,600),'A big, flat triangle shell. Its adductor muscle is a treat.','大きな 三角の 平たい 貝。 貝柱は ごちそう。','triangle は「三角」'],
+ /* ---------- 河口・川 ---------- */
+ ['aburabote','🐟','aburabote bitterling','あぶらぼて',['river'],'s',2,[6,8],'worm',3,N('小さな たなご。 かえそう'),'A small brown bitterling that lays eggs inside clams.','貝の 中に たまごを うむ 小さな 茶色の たなご。','inside は「〜の 中に」'],
+ ['sujiebi','🦐','grass shrimp','すじえび',['river','lake'],'s',1,[3,5],'worm',6,N('すじの ある 小えび。 かえそう'),'A clear shrimp with dark lines. It is good bait.','こい すじの ある すきとおった えび。 いい えさに なる。','bait は「えさ」'],
+ ['shinaimotsugo','🐟','shinai moroko','しないもつご',['river','lake'],'s',4,[5,7],'worm',.8,N('とても めずらしい 小魚。 かえそう'),'A very rare tiny fish of northern Japan ponds.','東北の 池の とても めずらしい 小さな 魚。','rare は「めずらしい」'],
+ ['baratanago','🐟','rosy bitterling','にっぽんばらたなご',['river','lake'],'s',3,[5,7],'worm',1.5,N('ばら色に なる たなご。 かえそう'),'A bitterling whose male turns rose pink in spring.','春に オスが ばら色に なる たなご。','rose は「ばら」'],
+ ['numachichibu','🐟','numachichibu goby','ぬまちちぶ',['river','lake'],'s',1,[8,12],'worm',5,N('黒っぽい はぜ。 かえそう'),'A dark goby with white dots on its fins.','ひれに 白い 点の ある 黒っぽい はぜ。','white dots で「白い 点」'],
+ ['kawabatamoroko','🐟','golden venus chub','かわばたもろこ',['river'],'s',4,[4,6],'worm',.8,N('金色の 小魚。 かえそう'),'A small golden fish. It is very rare now.','金色の 小さな 魚。 いまは とても めずらしい。','now は「いま」'],
+ ['ichimonji','🐟','ichimonji bitterling','いちもんじたなご',['river','lake'],'s',4,[5,8],'worm',.8,N('一文字の 線。 かえそう'),'A bitterling with one straight blue line on its side.','体の 横に まっすぐな 青い 線が 1本 ある たなご。','straight は「まっすぐな」'],
+ ['tsuchifuki','🐟','tsuchifuki gudgeon','つちふき',['river'],'s',2,[8,12],'worm',3,N('どろを ふく 魚。 かえそう'),'A small gudgeon that sucks up mud and blows it out.','どろを すいこんで ふき出す 小さな 魚。','blow は「ふく」'],
+ /* ---------- 沖 ---------- */
+ ['kurokajiki','🐟','blue marlin','くろかじき',['sea'],'b',5,[300,450],'jig',.15,E(60,3000),'The biggest marlin. It is the dream of all sea anglers.','いちばん 大きな かじき。 海の 釣り人 みんなの ゆめ。','dream は「ゆめ」。 angler は「釣り人」',{hp:60}],
+ ['itomakiei','🐟','spinetail devil ray','いとまきえい',['sea'],'b',4,[200,300],'kira',.3,N('海を とぶ えい！ かえそう'),'A big ray that jumps high out of the sea.','海から 高く とびはねる 大きな えい。','devil は「あくま」'],
+ ['yogore','🦈','oceanic whitetip shark','よごれ',['sea'],'b',4,[200,300],'kira',.3,N('ひれの 先が 白い サメ。 かえそう'),'A shark of the open ocean with white tips on its fins.','ひれの 先が 白い 外洋の サメ。','tip は「先っぽ」'],
+ ['itachizame','🦈','tiger shark','いたちざめ',['sea','cove'],'b',4,[300,450],'kira',.25,N('とらもようの サメ。 かえそう'),'A big shark with tiger stripes. It eats almost anything.','とらもようの 大きな サメ。 ほとんど なんでも 食べる。','almost は「ほとんど」'],
+ ['hohojiro','🦈','great white shark','ほおじろざめ',['sea'],'b',5,[400,600],'kira',.1,N('海の 王者！ かえそう'),'The most famous shark in the world. It has many rows of teeth.','世界で いちばん 有名な サメ。 歯が 何列も ならぶ。','famous は「有名な」。 row は「列」',{hp:60}],
+ ['hirenagakanpachi','🐟','almaco jack','ひれながかんぱち',['sea'],'b',3,[70,110],'jig',.6,E(34,900),'A big jack with long fins. It fights hard.','長い ひれの 大きな あじの なかま。 つよく ひく。','fight hard で「つよく あばれる」'],
+ ['shimagatsuo','🐟','Pacific pomfret','しまがつお',['sea','deep'],'m',2,[35,50],'krill',2,E(18,200),'A tall, dark fish. People also call it "egakugatsuo."','せの 高い こい色の 魚。','also は「〜も」'],
+ ['kusayamoro','🐟','kusaya scad','くさやもろ',['sea'],'s',2,[25,35],'krill',3,E(12,60),'A blue-green scad used to make smelly kusaya.','においの 強い くさやに なる 青緑の あじ。','smelly は「におう」'],
+ /* ---------- 入り江 ---------- */
+ ['goshikiebi','🦞','ornate spiny lobster','ごしきえび',['cove'],'m',4,[30,45],'krill',.8,E(30,1000,'toasted'),'A spiny lobster with five colors on its body.','体に 5つの 色の ある いせえび。','five colors で「5つの 色」',{t:'n'}],
+ ['rokusen','🐠','sergeant major','ろくせんすずめだい',['cove','rock'],'s',1,[12,18],'krill',5,N('6本の しま。 かえそう'),'A yellow fish with black stripes, like a soldier\'s uniform.','黒い しまの 黄色の 魚。 へいたいの せいふく みたい。','uniform は「せいふく」'],
+ ['hamakumanomi','🐠','tomato clownfish','はまくまのみ',['cove'],'s',2,[8,12],'krill',3,N('トマト色の くまのみ。 かえそう'),'A red clownfish with one white band.','白い おびが 1本の 赤い くまのみ。','one white band で「白い おび 1本」'],
+ ['misujichocho','🐠','Pacific double-saddle butterflyfish','みすじちょうちょううお',['cove'],'s',2,[12,16],'krill',3,N('3本 すじの ちょうちょう。 かえそう'),'A yellow butterflyfish with thin lines and a black spot.','細い 線と 黒い 点の 黄色の ちょうちょううお。','line は「線」'],
+ ['fueyakko','🐠','forcepsfish','ふえやっこだい',['cove'],'s',3,[15,20],'krill',1.5,N('長い 口で つつく。 かえそう'),'A yellow fish with a very long mouth like tweezers.','ピンセットの ような とても 長い 口の 黄色い 魚。','tweezers は「ピンセット」'],
+ ['ishigakifugu','🐡','spot-fin porcupinefish','いしがきふぐ',['cove','rock'],'m',2,[30,45],'krill',2,N('まるく ふくらむ！ かえそう'),'A puffer with big eyes and short spines. It puffs up round.','大きな 目と 短い とげの ふぐ。 まるく ふくらむ。','puff up で「ふくらむ」'],
+ ['taimai','🐢','hawksbill turtle','たいまい',['cove'],'b',5,[70,90],'kira',.15,N('海の 宝石の かめ。 かえそう'),'A sea turtle with a beak like a hawk. Its shell is beautiful.','たかの ような くちばしの うみがめ。 こうらが きれい。','beak は「くちばし」。 shell は「こうら・から」'],
+ ['aohitode','⭐','blue sea star','あおひとで',['cove'],'s',2,[15,25],'krill',3,N('まっ青な ひとで。 かえそう'),'A bright blue starfish with long arms.','長い うでの まっ青な ひとで。','arm は「うで」'],
+ ['sazanamiyakko','🐠','semicircle angelfish','さざなみやっこ',['cove'],'m',3,[25,35],'krill',1.2,N('なみもようの やっこ。 かえそう'),'An angelfish with wavy white lines on a blue body.','青い 体に 白い 波もようの やっこ。','wavy は「波うった」'],
+ ['nanyoubudai','🐟','steephead parrotfish','なんようぶだい',['cove'],'m',2,[40,60],'krill',2,E(18,160),'A parrotfish with a steep head. It makes sand by eating coral.','頭の 切り立った ぶだい。 さんごを 食べて 砂を 作る。','steep は「けわしい・切り立った」'],
+ /* ---------- 渓流 ---------- */
+ ['zunaganigoi','🐟','zunaga nigoi','ずながにごい',['stream','river'],'s',2,[12,18],'worm',3,N('点の ならんだ 魚。 かえそう'),'A slim fish with spots in a row along its side.','横に 点が ならんだ 細い 魚。','along は「〜に そって」'],
+ ['itomoroko','🐟','itomoroko gudgeon','いともろこ',['stream','river'],'s',1,[6,9],'worm',5,N('小さな 魚。 かえそう'),'A tiny fish with a thin line of dots.','点が 細く ならんだ 小さな 魚。','thin は「細い」'],
+ ['tamoroko','🐟','tamoroko gudgeon','たもろこ',['stream','lake'],'s',1,[6,10],'worm',6,E(4,20),'A small fish with a gray line. It is fried and eaten.','はい色の 線の 小さな 魚。 あげて 食べる。','gray は「はい色」'],
+ ['magotaro','🐛','dobsonfly larva','まごたろうむし',['stream'],'s',2,[4,6],'worm',3,N('つりの えさの 虫。 かえそう'),'A big bug baby that lives under stones. Fishers use it as bait.','石の 下に すむ 大きな 虫の 子。 釣り人が えさに つかう。','larva は「よう虫」'],
+ ['tobikera','🐛','caddisfly larva','とびけら',['stream'],'s',1,[1,2],'worm',5,N('小石の おうちの 虫。 かえそう'),'A bug baby that builds a little house with tiny stones.','小石で 小さな 家を 作る 虫の 子。','build は「たてる・作る」'],
+ ['hakonesansho','🦎','Hakone salamander','はこねさんしょううお',['stream'],'s',3,[12,18],'worm',1.5,N('川の サンショウウオ。 かえそう'),'A salamander with no lungs. It breathes through its skin.','はいの ない サンショウウオ。 ひふで いきを する。','lung は「はい」。 skin は「ひふ」',{t:'n'}],
+ ['yamatoiwana','🐟','yamato char','やまといわな',['stream'],'m',4,[20,35],'spoon',.8,E(16,500),'A char with orange spots. It lives at the top of mountain rivers.','オレンジの 点の いわな。 山の 川の いちばん 上に すむ。','top は「いちばん 上」'],
+ ['nihonzarigani','🦞','Japanese crayfish','にほんざりがに',['stream'],'s',4,[5,7],'worm',.8,N('日本の ざりがに。 かえそう'),'A small brown crayfish found only in cold northern streams.','北の つめたい 川だけに いる 小さな 茶色の ざりがに。','found only in で「〜だけで 見つかる」'],
+ /* ---------- 深海 ---------- */
+ ['oogusokumushi','🐛','giant isopod (small)','おおぐそくむし',['deep'],'s',3,[8,12],'krill',1.5,N('だんごむしの なかま。 かえそう'),'A small cousin of the giant isopod. It cleans the sea floor.','だいおうぐそくむしの 小さな なかま。 海の そこを そうじする。','floor は「ゆか・そこ」'],
+ ['chigodara','🐟','chigodara cod','ちごだら',['deep'],'m',2,[20,30],'krill',3,E(12,60),'A small deep-sea cod with a long whisker on its chin.','あごに 長い ひげの ある 深海の 小さな たら。','chin は「あご」'],
+ ['irezumi','🐟','tattooed jellynose','いれずみこんにゃくあじ',['deep'],'m',3,[30,50],'krill',1.5,N('ぷるぷるの 体。 かえそう'),'A soft fish with a body like jelly and lines like a tattoo.','ゼリーの ような 体と いれずみの ような 線の やわらかい 魚。','jelly は「ゼリー」'],
+ ['mehikari','🐟','greeneye','めひかり',['deep'],'s',1,[10,15],'krill',5,E(6,40),'A small fish with green shining eyes. It is tasty fried.','緑に 光る 目の 小さな 魚。 からあげが おいしい。','green は「緑」'],
+ ['kudakurage','🪼','siphonophore','くだくらげ',['deep'],'b',4,[100,300],'kira',.4,N('たくさんの 生きものの あつまり！ かえそう'),'It looks like one jellyfish, but it is many small animals together.','1ぴきの くらげに 見えるけど、 小さな 生きものの あつまり。','together は「いっしょに」'],
+ ['hikariboya','🌟','pyrosome','ひかりぼや',['deep','sea'],'m',3,[30,60],'kira',1,N('つつの ように 光る！ かえそう'),'A glowing tube made of many tiny animals. It shines blue-green.','小さな 生きものが あつまった 光る つつ。 青緑に 光る。','glow は「光る」',{t:'n'}],
+ ['daioukurage','🪼','big red jellyfish','だいおうくらげ',['deep'],'b',4,[80,100],'kira',.3,N('深海の 大くらげ。 かえそう'),'A huge, dark red jellyfish with thick arms instead of long tentacles.','長い しょくしゅの かわりに 太い うでの こい 赤の 大きな くらげ。','thick は「太い」'],
+ ['houkiboshieso','🐟','scaleless dragonfish','ほうきぼしえそ',['deep'],'s',4,[20,30],'kira',.6,N('光る ひげの 竜！ かえそう'),'A long black fish with a glowing whisker, like a dragon.','光る ひげの 長い 黒い 魚。 竜みたい。','dragon は「竜・ドラゴン」',{t:'n'}],
+ ['yoroizame','🦈','kitefin shark','よろいざめ',['deep'],'b',3,[100,150],'krill',.6,N('光る サメ！ かえそう'),'A deep-sea shark that glows faintly in the dark.','暗やみで うっすら 光る 深海の サメ。','faintly は「かすかに」',{hp:38}],
+ ['benisukashi','🦐','red deep-sea shrimp','べにすかし',['deep'],'s',3,[8,12],'krill',2,N('まっ赤な 深海えび。 かえそう'),'A bright red shrimp. In deep water, red looks black, so it hides well.','まっ赤な えび。 深い 水では 赤が 黒に 見えて よく かくれる。','look black で「黒に 見える」'],
+ /* ---------- 湖 ---------- */
+ ['goldenshiner','🐟','golden shiner','ゴールデンシャイナー',['lake'],'s',1,[10,18],'worm',5,N('金色の 小魚。 かえそう'),'A shiny golden fish. Bass love to eat it.','ぴかぴかの 金色の 魚。 バスが 大すき。','love to eat で「食べるのが 大すき」'],
+ ['flatheadcat','🐟','flathead catfish','フラットヘッドキャットフィッシュ',['lake','river'],'b',3,[80,130],'minnow',.6,E(40,700),'A big catfish with a flat head. It eats only live fish.','平たい 頭の 大きな なまず。 生きた 魚だけを 食べる。','live fish で「生きた 魚」',{t:'n',hp:40}],
+ ['chainpickerel','🐟','chain pickerel','チェーンピッケレル',['lake'],'m',2,[40,60],'minnow',2,E(18,160),'A pike with a pattern like a chain on its side.','横に くさりの ような もようの パイク。','chain は「くさり」'],
+ ['rockbass','🐟','rock bass','ロックバス',['lake','river'],'s',1,[15,25],'worm',5,E(10,40),'A small bass with red eyes. It hides around rocks.','赤い 目の 小さな バス。 岩の まわりに かくれる。','around は「〜の まわりに」'],
+ ['whitecrappie','🐟','white crappie','ホワイトクラッピー',['lake'],'s',1,[20,30],'worm',5,E(10,40),'A silver crappie with dark bars. It bites well in spring.','こい しまの 銀色の クラッピー。 春に よく つれる。','bite は「かむ・（魚が）くう」',{mo:[3,4,5]}],
+ ['aouo','🐟','black carp','あおうお',['lake','river'],'b',4,[100,150],'paste',.4,N('大きな 黒い こい。 かえそう'),'A huge black carp that crushes shells with its teeth.','歯で 貝を くだく 大きな 黒い こい。','crush は「くだく・つぶす」',{hp:44}],
+ ['kokuren','🐟','bighead carp','こくれん',['lake','river'],'b',3,[80,120],'paste',.6,N('頭の 大きな こい。 かえそう'),'A carp with a very big head. It eats tiny plankton.','とても 大きな 頭の こい。 小さな プランクトンを 食べる。','big head で「大きな 頭」',{hp:42}],
+ ['ishigame','🐢','Japanese pond turtle','いしがめ',['lake','river'],'m',3,[15,20],'worm',1.5,N('日本の かめ。 かえそう'),'A turtle found only in Japan. Its shell is brown.','日本だけに いる かめ。 こうらは 茶色。','only in Japan で「日本だけに」'],
+ ['mizusumashi','🪲','whirligig beetle','みずすまし',['lake'],'s',2,[1,1],'worm',3,N('くるくる まわる 虫。 かえそう'),'A small beetle that spins round and round on the water.','水の 上を くるくる まわる 小さな こん虫。','round and round で「ぐるぐる」'],
+ ['uchidazarigani','🦞','signal crayfish','うちだざりがに',['lake'],'m',2,[10,15],'worm',3,E(10,80,'toasted'),'A big crayfish with white spots on its claws.','はさみに 白い 点の ある 大きな ざりがに。','signal は「合図」。 白い 点が 合図みたい'],
+ /* ---------- 流氷の海 ---------- */
+ ['shimazoi','🐟','striped rockfish','しまぞい',['ice','rock'],'m',2,[25,35],'worm',3,E(16,160),'A rockfish with yellow stripes from the north.','北の 黄色い しまの そい。','north は「北」'],
+ ['kurigani','🦀','kurigani crab','くりがに',['ice'],'m',2,[8,12],'krill',2,E(14,200,'toasted'),'A hairy crab that looks like a chestnut.','くりの ような 毛の 多い かに。','chestnut は「くり」'],
+ ['yanagidako','🐙','chestnut octopus','やなぎだこ',['ice'],'m',2,[40,60],'egi',2,E(20,240),'A soft octopus of the northern sea. It is sliced for sashimi.','北の 海の やわらかい たこ。 さしみに 切る。','slice は「うすく 切る」'],
+ ['fusaginpo','🐟','fringed blenny','ふさぎんぽ',['ice','rock'],'s',3,[20,30],'worm',1.5,N('頭に ふさふさ。 かえそう'),'A blenny with fluffy things on its head. It lives in cold water.','頭に ふさふさの ある ぎんぽ。 つめたい 水に すむ。','fluffy は「ふわふわの」'],
+ ['tsubu','🐚','whelk','つぶ',['ice'],'s',1,[8,12],'krill',4,E(8,80),'A sea snail with a hard shell. It is crunchy to eat.','かたい からの まき貝。 こりこりして おいしい。','crunchy は「こりこりした・ぱりぱりした」'],
+ ['atlanticcod','🐟','Atlantic cod','タイセイヨウダラ',['ice'],'b',2,[70,120],'krill',1,E(36,500),'A big cod used for fish and chips in England.','イギリスの フィッシュ・アンド・チップスに つかう 大きな たら。','chips は イギリスで「フライドポテト」'],
+ ['shishamo','🐟','shishamo smelt','ししゃも',['ice','river'],'s',3,[12,15],'krill',2,E(8,200),'A real shishamo that lives only in Hokkaido.','北海道だけに いる ほんものの ししゃも。','real は「ほんものの」',{mo:[10,11]}],
+ ['kusauo','🐟','snailfish','くさうお',['ice','deep'],'s',2,[15,25],'krill',3,N('ぷにぷにの 魚。 かえそう'),'A soft, pink fish with jelly skin. Some live in the deepest sea.','ゼリーの ような ひふの やわらかい ピンクの 魚。 いちばん 深い 海に すむ ものも。','deepest は「いちばん 深い」'],
+ /* ---------- マングローブ ---------- */
+ ['gomaaigo','🐟','golden rabbitfish','ごまあいご',['mangrove','cove'],'s',2,[20,30],'krill',3,E(10,80),'A rabbitfish with tiny dots. Its spines are poisonous.','小さな 点の あいご。 とげに どくが ある。','rabbit は「うさぎ」。 口が うさぎ みたい'],
+ ['kurohoshifuedai','🐟','blackspot snapper','くろほしふえだい',['mangrove','cove'],'m',2,[25,35],'krill',3,E(14,140),'A snapper with one big black spot on its side.','横に 大きな 黒い 点が 1つ ある ふえだい。','one big spot で「大きな 点 1つ」'],
+ ['tokagehaze','🐟','tokage mudskipper','とかげはぜ',['mangrove'],'s',4,[12,18],'worm',.8,N('とかげ みたいな はぜ。 かえそう'),'A rare mudskipper that looks like a lizard.','とかげの ように 見える めずらしい むつごろうの なかま。','lizard は「とかげ」'],
+ ['ookuchiyugoi','🐟','jungle perch','おおくちゆごい',['mangrove','river'],'m',3,[25,40],'minnow',1.2,E(14,300),'A perch with a big mouth. It eats bugs that fall into the river.','口の 大きな パーチ。 川に おちた 虫を 食べる。','fall into で「〜に おちる」'],
+ ['erabuumihebi','🐍','banded sea krait','えらぶうみへび',['mangrove','cove'],'m',3,[70,100],'kira',1,N('どくへび！ そっと かえそう'),'A sea snake with black and white bands. It is very poisonous.','黒と 白の しまの うみへび。 つよい どくが ある。','snake は「へび」',{t:'n'}],
+ ['tenagaebi','🦐','giant river prawn','おおてながえび',['mangrove','river'],'m',3,[20,30],'worm',1.2,E(16,400,'toasted'),'A big prawn with very long blue arms.','とても 長い 青い うでの 大きな えび。','prawn は「大きな えび」'],
+ ['nanyobora','🐟','bluespot mullet','なんようぼら',['mangrove','sand'],'m',1,[25,40],'paste',4,E(14,60),'A mullet with a blue spot near its fins.','ひれの 近くに 青い 点の ある ぼら。','near は「〜の 近く」'],
+ ['ryukyuayu','🐟','Ryukyu sweetfish','りゅうきゅうあゆ',['mangrove','river'],'s',4,[8,12],'worm',.7,N('南の 島の あゆ。 かえそう'),'A rare sweetfish of the southern islands. It is protected.','南の 島の めずらしい あゆ。 まもられて いる。','island は「島」'],
+ /* ---------- 地底湖 ---------- */
+ ['copepod','🦐','groundwater copepod','ちかすいけんみじんこ',['cave'],'s',1,[0.1,0.2],'worm',5,N('目に 見えないくらい 小さい。 かえそう'),'A very tiny animal of underground water. You need a magnifying glass.','地下水の とても 小さな 生きもの。 虫めがねが いる。','magnifying glass は「虫めがね」'],
+ ['glowore','✨','glowing ore','光る 鉱石',['cave'],'s',2,[0,0],'kira',1.2,T(120,'ぼんやり 光ってる！'),'A stone that glows softly in the dark water.','暗い 水の 中で ぼんやり 光る 石。','softly は「やさしく・ぼんやり」'],
+ ['cavepearl','⚪','cave pearl','どうくつ真珠',['cave'],'s',3,[0,0],'kira',.7,T(200,'まんまるの 石！'),'A round stone made by dripping water over many years.','長い 年月 しずくが おちて できた まるい 石。','drip は「しずくが おちる」'],
+ ['dinotooth','🦷','dinosaur tooth fossil','きょうりゅうの 歯の 化石',['cave'],'s',5,[0,0],'kira',.25,T(500,'大発見！！'),'A big tooth fossil from a meat-eating dinosaur!','肉を 食べる きょうりゅうの 大きな 歯の 化石！','meat-eating で「肉を 食べる」'],
+ ['waterjar','🏺','old water jar','むかしの 水がめ',['cave','sea'],'s',3,[0,0],'kira',.6,T(180,'むかしの つぼ！'),'An old clay pot. Maybe people kept water in it long ago.','古い 土の つぼ。 むかし 水を 入れて いたのかも。','clay は「ねん土」。 maybe は「たぶん」'],
+ ['glowmushroom','🍄','glowing mushroom','光る きのこ',['cave'],'s',2,[0,0],'kira',1.2,T(60,'光る きのこ！ 食べないでね'),'A mushroom that glows green on wet wood in the cave.','洞くつの しめった 木に はえる 緑に 光る きのこ。','mushroom は「きのこ」'],
+];
+A.forEach(a=>{const [id,ico,en,ja,sp,c,r,z,bt,w,k,d,dj,m,o]=a;
+  const x=Object.assign({id,ico,en,ja,sp,c,r,z,bt,w},k,{d,dj,m},o||{});
+  if(x.no||x.junk){delete x.v;delete x.hp}
+  FISH_LIST.push(x)});
+})();
