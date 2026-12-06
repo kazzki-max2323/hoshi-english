@@ -15,7 +15,7 @@ const LVN={auto:'おまかせ',es:'小学生',jh:'中学生',hs:'高校生',adv:
 const MON=m=>m.length>=12?'1年中':m.length>=6?`${m[0]}〜${m[m.length-1]}月`:m.map(x=>x+'月').join('・');
 
 /* ゲンじいの 顔（かんたんな SVG。 あとで ドット絵に） */
-const GEN=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="14" fill="#e9b98f"/><path d="M6 17 Q20 2 34 17 L34 14 Q20 -2 6 14Z" fill="#2f5d8a"/><rect x="4" y="15" width="32" height="4" rx="2" fill="#24496d"/>
+const GEN=window.GEN_SVG=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="14" fill="#e9b98f"/><path d="M6 17 Q20 2 34 17 L34 14 Q20 -2 6 14Z" fill="#2f5d8a"/><rect x="4" y="15" width="32" height="4" rx="2" fill="#24496d"/>
  <path d="M8 24 Q20 42 32 24 Q30 34 20 36 Q10 34 8 24Z" fill="#eee"/><ellipse cx="14.5" cy="22" rx="1.6" ry="1.8" fill="#333"/><ellipse cx="25.5" cy="22" rx="1.6" ry="1.8" fill="#333"/>
  <path d="M11 19.4 h6 M23 19.4 h6" stroke="#ddd" stroke-width="1.6" stroke-linecap="round"/><path d="M16 29 Q20 31.5 24 29" stroke="#a86" stroke-width="1.3" fill="none"/><circle cx="20" cy="26" r="1.6" fill="#d9967a"/></svg>`;
 const GEN_HI=[
@@ -30,7 +30,7 @@ const GEN_HI=[
  ["Want to sell your catch?","つった 魚、 売っていくかい？"]];
 function hi(){const n=F().night(),rn=(()=>{try{return typeof rainKind==='function'&&rainKind()>0}catch(e){return false}})();
   const L=GEN_HI.filter(x=>!x[2]||(x[2]==='n'&&n)||(x[2]==='m'&&!n)||(x[2]==='r'&&rn));return pickL(L)}
-const genBox=(en,ja)=>`<div class="gnbox"><span class="gnface">${GEN}</span><p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p></div>`;
+const genBox=(en,ja)=>`<div class="gnbox"><span class="gnface"><img src="assets/fishshop/gen.png" alt="ゲンじい" onerror="this.parentNode.innerHTML=GEN_SVG"></span><p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p></div>`;
 function pay(n){if(ST.coins<n){H.toast('🪙 コインが たりないよ');sf('wrong');return false}ST.coins-=n;sv();H.head();try{SFX.buy()}catch(e){sf('tap')}return true}
 
 let back=null;
@@ -71,7 +71,7 @@ function sellFish(){const L=F().rawList().filter(x=>x.p>0);
   H.show('fshop',`<section class="pnl fsp">
     <div class="qtop"><button class="x" id="fspx" aria-label="もどる">←</button><b>🪣 魚を 売る</b><span class="qn">🪙${ST.coins}</span></div>
     ${genBox("Let me see your catch.","どれ、 見せてみな。")}
-    <div class="fsplist">${L.map(x=>`<div class="fspit"><span class="fspi">${x.ico}</span><span class="fspn"><b>${esc(x.ja)} <small>×${x.n}</small></b><small class="en">${esc(x.en)}</small></span>
+    <div class="fsplist">${L.map(x=>`<div class="fspit"><span class="fspi">${F().pic(x)}</span><span class="fspn"><b>${esc(x.ja)} <small>×${x.n}</small></b><small class="en">${esc(x.en)}</small></span>
       <button class="fspsl" data-id="${x.id}" data-notap>🪙${x.p}</button></div>`).join('')}</div>
     <button id="fspall" class="big">ぜんぶ 売る 🪙${L.reduce((a,x)=>a+x.p*x.n,0)}</button>
     <p class="note">焼いて 食べたい 魚は のこしておこう</p>
@@ -102,7 +102,7 @@ function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,
     <button id="fzbk" class="sub" data-back>もどる</button></section>`);
   $('fzx').onclick=$('fzbk').onclick=()=>{sf('back');(zback||(()=>H.home()))()};
   H.panel.querySelectorAll('.fzc').forEach(b=>b.onclick=()=>{sf('tap');detail(b.dataset.id)})}
-const cell=(x,r)=>r.got[x.id]?`<button class="fzc got ${x.r>=4?'rare':''}" data-id="${x.id}"><span>${x.ico}</span><small class="en">${esc(x.en)}</small></button>`
+const cell=(x,r)=>r.got[x.id]?`<button class="fzc got ${x.r>=4?'rare':''}" data-id="${x.id}"><span>${F().pic(x)}</span><small class="en">${esc(x.en)}</small></button>`
   :`<button class="fzc" data-id="${x.id}"><span>？</span><small>${'★'.repeat(x.r)}</small></button>`;
 function detail(id){const x=F().info(id),r=F().rec(),got=r.got[id],tk=r.tk[id];
   const when=[x.t==='n'?'🌙 夜に 多い':x.t==='d'?'☀️ 昼に 多い':'🕒 いつでも',x.mo?'📅 '+MON(x.mo):'📅 1年中',x.rain?'🌧️ 雨の日に 多い':''].filter(Boolean);
@@ -110,7 +110,7 @@ function detail(id){const x=F().info(id),r=F().rec(),got=r.got[id],tk=r.tk[id];
   const bt=x.bt&&F().BAIT[x.bt];
   H.show('fzk',`<section class="pnl fzp">
     <div class="qtop"><button class="x" id="fzx" aria-label="もどる">←</button><b>📖 ${got?esc(x.ja):'？？？'}</b><span class="qn">${'★'.repeat(x.r)}</span></div>
-    <p class="fzbig ${got?'':'unk'}">${got?x.ico:'？'}</p>
+    <p class="fzbig ${got?'':'unk'}">${got?F().pic(x):'？'}</p>
     ${got?`<p class="fzname"><button class="fzsay en" data-notap>${esc(x.en)} 🔊</button><small>${esc(x.ja)}</small></p>`:`<p class="note">まだ 見たことが ない 生きもの</p>`}
     <div class="fzinfo"><span>📍 ${where}</span>${when.map(w=>`<span>${w}</span>`).join('')}${got&&bt?`<span>${bt.ico} ${esc(bt.ja)}が すき</span>`:''}</div>
     ${got?`<div class="fzbox fzd"><b>📖 英語の せつめい</b><p class="en">${esc(x.d)}</p><p class="fzdj" hidden>${esc(x.dj)}</p><small class="fztap">タップで 和訳</small></div>`:''}
@@ -141,10 +141,12 @@ const GLOW=`<svg viewBox="0 0 64 60" aria-hidden="true"><defs><radialGradient id
 function hut(){let b=$('fspHut');const w=$('window');if(!w)return;
   if(!b){b=document.createElement('button');b.id='fspHut';b.setAttribute('aria-label','釣具屋');b.innerHTML=`<span class="fspBody">${HUT}</span><span class="fspGlow">${GLOW}</span>`;w.appendChild(b);
     b.onclick=e=>{e.stopPropagation();if(H.screen!=='home')return;try{SFX.shop?SFX.shop():sf('open')}catch(e){}open(()=>H.home())}}
+  /* 12/6 Gemini の 外の 絵（assets/fishshop/day・night.png 256x224）。 読めたら 入れかえ・夜は 灯りの 絵を 重ねる */
+  if(!b.dataset.art){b.dataset.art='1';const im=new Image();im.onload=()=>{b.classList.add('art');b.innerHTML='<span class="fspBody"><img src="assets/fishshop/day.png" alt=""></span><span class="fspGlow"><img src="assets/fishshop/night.png" alt=""></span>'};im.src='assets/fishshop/day.png'}
   let d;try{d=SCENE.dbg()}catch(e){return}
-  /* リク(.11)と しおかぜ食堂(.4)の あいだ。 game.js sandSpots() にも 同じ 箱 */
-  const k=d.k,wd=Math.round(44*k);b.style.width=wd+'px';
-  b.style.left=Math.round(d.WW*.265-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT+34*k-wd*57.4/64)+'px';
+  /* リク(.11)と しおかぜ食堂(.4)の あいだ。 game.js sandSpots() にも 同じ 箱（はば 50k・高さ 50k*224/256） */
+  const k=d.k,wd=Math.round(50*k);b.style.width=wd+'px';
+  b.style.left=Math.round(d.WW*.265-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT+36*k-wd*224/256)+'px';
   const dk=Math.max(0,Math.min(1,d.dark||0));b.style.setProperty('--dk',dk.toFixed(2));
   b.classList.toggle('off',H.screen!=='home')}
 setTimeout(hut,660);addEventListener('resize',()=>setTimeout(hut,200));setInterval(hut,2500);
