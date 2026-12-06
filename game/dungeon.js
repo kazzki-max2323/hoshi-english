@@ -45,7 +45,7 @@ const DG_ITEMS={
  compass:{ico:'🧭',n:'まよけの コンパス',s:'つぎの わなを 1回 よける（さけられない わなは むり）',r:1},
  clover:{ico:'🍀',n:'四つ葉の 化石',s:'つぎの できごと 3回が かならず いいこと（宝石・宝箱・原石…）',r:2},
  crystal:{ico:'💠',n:'いやしの 結晶',s:'❤を ぜんぶ 回復',r:3},
- candle:{ico:'🕯️',n:'青い ろうそく',s:'つぎの 分かれ道の 中身と、 その 階の 階段の 場所が 見える',r:1},
+ candle:{ico:'🕯️',n:'青い ろうそく',s:'つぎの 階の 階段の 場所が 見える',r:1},
  feather:{ico:'🪶',n:'金の 羽',s:'つぎの 3回 まちがえても ❤が へらない・🔥れんさも 切れない',r:2},
  okey:{ico:'🗝️',n:'さびた かぎ',s:'かぎの 扉・宝箱が あけられる（かぎで あけた 宝箱は ミミックに ならない）',r:1},
  ladder:{ico:'🪜',n:'なわばしご',s:'いまの 階を とばして 下の 階へ（その 階の 宝は なし）',r:3},
@@ -53,7 +53,7 @@ const DG_ITEMS={
  potion:{ico:'🧪',n:'元気の くすり',s:'HP +30',r:1},
  charm:{ico:'🧿',n:'しあわせの お守り',s:'この 階は できごとが 多く、 わなが 半分に',r:2},
  /* 11/23 ユーザー「鉱山の アイテムが いまいち」: 使いどころを 考える アイテムを 追加 */
- bomb:{ico:'💣',n:'ばくだん',s:'分かれ道で つかう。 かべを ふきとばして わなの ない 「かくし部屋」へ',r:2},
+ bomb:{ico:'💣',n:'ばくだん',s:'いまの 鉱山では つかえない（分かれ道が なくなったので）。 ⛏️鉱山たなで 売れるよ',r:2},
  orb:{ico:'🔮',n:'みらいの 水晶',s:'この 階の 地図が ぜんぶ 見える（階段・宝・見えない わなも）',r:2},
  mirror:{ico:'🪞',n:'ふたごの かがみ',s:'つぎの できごとが 2回 おきる。 いいことも 悪いことも…！',r:2},
  dice:{ico:'🎲',n:'やりなおしの サイコロ',s:'もっているだけで OK。 わなが 出たら 1回 ふりなおせる',r:2},
@@ -86,7 +86,7 @@ const isSp=id=>(DG_ITEMS[id]||{}).r===4;
 /* 雑貨店で 売る ねだん（ノラさんの 買いとり）: よく出る 25・ときどき 60・めずらしい 150・とくべつ v */
 const sellP=id=>{const t=DG_ITEMS[id];return t?(t.v||({1:25,2:60,3:150}[t.r||1])):0};
 /* 11/23: アイテムは めずらしさで 出やすさが ちがう（r 1=よく出る 2=ときどき 3=めずらしい） */
-const itemPick=(skip=[])=>{const ks=Object.keys(DG_ITEMS).filter(k=>!skip.includes(k)),tot=ks.reduce((a,k)=>a+RW[DG_ITEMS[k].r||1],0);let x=Math.random()*tot;for(const k of ks){const w=RW[DG_ITEMS[k].r||1];if(x<w)return k;x-=w}return ks[0]};
+const itemPick=(skip=[])=>{const ks=Object.keys(DG_ITEMS).filter(k=>!skip.includes(k)&&k!=='bomb'),tot=ks.reduce((a,k)=>a+RW[DG_ITEMS[k].r||1],0);let x=Math.random()*tot;for(const k of ks){const w=RW[DG_ITEMS[k].r||1];if(x<w)return k;x-=w}return ks[0]};
 const itN=id=>DG().it[id]||0;
 /* 11/22: 拾った アイテムは 絵文字だけで なく タップで 名前と はたらきが わかる チップに */
 const itChips=o=>Object.keys(o).filter(k=>o[k]>0&&DG_ITEMS[k]).map(k=>`<button class="dgchip ${isSp(k)?'sp':''}" data-iti="${k}">${DG_ITEMS[k].ico}<b>${DG_ITEMS[k].n}</b>${o[k]>1?`×${o[k]}`:''}</button>`).join('');
@@ -125,7 +125,8 @@ function open(){const G=DG(),h=hp();
   G.told=G.told||{};const upd=G.runs&&!G.told.upd2,up3=!upd&&G.runs&&!G.told.upd3,up4=!upd&&!up3&&G.runs&&!G.told.upd4;if(upd||up3||up4){G.told.upd2=1;G.told.upd3=1;G.told.upd4=1;save()}
   const up5=G.runs&&!G.told.upd5;if(up5){G.told.upd5=1;save()}
   const gate=!up5&&G.runs&&!G.told.gate;if(gate){G.told.gate=1;save()}   // 12/5 入口が 浜辺に
-  const [ex,tx]=ML(gate?'dg_gate':up5?'dg_upd5':upd?'dg_upd2':up3?'dg_upd3':up4?'dg_upd4':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
+  /* 12/6 dg_upd2〜4 は 今は ない しかけ（分かれ道・れんさ・ぬし…）の お知らせなので 出さない */
+  const [ex,tx]=ML(gate?'dg_gate':up5?'dg_upd5':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
   const cks=Object.keys(G.ck).map(Number).sort((a,b)=>a-b);
   H.show('cg',`<section class="pnl cgp shp dgp">
     <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.best?`最高 地下${G.best}階`:''}</span></div>
@@ -744,7 +745,7 @@ function useIt(id){if(!D||!itN(id))return;
   if(id==='ladder'){if(!itTake(id))return;C.closeOv();sf('step');H.toast('🪜 なわばしごで 下へ！');D.floor++;return rest(true)}
   if(id==='firefly'){const box=D.qbox;const q=box&&box._q;if(!q||!box.isConnected||box.querySelector('.cgqc button:disabled')){H.toast('🫙 えらぶ 問題の ときに つかおう');return}if(!itTake(id))return;C.closeOv();
     H.shuffle([...box.querySelectorAll('.cgqc button')].filter(b=>+b.dataset.i!==q.ans)).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('dgfade')});sf('pickup');H.toast('🫙 ほたるが まちがいを 2つ 消した',1800);return}
-  if(id==='bomb'){if(D.st!=='branch'){H.toast('💣 分かれ道で つかおう<small>かべを こわして わなの ない かくし部屋へ</small>',3000);return}C.closeOv();return blast()}
+  if(id==='bomb'){if(D.st!=='branch'){H.toast('💣 いまの 鉱山では つかえないよ<small>⛏️ 鉱山たなで 売れるよ</small>',3000);return}C.closeOv();return blast()}
   if(id==='dscale'){H.toast('🐉 もっているだけで OK<small>❤0に なったら 1回だけ 立ちあがれる</small>',3000);return}
   if(id==='tome'){if(!itTake(id))return;C.closeOv();let c=0;for(let i=0;i<3;i++){const w=oreWord(D.floor,true);if(w){D.got.ore.push(w);c++}}try{SFX.fanfare(1)}catch(e){}H.toast(`📕 古文書を ひらいた！<small>🪨 原石が ${c}こ 出てきた</small>`,3000);return}
   if(id==='dice'){H.toast('🎲 もっているだけで OK<small>わなが 出たら ふりなおすか きいてくるよ</small>',3000);return}
@@ -970,9 +971,9 @@ Object.assign(MINA_LINES,{
  dg_step:[['point','階段を おりると ❤が {n} へるよ。 深く なるほど たくさん へるから、 ❤が 少なく なったら 休憩所で 「帰る」 を えらぼう'],['think','下へ 行くだけでも ❤を つかうの。 食べ物を もっていくと 深くまで 行けるよ']],
  dg_dig:[['point','鉱山では 1問 ほるたびに ❤が {n} へるよ。 ❤0に なっても ほる つかれなら 「へとへと」で 帰るだけ。 なにも なくさないから あんしんしてね'],['smile','つるはしを ふると つかれるの。 まんたんで 5〜10分 くらい ほれるよ。 🎒の 食べ物で 回復も できるからね']],
  dg_tired:[['smile','おつかれさま！ 地下{f}階まで ほりきったね。 🍙おなかは 食べると もどるよ。 また あとで 行こう'],['proud','へとへとに なるまで がんばったね。 それだけ 英語を 答えたって ことだよ'],['point','ほる つかれで 帰った ときは ぜんぶ もちかえれるよ。 食べ物を もっていくと もっと 深くまで 行けるね']],
- dg_new:[['wow','鉱山が 新しく なったよ！ ことば 5つに 2問ずつ 答えて どんどん 下へ。 分かれ道・宝・わな… なにが あるかは 運しだい！'],['point','1問 ほるごとに ❤が 少し へって、 まちがえると もっと へるよ。 わなや まちがいで ❤0に なると 拾った 物の 半分を なくすから、 あぶなく なったら 帰ろうね']],
+ dg_new:[['wow','鉱山は 探検だよ！ 1マスずつ 歩いて ⬇️ 階段を さがしてね。 英語の ことばを もった モンスターや、 かべの 英語の 落書きも あるよ'],['point','つかれたら 休憩所で 「帰る」。 帰れば 拾った 物は ぜんぶ もちかえれるよ']],
  dg_open:[['smile','さあ、 きょうは 何階まで 行けるかな？ 最高は 地下{f}階'],['think','あぶないと 思ったら 休憩所で 「帰る」。 帰れば ぜんぶ もちかえれるよ']],
- dg_open2:[['happy','鉱山は 答えれば 答えるほど 深く 行ける。 たくさん 練習しよう！'],['point','🎒 アイテムは 問題の とちゅうでも つかえるよ。 🫙 ほたるの びんは こたえが 光るの']],
+ dg_open2:[['happy','鉱山は 答えれば 答えるほど 深く 行ける。 たくさん 練習しよう！'],['point','🎒 アイテムの 名前は 英語で 書いてあるよ。 読めると 正体が わかるの']],
  dg_back:[['happy','おかえり！ 地下{f}階まで 行ったんだね'],['proud','たくさん 答えたね。 鉱山の 問題は そのまま 単語の 練習だよ']],
  dg_backOre:[['wow','原石を {n}こ もちかえったね！ お店の 作業台で みがいて カードに しよう'],['happy','地下{f}階から 原石 {n}こ！ どんな ことばが ねむってるかな']],
  dg_fall:[['think','たおれちゃったね… でも ミオちゃんが 見つけてくれて よかった。 つぎは 休憩所で 早めに 帰ろう'],['smile','物は ぜんぶ なくしちゃったけど、 答えた ことばは ちゃんと 頭に のこってるよ。 大事な 物は 📦倉庫に のこしておこうね']],
@@ -980,7 +981,7 @@ Object.assign(MINA_LINES,{
  dg_music:[['smile','鉱山でも 音楽が ながせるように なったよ。 🎵 ボタンで オン・オフ、 曲も えらべるの'],['happy','好きな 曲を かけながら ほると、 ことばも 楽しく 覚えられるね']],
  dg_pol:[['point','これは 📖ブックに もう 記録してある ことばの 原石。 お店で 3問 みがくだけで 売れる カードに なるよ'],['smile','覚えた ことばも 鉱山で 見つかるの。 少し みがいて ふくしゅう しながら 売りものに しよう']],
  dg_upd2:[['wow','鉱山に 新しい しかけと アイテムが ふえたよ！ 🗿 番人・✨ 光る 鉱脈・🪧 英語の かんばん… 英語が わかるほど 得を するの'],['point','つづけて 正解すると 🔥れんさ。 5回ごとに ごほうびが あるよ。 あわてず ていねいに 答えてね']],
- dg_open3:[['smile','さいこうの 🔥れんさは {c}。 きょうは こえられるかな？'],['think','💣 ばくだんは 分かれ道で、 🔮 水晶は 階の はじめに つかうと いちばん 役に 立つよ']],
+ dg_open3:[['smile','かべの 英語の 落書きは 階段の ヒント。 north・south・east・west を 覚えておくと べんりだよ'],['think','モンスターの 頭の 上の ことばに 答えると たおせるよ。 まちがえた ことばは 休憩所の けむりに うかぶの']],
  dg_backCombo:[['wow','{c}れんさ！ 新記録だね。 つづけて 正解できるのは ちゃんと 覚えてる しょうこだよ'],['proud','🔥{c}れんさ、 すごい！ まちがえずに 答えられる ことばが ふえてきたね']],
  dg_combo:[['wow','5れんさ！ つづけて 正解すると 5回ごとに ごほうびが あるよ。 まちがえると 0から だから、 ゆっくり 考えてね'],['happy','🔥れんさが はじまったね！ ⛏️ 金の つるはしを つかうと ごほうびが 2ばいに なるよ']],
  dg_golem:[['point','ことばの 番人は、 この 回に 答えた ことばから 3問 出すの。 つまり ふくしゅう！ 3問 ぜんぶ 正解だと いい ものが もらえるよ'],['think','番人に 自信が なければ 回り道も あり。 ことばが 1つ ふえるけど、 それも 練習に なるね']],

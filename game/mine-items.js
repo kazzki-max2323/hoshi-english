@@ -40,7 +40,7 @@ const MINE_TOOLS={
   f:["Is there a love story in it?","恋の お話も ある？","Page twelve. But I didn't read it. …Maybe I did.","12ページ。 でも 読んでないわ。 …ちょっとだけ 読んだかも。","Romance! Romance!"],
   x:["The last page says, \"Every word I dug up made me a little richer. Not in gold.\"","さいごの ページには 「ほりだした ことば ひとつひとつが 少しずつ わたしを ゆたかにした。 金では なくて」って。"],
   e:["Read the stories out loud. Miners like that.","お話は 声に 出して 読んでね。 鉱夫さんは それが 好きなの。"]},
- map:{lv:'hs',ico:'🗺️',n:'坑道の 地図',en:'tunnel map',p:280,ef:'map',v:1,rest:1,s:'つぎの 分かれ道の 中身が 見える',
+ map:{lv:'hs',ico:'🗺️',n:'坑道の 地図',en:'tunnel map',p:280,ef:'map',v:1,rest:1,s:'この 階の 地図が ぜんぶ 見える',
   d:["This is a map of the tunnels. It shows which cards are sleeping in the rocks on the next floor.","これは 坑道の 地図。 つぎの 階の 岩に どんな カードが ねむっているか 書いてあるの。"],
   q:["Can I choose which cards to dig?","ほる カードを えらべるの？","Yes. The map shows eight. You pick the five you want to learn most.","ええ。 地図には 8まい。 いちばん おぼえたい 5まいを えらぶのよ。"],
   f:["Does it show where the snacks are?","おやつの 場所も のってる？","Sadly, no. Miners kept that secret.","ざんねん、 のってないわ。 鉱夫さんたちの ひみつよ。","Secret! Secret!"],
