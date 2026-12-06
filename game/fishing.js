@@ -109,6 +109,8 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night())}catch(e){}
+  /* 「なげる」は 釣り場の 絵の 中・釣り人の 足もとに（スクロールしなくても おせる） */
+  try{const sea=H.panel.querySelector('.fshsea');['fshcast','fshres'].forEach(id=>{const b=$(id);if(b&&sea){b.classList.add('fshin');b.style.top=FSCENE.castTop(r.spot)+'%';sea.appendChild(b)}})}catch(e){}
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
   $('fshx').onclick=$('fshbk').onclick=()=>{sf('back');stop();H.home()};
   H.panel.querySelectorAll('.fshtab').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().spot=b.dataset.sp;sv();open()});
@@ -222,10 +224,12 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();r.n=(r.
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
 function spot(){let b=$('fshSpot');const w=$('window');if(!w)return;
   if(!b){b=document.createElement('button');b.id='fshSpot';b.setAttribute('aria-label','岩場で つり');b.textContent='🎣';w.appendChild(b);
+    /* 12/6 Gemini の ドット絵の 目じるし（岩に 立てかけた 竿・浮き・バケツ）。 読めないと 🎣 のまま */
+    {const im=new Image();im.onload=()=>{b.textContent='';b.classList.add('art');b.appendChild(im)};im.alt='';im.src='assets/fishshop/mark.png'}
     b.onclick=e=>{e.stopPropagation();if(H.screen!=='home')return;sf('open');open(()=>H.home())}}
   let d;try{d=SCENE.dbg()}catch(e){return}
-  const k=d.k,wd=Math.round(30*k);
-  b.style.width=b.style.height=wd+'px';b.style.fontSize=Math.round(20*k)+'px';b.style.left=Math.round(d.WW*.155-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT-wd*.95)+'px';
+  const k=d.k,wd=Math.round((b.classList.contains('art')?38:30)*k);
+  b.style.width=b.style.height=wd+'px';b.style.fontSize=Math.round(20*k)+'px';b.style.left=Math.round(d.WW*(b.classList.contains('art')?.14:.155)-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT-wd*.95)+'px';
   b.classList.toggle('off',H.screen!=='home');b.classList.toggle('has',baitLeft()>0)}
 setTimeout(spot,700);addEventListener('resize',()=>setTimeout(spot,200));setInterval(spot,2500);
 H.on&&H.on('home',()=>setTimeout(spot,80));

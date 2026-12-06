@@ -175,5 +175,7 @@ function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 �
   x.fillStyle=night?'#d9ff9c':'#e23a2a';x.fillRect(bx-3,by-11,6,7);x.fillStyle='#fff';x.fillRect(bx-3,by-4,6,inWater?3:6);
   x.fillStyle='#222';x.fillRect(bx-.5,by-14,1.5,3)}
 
-window.FSCENE={mount,set,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
+/* 「なげる」を 絵の 中の 釣り人の 足もと（左）に おく ための 高さ（%） */
+const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((OFF+P.fy*H+8)/(H+OFF)*1000)/10};
+window.FSCENE={mount,set,castTop,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
 })();
