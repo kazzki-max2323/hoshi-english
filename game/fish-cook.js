@@ -69,6 +69,7 @@ function styles(x){const D=DISHES.filter(d=>canCook(x,d)),[en,ja]=pickL(ASK),cr=
 function cook(x,d){if(!F().takeRaw(x.id))return open();ST.coins=Math.max(0,ST.coins-d.p);sv();H.head();sf('buy');
   const cr=rec(),k=x.id+':'+d.id,first=!cr[k];cr[k]=(cr[k]||0)+1;sv();
   const [a,b]=FOOD.gain(Math.round(x.hp*d.x));
+  try{FDIARY.add('ck',{id:x.id,dish:d.ja})}catch(e){}
   try{RECENT.add('fishCook',{id:x.id,en:x.en,ja:x.ja,dish:d.en,dj:d.ja})}catch(e){}
   const n=Object.keys(cr).length,mk=first&&n===1?'fk_firstEat':first&&n%5===0?'fk_many':'fk_eat';
   const line=d.id==='butter'?`Here's your ${x.en}, grilled with butter!`:`Here's your ${d.en}!`;
