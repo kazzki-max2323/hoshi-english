@@ -122,3 +122,15 @@
 .pnl .fqget{padding:4px 10px;font-size:.85rem}
 .fqnew{color:#ffd65a}
 .fqhit{color:#ffe28a}
+
+/* 🐟 食堂で 魚料理（fish-cook.js） */
+.fck .fckf{width:100%;text-align:left}
+.fckds{display:grid;gap:6px;margin:6px 0}
+.fckd{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;padding:6px 10px}
+.fckd .fdn{display:flex;flex-direction:column;min-width:0}.fckd .fdn small{opacity:.85;font-size:.75rem}
+.fckd .fdp{display:flex;flex-direction:column;align-items:flex-end;font-size:.9rem}.fckd .fdp small{font-size:.72rem}
+.fckd.short{opacity:.5}
+.fckplate{position:relative;display:flex;justify-content:center;align-items:center;height:130px;margin:4px auto;width:170px;border-radius:50%;background:radial-gradient(#fff 55%,#e6e0d6 56%,#fff 70%,#0000 71%)}
+.fckplate .fpic{width:96px;height:96px;animation:fckBob 1.2s ease-in-out infinite}
+.fckico{position:absolute;right:4px;bottom:6px;font-size:2rem}
+@keyframes fckBob{50%{transform:translateY(-4px)}}
