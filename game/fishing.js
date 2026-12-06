@@ -17,6 +17,8 @@ const sv=()=>{try{save()}catch(e){}};
 const LIST=FISH_LIST,BY={};LIST.forEach(x=>BY[x.id]=x);
 const BAIT={};FISH_BAITS.forEach(b=>BAIT[b.id]=b);
 const SPOT={};FISH_SPOTS.forEach(s=>SPOT[s.id]=s);
+/* 12/6 Gemini の ドット絵（assets/fish/<id>.png 128px）。 読めなければ 絵文字 */
+const pic=(x,c)=>x?`<img class="fpic ${c||''}" src="assets/fish/${x.id}.png" alt="${esc(x.ja)}" onerror="this.replaceWith(document.createTextNode('${x.ico}'))">`:'';
 const QN={s:6,m:10,b:15},ESC={s:3,m:3,b:4},RUSH=5;
 const R=()=>{const F=FOOD.rec();if(!F.fish||typeof F.fish!=='object')F.fish={};const r=F.fish;
   r.raw=r.raw||{};r.got=r.got||{};r.bait=r.bait||{};r.max=r.max||{};r.tk=r.tk||{};r.cnt=r.cnt||{};r.hist=r.hist||[];r.wh=r.wh||[];
@@ -169,7 +171,7 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
   setTimeout(()=>{try{H.say('es',say)}catch(e){}},300);
   const key=first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
   const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
-  after(`<p class="fshcatch ${x.c==='b'?'big':''} ${x.r>=4?'rare':''}">${x.ico}</p>
+  after(`<p class="fshcatch ${x.c==='b'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
     <p class="fshres">${x.junk?'あれ…？':x.r>=4?'まぼろしの…！！':x.c==='b'?'大物だ！！':'つれた！'} <b class="en">${esc(x.en)}</b><small>（${esc(x.ja)}）${first?' 🆕':''}</small></p>
     ${x.junk?'':`<p class="note fshcm">📏 ${cm} cm${best&&!first?' <b>自己ベスト！</b>':''}</p>`}
     <p class="note en fshsay">"${esc(say)}"</p>
@@ -218,5 +220,5 @@ if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fishNew',2,()=>{const r=R();return !r.n&&FOOD.hp()<60?{}:null},()=>['🎣 岩場へ',()=>open(()=>H.home())]]);
 Object.assign(MINA_LINES,{x_fishNew:[['point','浜辺の 左の 岩場で つりが できるよ。 つった 魚は たき火で 焼けるの'],['smile','おなかが すいたら 🎣つりも どうぞ。 魚の 英語の 名前も 覚えられるよ']]});
 
-window.FISH={open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
+window.FISH={pic,open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
 })();

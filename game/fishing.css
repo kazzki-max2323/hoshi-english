@@ -93,3 +93,11 @@
 .fzbox{background:#fffdf4;color:#3a2f2a;text-shadow:none;border-radius:12px;padding:8px 10px;margin:0 0 8px}
 .fzbox p{margin:4px 0}.fzbox small{color:#5a5070}.fzbox .en{font-weight:bold}
 .fzd{cursor:pointer}.fzdj{color:#5a5070}
+/* 12/6 Gemini の 絵 */
+.fpic{width:1.4em;height:1.4em;object-fit:contain;image-rendering:auto;vertical-align:middle}
+.fshcatch .fpic{width:96px;height:96px}.fshcatch.big .fpic{width:132px;height:132px}
+.fzc .fpic{width:44px;height:44px}.fzbig .fpic{width:120px;height:120px}
+.fspi .fpic{width:40px;height:40px}
+.gnface img{width:100%;height:100%;object-fit:cover;display:block}
+#fspHut.art .fspBody img,#fspHut.art .fspGlow img{display:block;width:100%;height:auto}
+#fspHut.art .fspGlow{opacity:calc(var(--dk,0)*.95)}
