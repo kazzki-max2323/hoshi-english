@@ -177,3 +177,14 @@
 .pnl .ftank .ftf{background:none;border:0;box-shadow:none;padding:0;margin:0;min-width:0;min-height:0;width:var(--sz);height:var(--sz);border-radius:0}
 .pnl .ftank .ftf .fpic{width:var(--sz);height:var(--sz);max-width:none}
 .ftinfo .ksay{position:static;display:inline-block;vertical-align:middle;margin:0 4px}
+
+/* 👫 いっしょに（fish-buddy.js） */
+.fbrow{display:flex;align-items:center;gap:6px;margin:0 0 8px;flex-wrap:wrap}.fbrow>span{font-size:1.1rem}
+.pnl .fbch{flex:1;min-width:0;padding:5px 6px;font-size:.85rem;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid transparent}
+.pnl .fbch.on{border-color:#ffd65a;background:rgba(255,214,90,.18)}.pnl .fbch:disabled{opacity:.4}
+.fbline{display:flex;gap:8px;align-items:flex-start;margin:6px 0;text-align:left}.fbico{font-size:1.6rem;line-height:1}
+.fbline p{margin:0;background:#fff7e6;color:#3b3020;border-radius:12px;padding:6px 10px;text-shadow:none}.fbline small{display:block;color:#6a5a40;font-size:.78rem}
+.fbopts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pnl .fbo{flex:1;min-width:0;padding:5px;font-size:.85rem}
+.pnl .fbo.ok{background:#3fa76a;color:#fff}.pnl .fbo.ng{background:#c9544a;color:#fff}
+.fbans{margin-top:6px!important}
+.fbcheer{left:auto;right:6px}.fbcheer p{background:#fff7e6;color:#3b3020}.fbcheer small{display:block;color:#6a5a40}

@@ -101,11 +101,12 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div class="fshtabs" ${tk?'hidden':''}>${FISH_SPOTS.filter((s,i)=>spotOpen(s.id)||i===0||spotOpen(FISH_SPOTS[i-1].id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':` 🔒<small>${s.need}</small>`}</button>`).join('')}</div>
     <div class="fshsea sp-${r.spot} ${night()?'nt':''}"><span class="fshrod">🎣</span><span class="fshline"></span><span class="fshflt">🔴</span><span class="fshshadow"></span></div>
     <div class="fshbaits">${FISH_BAITS.filter(b=>b.id==='worm'||b.id===sel||baitN(b.id)>0).map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
+    ${tk||!window.FBUDDY?'':FBUDDY.row()}
     <div id="fshq">${any?'':`<p class="note">えさが ないよ。 🏪 釣具屋さんで 買えるし、 ゴカイは 浜辺の 日づけが かわると また 5回 ぶん もらえるよ</p>`}</div>
     ${!needBoat&&left&&nushi?`<button id="fshnushi" class="big">👑 ヌシの けはい…！ <small>いどむ（25問）</small></button>`:''}
     ${tk?(tk.left>0?`<button id="fshcast" class="big">🎣 なげる <small>大会 のこり ${tk.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`):needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
-    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
+    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
   $('fshx').onclick=$('fshbk').onclick=()=>{sf('back');stop();H.home()};
@@ -115,6 +116,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   $('fshdj').onclick=()=>{sf('tap');stop();try{FDIARY.open(()=>open())}catch(e){}};
   $('fshzk').onclick=()=>{sf('tap');stop();try{FSHOP.zukan(()=>open())}catch(e){}};
   if($('fshfire'))$('fshfire').onclick=()=>{sf('tap');stop();try{HUNGER.camp()}catch(e){H.home()}};
+  if(window.FBUDDY)FBUDDY.bindRow(()=>open());
   if($('fshcast'))$('fshcast').onclick=()=>cast();
   if($('fshres'))$('fshres').onclick=()=>{sf('open');FTAIKAI.result()};
   if($('fshnushi'))$('fshnushi').onclick=()=>{const x=nushiNow(R().spot);if(x)cast(x);else open()};
@@ -125,7 +127,7 @@ const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use()}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
   const sec=H.panel.querySelector('.fshp');sec.dataset.stay=1;
-  H.panel.querySelectorAll('#fshcast,#fshnushi,.fshsub,#fshbk,#fshx,.kmina,.fshtabs,.fshbaits').forEach(e=>e.hidden=true);
+  H.panel.querySelectorAll('#fshcast,#fshnushi,.fshsub,#fshbk,#fshx,.kmina,.fshtabs,.fshbaits,.fbrow').forEach(e=>e.hidden=true);
   {const n=H.panel.querySelector('.qtop .qn');if(n)n.textContent=BAIT[bait].ico+baitN(bait)}
   const sea=H.panel.querySelector('.fshsea'),q=$('fshq');sea.classList.add('cast');
   q.innerHTML='<p class="note fshwait">… しーん …</p>';
@@ -172,10 +174,11 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
     tq=setTimeout(()=>{if(!done)ans(-1)},Q.ms+(Q.say?400:0))};
   const win=()=>{if(F.over)return;F.over=true;stop();land(fish,spot,F)};
   const lose=()=>{if(F.over)return;F.over=true;stop();escape(F)};
+  try{FBUDDY.cheer(sea)}catch(e){}
   upd();setTimeout(next,450)}
 
 /* ---------------------------------------------------------------- 結果 */
-function after(html){const q=$('fshq');if(!q)return;const r=R(),left=baitN(r.sel);
+function after(html){const q=$('fshq');if(!q)return;setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
   const sec=H.panel.querySelector('.fshp');if(sec)delete sec.dataset.stay;const bx=$('fshx');if(bx)bx.hidden=false;
   const sea=H.panel.querySelector('.fshsea');if(sea){sea.className=`fshsea sp-${r.spot} ${night()?'nt':''}`;const sh=sea.querySelector('.fshshadow');if(sh)sh.className='fshshadow'}
   if(TK()){const t=TK();q.innerHTML=html+FTAIKAI.banner()+`<div class="row fshnx">${t.left>0?`<button id="fshag" class="big">🎣 つぎ <small>のこり ${t.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`}</div>`;
@@ -187,7 +190,8 @@ function after(html){const q=$('fshq');if(!q)return;const r=R(),left=baitN(r.sel
 const dj=(t,v)=>{try{FDIARY.add(t,v)}catch(e){}};
 const fq=e=>{try{const L=FQUEST.hit(e);if(L.length)dj('q',L.length);return FQUEST.note(L)}catch(er){return ''}};
 function escape(F){const I=F.miss[F.miss.length-1];try{FTAIKAI.add(null,0)}catch(e){}dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
-  after(qn+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.c==='x'?'… また あした いどもう':F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
+  let bh='';try{bh=FBUDDY.esc()}catch(e){}
+  after(qn+bh+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.c==='x'?'… また あした いどもう':F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
     ${minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
 const sizeOf=x=>{const [a,b]=x.z,u=Math.random();return Math.round(a+(b-a)*Math.pow(u,1.7))};
 const art=en=>en==='seaweed'?'some':/^[aeiou]/.test(en)?'an':'a';
@@ -210,7 +214,7 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
     <p class="note en fshsay">"${esc(say)}"</p>
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
-    ${qn}${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
+    ${(()=>{try{return FBUDDY.land(x,cm)}catch(e){return ''}})()}${qn}${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
     ${minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
 
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
@@ -253,6 +257,7 @@ Object.assign(MINA_LINES,{
  fs_riverOpen:[['wow','15ひき！ 河口（the river mouth）が ひらいたよ。 mouth は「口」。 川の 口で 河口なの']],
  fs_sandNew:[['smile','砂浜は なげづり。 きす（sand whiting）や 平たい 魚が 多いよ'],['point','砂浜には 夜に 走る かにや、 しっぽに はりの ある えいも いるんだって。 気をつけてね']],
  fs_riverNew:[['wow','河口は 川と 海の 水が まざる ところ。 川の 魚も 海の 魚も 来るよ'],['smile','秋には さけ（salmon）が 川を のぼって くるんだって。 salmon の l は 読まないよ']],
+ fs_buddy:[['happy','👫 リクや ミオと いっしょに つりも できるよ。 リクには 魚の 英語の 名前を 教えて あげてね'],['smile','ミオと 行くと 英語で おうえん して くれるよ']],
  fs_nushiNear:[['wow','…なんだか 水の 中が ざわざわ してる。 ヌシの けはい だよ！ 25問の 大勝負、 いどんでみる？'],['point','ヌシは 1日 1回。 にげられても えさ 1つだけ だから、 気楽に いこう']],
  fs_nushiFight:[['wow','ヌシだ…！ 25問の 長い ファイト。 最後の 8問は ラッシュだよ！'],['happy','あわてないで。 まちがえても 1問 ふえるだけ。 5回 つづけて まちがえなければ だいじょうぶ']],
  fs_nushiWin:[['wow','ヌシを つりあげた…！！ {w}！ これは 浜辺の 伝説に なるよ！'],['happy','すごすぎる！ 「legend」は 伝説。 今日から きみが 浜辺の legend だね']],
