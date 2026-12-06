@@ -186,11 +186,11 @@ function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0
   q.innerHTML='<p class="note fshwait">… しーん …</p>';
   if(sea.classList.contains('fsc')){sea.classList.add('fin');sea.appendChild(q)}
   /* まつ（しーん… → ちょん？ → 影が よってくる） */
-  const d2=1300+Math.random()*1200,WT=waitMs(spot,force),t0=Date.now();let ph=-1,nextNib=t0+8000+Math.random()*15000,talked=0;
+  const d2=1300+Math.random()*1200,WT=waitMs(spot,force),t0=Date.now();let ph=-1,nextNib=t0+15000+Math.random()*25000,talked=0;
   q.innerHTML='<p class="note fshwait"><span class="fwt">… しーん …</span> <small class="fwc">0:00</small></p>'+(TK()||force?'':'<button id="fshup" class="fshup" data-notap>🎣 しかけを あげる</button>');
   clearInterval(wtk);wtk=setInterval(()=>{if(H.screen!=='fish'||!q.querySelector('.fwc')){clearInterval(wtk);return}const e=(Date.now()-t0)/1000|0;q.querySelector('.fwc').textContent=(e/60|0)+':'+String(e%60).padStart(2,'0');
-    if(e>=12&&e%14===0){ph=(ph+1)%WAIT_EN.length;const [en,ja]=WAIT_EN[(ph*7+((t0/1000)|0))%WAIT_EN.length];const w=q.querySelector('.fwt');if(w){w.innerHTML=`<b class="en">${esc(en)}</b> <small>${esc(ja)}</small>`}}
-    if(Date.now()>nextNib&&Date.now()<t0+WT-4000){nextNib=Date.now()+10000+Math.random()*25000;try{FSCENE.set('nibble')}catch(er){}const w=q.querySelector('.fwt');if(w)w.innerHTML='… ちょん？ …';sf('tap')}
+    if(e>=25&&(e-25)%40===0){ph=(ph+1)%WAIT_EN.length;const [en,ja]=WAIT_EN[(ph*7+((t0/1000)|0))%WAIT_EN.length];const w=q.querySelector('.fwt');if(w){w.innerHTML=`<b class="en">${esc(en)}</b> <small>${esc(ja)}</small>`}}
+    if(Date.now()>nextNib&&Date.now()<t0+WT-4000){nextNib=Date.now()+30000+Math.random()*40000;try{FSCENE.set('nibble')}catch(er){}const w=q.querySelector('.fwt');if(w)w.innerHTML='… ちょん？ …';sf('tap')}
     if(!talked&&e>=45&&Math.random()<.04){talked=1;const [ex,tx]=ML('fs_waiting',{});if(tx){const m=document.createElement('div');m.className='fmina';m.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>`;sea.appendChild(m);setTimeout(()=>m.remove(),5000)}}},1000);
   {const up=$('fshup');if(up)up.onclick=()=>{clearTimeout(tm);clearInterval(wtk);sf('back');const rr=R();if(lastSrc==='free')rr.used=Math.max(0,(rr.used||0)-1);else if(lastSrc==='bag')rr.bait[bait]=(rr.bait[bait]||0)+1;sv();try{FSCENE.set('idle')}catch(e){}open()}}
   tm=setTimeout(()=>{clearInterval(wtk);if(H.screen!=='fish')return;radioHush();try{FSCENE.set('come',{c:fish.c,r:fish.r,id:fish.junk?'':fish.id,ms:d2})}catch(e){}const sh=sea.querySelector('.fshshadow');sh.className=`fshshadow c-${fish.c} ${fish.r>=4?'glow':''} come`;
