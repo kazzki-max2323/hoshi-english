@@ -92,16 +92,18 @@ function nushiNow(spot){const r=R();const x=LIST.find(z=>z.c==='x'&&z.sp[0]===sp
   const ok={n:n,rain:rn||n,eve:h>=16&&h<19,day:h>=9&&h<16,dawn:rn||(h>=4&&h<7)}[x.nt];return ok?x:null}
 function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   if(!spotOpen(r.spot))r.spot='rock';const sel=baitN(r.sel)>0?r.sel:(FISH_BAITS.find(b=>baitN(b.id)>0)||{id:r.sel}).id;r.sel=sel;
-  const needBoat=!!SPOT[r.spot].boat&&r.boat!==gday(),nushi=nushiNow(r.spot);
+  const tk=TK();
+  const needBoat=!tk&&!!SPOT[r.spot].boat&&r.boat!==gday(),nushi=tk?null:nushiNow(r.spot);
   const left=baitN(sel),any=baitLeft(),newSpot=r.spot!=='rock'&&(r.spot==='pier'?!r.pierSeen:!(r.seen||{})[r.spot]);
   H.show('fish',`<section class="pnl fshp">
     <div class="qtop"><button class="x" id="fshx" aria-label="もどる">←</button><b>🎣 つり</b><span class="qn">${BAIT[sel].ico}${left}</span></div>
-    <div class="fshtabs">${FISH_SPOTS.filter((s,i)=>spotOpen(s.id)||i===0||spotOpen(FISH_SPOTS[i-1].id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':` 🔒<small>${s.need}</small>`}</button>`).join('')}</div>
+    ${tk?FTAIKAI.banner():''}
+    <div class="fshtabs" ${tk?'hidden':''}>${FISH_SPOTS.filter((s,i)=>spotOpen(s.id)||i===0||spotOpen(FISH_SPOTS[i-1].id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':` 🔒<small>${s.need}</small>`}</button>`).join('')}</div>
     <div class="fshsea sp-${r.spot} ${night()?'nt':''}"><span class="fshrod">🎣</span><span class="fshline"></span><span class="fshflt">🔴</span><span class="fshshadow"></span></div>
     <div class="fshbaits">${FISH_BAITS.filter(b=>b.id==='worm'||b.id===sel||baitN(b.id)>0).map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
     <div id="fshq">${any?'':`<p class="note">えさが ないよ。 🏪 釣具屋さんで 買えるし、 ゴカイは 浜辺の 日づけが かわると また 5回 ぶん もらえるよ</p>`}</div>
     ${!needBoat&&left&&nushi?`<button id="fshnushi" class="big">👑 ヌシの けはい…！ <small>いどむ（25問）</small></button>`:''}
-    ${needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
+    ${tk?(tk.left>0?`<button id="fshcast" class="big">🎣 なげる <small>大会 のこり ${tk.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`):needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
     ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
@@ -114,11 +116,13 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   $('fshzk').onclick=()=>{sf('tap');stop();try{FSHOP.zukan(()=>open())}catch(e){}};
   if($('fshfire'))$('fshfire').onclick=()=>{sf('tap');stop();try{HUNGER.camp()}catch(e){H.home()}};
   if($('fshcast'))$('fshcast').onclick=()=>cast();
+  if($('fshres'))$('fshres').onclick=()=>{sf('open');FTAIKAI.result()};
   if($('fshnushi'))$('fshnushi').onclick=()=>{const x=nushiNow(R().spot);if(x)cast(x);else open()};
   if($('fshboat'))$('fshboat').onclick=()=>{if(ST.coins<BOAT_P){sf('wrong');H.toast(`🪙 コインが たりないよ <small>あと ${BOAT_P-ST.coins}まい</small>`);return}
     ST.coins-=BOAT_P;R().boat=gday();sv();H.head();try{SFX.buy()}catch(e){sf('tap')};H.toast('⛵ <span class="en">"Take good care of her!"</span> <small>だいじに たのむぞ！（ゲンじい）</small>');open()}}
 
-function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(!useBait(bait))return open();sv();sf('tap');
+const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
+function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use()}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
   const sec=H.panel.querySelector('.fshp');sec.dataset.stay=1;
   H.panel.querySelectorAll('#fshcast,#fshnushi,.fshsub,#fshbk,#fshx,.kmina,.fshtabs,.fshbaits').forEach(e=>e.hidden=true);
@@ -174,12 +178,15 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
 function after(html){const q=$('fshq');if(!q)return;const r=R(),left=baitN(r.sel);
   const sec=H.panel.querySelector('.fshp');if(sec)delete sec.dataset.stay;const bx=$('fshx');if(bx)bx.hidden=false;
   const sea=H.panel.querySelector('.fshsea');if(sea){sea.className=`fshsea sp-${r.spot} ${night()?'nt':''}`;const sh=sea.querySelector('.fshshadow');if(sh)sh.className='fshshadow'}
+  if(TK()){const t=TK();q.innerHTML=html+FTAIKAI.banner()+`<div class="row fshnx">${t.left>0?`<button id="fshag" class="big">🎣 つぎ <small>のこり ${t.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`}</div>`;
+    if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
+    if($('fshres'))$('fshres').onclick=()=>{sf('open');FTAIKAI.result()};return}
   q.innerHTML=html+`<div class="row fshnx">${left?`<button id="fshag" class="big">🎣 もう いちど <small>${BAIT[r.sel].ico}${left}</small></button>`:''}<button id="fshdone" class="${left?'sub':'big'}">${left?'えさ・釣り場を かえる':'もどる'}</button></div>`;
   if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
   $('fshdone').onclick=()=>{sf('step');open()}}
 const dj=(t,v)=>{try{FDIARY.add(t,v)}catch(e){}};
 const fq=e=>{try{const L=FQUEST.hit(e);if(L.length)dj('q',L.length);return FQUEST.note(L)}catch(er){return ''}};
-function escape(F){const I=F.miss[F.miss.length-1];dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
+function escape(F){const I=F.miss[F.miss.length-1];try{FTAIKAI.add(null,0)}catch(e){}dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
   after(qn+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.c==='x'?'… また あした いどもう':F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
     ${minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
 const sizeOf=x=>{const [a,b]=x.z,u=Math.random();return Math.round(a+(b-a)*Math.pow(u,1.7))};
@@ -194,7 +201,7 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
   if(x.c==='x'){(r.nushi=r.nushi||{})[x.id]=(r.nushi[x.id]||0)+1;if(r.nushi[x.id]===1&&x.rw){H.addCoins(x.rw);try{F_addKira()}catch(e){}}sv()}
   const key=x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
   const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
-  dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});
+  dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});try{FTAIKAI.add(x,cm)}catch(e){}
   const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'||x.c==='x'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
     ${x.c==='x'&&r.nushi[x.id]===1?`<p class="note fshopen">👑 ヌシを つりあげた！ お礼 🪙${x.rw}・✨きらきら 3回 ぶん</p>`:''}

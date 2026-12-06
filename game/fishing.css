@@ -150,3 +150,11 @@
 .fjs{margin:0;line-height:28px;cursor:pointer}.fjs small{display:block;line-height:1.4;color:#6a5a40;font-size:.8rem;margin-bottom:4px}
 .fjv{color:#b0402a}
 .fshsub{flex-wrap:wrap}
+
+/* 🏆 釣り大会（fish-taikai.js） */
+.ftk{margin:6px 0;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#7a4b12,#b07a1e);color:#fff4cc;text-align:center;font-size:.92rem}
+.pnl .ftkb{background:linear-gradient(#f2b33d,#d98a1c);color:#3a2200}
+.ftkrank{list-style:none;padding:0;margin:8px 0;display:grid;gap:5px}
+.ftkrank li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.1)}
+.ftkrank li.me{background:rgba(255,214,90,.25);border:2px solid #ffd65a}
+.ftkrank li span{font-size:1.2rem;text-align:center}.ftkrank li i{font-style:normal;font-weight:bold}
