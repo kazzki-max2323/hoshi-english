@@ -65,7 +65,7 @@ const quizOn=()=>{if($('dpov')||$('prteach')||$('mdq')||$('prq')||$('kdn'))retur
   for(const e of document.querySelectorAll('.qn,.qtop span,[id$="n"]')){if(e.offsetParent&&/\d+\s*\/\s*\d+/.test(e.textContent||'')&&e.closest('.qtop,section,.pnl'))return true}return false};
 /* 11/22 ユーザー: 誰かと 会話中は 出さない。 キャラと 向き合う ページ（TALKSCR）、 会話・ノベルの とちゅう（data-stay）、 声で 読んで いる 間は 会話中。
    会話の おわり（.kend/.kends）が 出たら もう 会話中では ない */
-const TALKSCR=new Set(['camp','fish','mina','mchat','kaiwa','love','gift','tutor','zakka','food','house','fest','adv']);
+const TALKSCR=new Set(['camp','fish','fshop','mina','mchat','kaiwa','love','gift','tutor','zakka','food','house','fest','adv']);
 const talkOn=noVoice=>{const pn=$('panel'),end=pn&&pn.querySelector('.kend,.kends');
   if(TALKSCR.has(H.screen))return !end;
   if(pn&&pn.querySelector('[data-stay]')&&!end)return true;
