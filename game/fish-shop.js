@@ -99,9 +99,10 @@ function level(){const r=F().rec(),now=F().baseLv(),acc=F().accNow();
 /* ================================================================ 📖 魚図鑑 */
 let zback=null;
 function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,got=Object.keys(r.got).length;
-  const ms=[10,20,30,40,50,60,70,80,90,100].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
+  const ms=[10,20,30,40,50,60,70,80,90,100,125,150,175].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
   H.show('fzk',`<section class="pnl fzp">
     <div class="qtop"><button class="x" id="fzx" aria-label="もどる">←</button><b>📖 魚図鑑</b><span class="qn">${got}/${L.length}</span></div>
+    ${(()=>{const mo=F().month(),S=L.filter(x=>x.mo&&x.mo.length<=4&&x.mo.includes(mo)&&!x.junk);return S.length?`<h4 class="fzh">📅 ${mo}月の 季節の 生きもの</h4><div class="fzgrid">${S.map(x=>cell(x,r)).join('')}</div>`:''})()}
     ${FISH_SPOTS.map(s=>`<h4 class="fzh">${s.ico} ${esc(s.ja)}</h4><div class="fzgrid">${L.filter(x=>x.sp[0]===s.id&&!x.junk&&x.c!=='x').map(x=>cell(x,r)).join('')}</div>`).join('')}
     <h4 class="fzh">👑 ヌシ</h4><div class="fzgrid">${L.filter(x=>x.c==='x').map(x=>cell(x,r)).join('')}</div>
     <h4 class="fzh">🗑️ ハズレ</h4><div class="fzgrid">${L.filter(x=>x.junk).map(x=>cell(x,r)).join('')}</div>
@@ -112,7 +113,7 @@ function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,
 const cell=(x,r)=>r.got[x.id]?`<button class="fzc got ${x.r>=4?'rare':''}" data-id="${x.id}"><span>${F().pic(x)}</span><small class="en">${esc(x.en)}</small></button>`
   :`<button class="fzc" data-id="${x.id}"><span>？</span><small>${'★'.repeat(x.r)}</small></button>`;
 function detail(id){const x=F().info(id),r=F().rec(),got=r.got[id],tk=r.tk[id];
-  const when=x.c==='x'?['👑 '+x.hint]:[x.t==='n'?'🌙 夜に 多い':x.t==='d'?'☀️ 昼に 多い':'🕒 いつでも',x.mo?'📅 '+MON(x.mo):'📅 1年中',x.rain?'🌧️ 雨の日に 多い':''].filter(Boolean);
+  const when=x.c==='x'?['👑 '+x.hint]:[x.t==='n'?'🌙 夜に 多い':x.t==='d'?'☀️ 昼に 多い':'🕒 いつでも',x.mo?'📅 '+MON(x.mo)+(x.mo.includes(F().month())?'（いまが 季節！）':''):'📅 1年中',x.rain?'🌧️ 雨の日に 多い':''].filter(Boolean);
   const where=x.sp.map(s=>F().SPOT[s].ico+' '+F().SPOT[s].ja).join('・');
   const bt=x.bt&&F().BAIT[x.bt];
   H.show('fzk',`<section class="pnl fzp">
@@ -165,7 +166,7 @@ Object.assign(MINA_LINES,{
  fp_first:[['happy','岩場の そばに 釣具屋さんが できたよ！ 店主は ゲンじい！ 82さいの 釣りの 名人で、 ときどき 英語で 話しかけて くれるの'],['point','えさで 出る ことばの ジャンルが かわるよ。 オキアミは 食べもの、 ミノーは 動き（動詞）だよ']],
  fp_open:[['smile','bait は 「えさ」。 「What bait do you use?」＝ どの えさを 使ってる？'],['think','tackle は 「釣り道具」。 tackle shop で 釣具屋さん だよ'],['point','つった 魚は 売っても いいし、 たき火で 焼いても いいよ']],
  fz_none:[['smile','まだ からっぽの 図鑑。 1ぴき めは 何かな？']],
- fz_open:[['smile','{n}しゅるい 見つけたね。 名前を タップすると 英語の 音が 聞けるよ'],['point','？の 魚も 場所や 季節の ヒントは 見られるよ'],['think','英語の せつめいは タップで 和訳。 まずは 英語だけで 読んでみてね']],
+ fz_open:[['smile','{n}しゅるい 見つけたね。 名前を タップすると 英語の 音が 聞けるよ'],['point','？の 魚も 場所や 季節の ヒントは 見られるよ'],['happy','いちばん 上は 今月の 季節の 生きもの。 「in season」＝ 季節の・しゅんの って 意味だよ'],['think','英語の せつめいは タップで 和訳。 まずは 英語だけで 読んでみてね']],
  fz_10:[['wow','10しゅるい！ 魚の 英語の 名前、 もう 10こも 知ってるんだね']],
  fz_20:[['happy','20しゅるい！ 季節や 時間を かえると まだまだ いるよ']],
  fz_30:[['wow','30しゅるい！ ほとんど 名人だね。 光る 影の 魚も さがしてみて']],
@@ -176,6 +177,9 @@ Object.assign(MINA_LINES,{
  fz_80:[['wow','80しゅるい！ 沖や 入り江の 魚も ふえたね']],
  fz_90:[['happy','90しゅるい…！ のこりは まぼろしの 子たち。 季節と 時間を ていねいに さがそう']],
  fz_100:[['wow','100しゅるい！！ 「You\'re a legend!」＝ 伝説の 釣り人だね！']],
+ fz_125:[['happy','125しゅるい！ 渓流も 深海も 回ってるね。 「well-traveled」＝ いろんな 所を 旅した 人']],
+ fz_150:[['wow','150しゅるい！ 「a walking encyclopedia」＝ 歩く 百科事典だよ！']],
+ fz_175:[['wow','175しゅるい…！ のこりは 季節の 子と まぼろしだけ。 「almost there」＝ あと 少し！']],
  fz_note:[['smile','{m}']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fshopNew',2,()=>{const r=F()&&F().rec();return r&&!r.shopSeen&&(r.n||0)>=1?{}:null},()=>['🏪 釣具屋へ',()=>open(()=>H.home())]]);
