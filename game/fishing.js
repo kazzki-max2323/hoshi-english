@@ -172,17 +172,19 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
       <div class="fopts ${Q.t==='tf'?'tf':''} ${Q.ch.length===2?'two':''}">${Q.ch.map((c,i)=>`<button class="fopt" data-i="${i}" data-notap>${esc(c)}</button>`).join('')}</div>`;
     let done=false;if(window.__FTEST)window.__FTEST=Q;
     const play=()=>{try{H.say(Q.I.lv||'es',Q.I.en)}catch(e){}};
-    if(Q.say){play();const pb=box.querySelector('.fqplay');if(pb)pb.onclick=play}
+    /* 英語は ぜんぶ 声で（英語が 出る 問題は 出たとき・日本語→英語は 答えたあとに 正解を） ユーザー希望 12/6 */
+    if(Q.t!=='rev')play();if(Q.say){const pb=box.querySelector('.fqplay');if(pb)pb.onclick=play}
     const ans=i=>{if(done||F.over)return;done=true;clearTimeout(tq);const ok=i===Q.ans;
       try{CG.record(Q.id,ok)}catch(e){}const r=R();r.hist.push(ok?1:0);if(r.hist.length>30)r.hist.splice(0,r.hist.length-30);
       box.querySelectorAll('.fopt').forEach((b,j)=>{b.disabled=true;if(j===Q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
       if(ok){F.prog++;F.row=0;F.ok++;sf('correct');sea.classList.add('reel');try{FSCENE.set('reel')}catch(e){}setTimeout(()=>sea.classList.remove('reel'),250)}
       else{F.row++;F.ng++;F.miss.push(Q.I);sf('wrong');sea.classList.add('pull');try{FSCENE.set('pull')}catch(e){}setTimeout(()=>sea.classList.remove('pull'),400);
         const an=document.createElement('p');an.className='fans';an.innerHTML=`<b class="en">${esc(Q.I.en)}</b> ＝ ${esc(Q.I.ja)}`;box.appendChild(an)}
+      if(Q.t==='rev')play();
       upd();
       if(F.prog>=N){setTimeout(win,ok?350:900);return}
       if(F.row>=ESC[fish.c]){setTimeout(lose,900);return}
-      setTimeout(next,ok?280:1100)};
+      setTimeout(next,ok?(Q.t==='rev'?750:280):1100)};
     box.querySelectorAll('.fopt').forEach(b=>b.onclick=()=>ans(+b.dataset.i));
     tq=setTimeout(()=>{if(!done)ans(-1)},Q.ms+(Q.say?400:0))};
   const win=()=>{if(F.over)return;F.over=true;stop();land(fish,spot,F)};
