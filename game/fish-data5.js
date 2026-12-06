@@ -1,0 +1,57 @@
+/* 🎣 つりの データ 追加 その4（12/6 ユーザー「すすめて」＝ もっと 増やす）
+   - 新しい 釣り場: マングローブ mangrove（140ぴき・ゲンじいの 小舟）＋ヌシ
+   - いまの 釣り場（岩場・桟橋・沖・砂浜）に 12しゅ */
+FISH_SPOTS.push(
+ {id:'mangrove',ico:'🌴',ja:'マングローブ',en:'the mangrove',note:'南の 島の 林の 水路。 根っこの あいだに 魚が かくれる',need:140,boat:1});
+FISH_LIST.push(
+ /* ---------- マングローブ ---------- */
+ {id:'barramundi',ico:'🐟',en:'barramundi',ja:'バラマンディ',sp:['mangrove'],c:'b',r:3,z:[60,110],bt:'minnow',w:2,hp:38,v:'grilled',p:520,
+  d:'A big, silver fish of warm rivers. It jumps high when it is caught.',dj:'あたたかい 川の 大きな 銀色の 魚。 かかると 高く ジャンプする。',m:'オーストラリアの ことばで「大きな うろこ」。 jump high で「高く とぶ」'},
+ {id:'archerfish',ico:'🏹',en:'archerfish',ja:'テッポウウオ',sp:['mangrove'],c:'s',r:3,z:[12,20],t:'d',bt:'krill',w:2.5,no:'水鉄砲の 名人！ かえそう',p:0,
+  d:'It shoots water at bugs on leaves and knocks them into the water.',dj:'葉っぱの 上の 虫に 水を とばして 水の 中へ 落とす。',m:'archer は「弓を うつ 人」。 shoot は「うつ・とばす」'},
+ {id:'mangrovejack',ico:'🐟',en:'mangrove jack',ja:'ゴマフエダイ',sp:['mangrove'],c:'m',r:2,z:[30,55],bt:'minnow',w:3,hp:24,v:'grilled',p:220,
+  d:'A red snapper that hides among the roots. It pulls very hard.',dj:'根っこの あいだに かくれる 赤い ふえだい。 とても 強く 引く。',m:'among は「〜の あいだに（3つ以上）」。 between は 2つの あいだ'},
+ {id:'mudcrab',ico:'🦀',en:'mud crab',ja:'ノコギリガザミ',sp:['mangrove'],c:'m',r:2,z:[15,25],t:'n',bt:'paste',w:3,hp:18,v:'toasted',p:300,
+  d:'A big crab that lives in the mud. Its claws are very strong.',dj:'どろに すむ 大きな かに。 はさみが とても 強い。',m:'claw は「かにの はさみ・つめ」。 scissors（はさみ）とは 言わないよ'},
+ {id:'snook',ico:'🐟',en:'snook',ja:'スヌーク',sp:['mangrove'],c:'m',r:3,z:[40,80],mo:[5,6,7,8,9],bt:'minnow',w:2,hp:28,v:'grilled',p:380,
+  d:'A long fish with a black line on its side. It waits under the roots.',dj:'体の 横に 黒い 線の ある 細長い 魚。 根の 下で まちぶせする。',m:'wait は「まつ」。 wait for 〜 で「〜を まつ」'},
+ {id:'tarpon',ico:'🐟',en:'tarpon',ja:'ターポン',sp:['mangrove'],c:'b',r:4,z:[120,200],bt:'jig',w:.5,no:'「銀の 王さま」！ 写真を とって かえそう',p:0,
+  d:'A huge silver fish called the silver king. It can breathe air.',dj:'「銀の 王さま」と よばれる 巨大な 銀色の 魚。 空気を すえる。',m:'breathe は「いきを する」。 breath（いき）と つづりが ちがうよ'},
+ {id:'bonefish',ico:'🐟',en:'bonefish',ja:'ソトイワシ',sp:['mangrove'],c:'m',r:3,z:[40,70],t:'d',bt:'krill',w:2,no:'「浅瀬の ゆうれい」。 かえそう',p:0,
+  d:'A fast, silver fish of shallow water. People call it the gray ghost.',dj:'浅い 海の 速い 銀色の 魚。「灰色の ゆうれい」と よばれる。',m:'shallow は「浅い」、 反対は deep（深い）'},
+ {id:'moony',ico:'🐟',en:'silver moony',ja:'ヒメツバメウオ',sp:['mangrove'],c:'s',r:2,z:[10,18],bt:'krill',w:4,no:'ひし形の 銀色。 かえそう',p:0,
+  d:'A flat, silver fish shaped like a diamond.',dj:'ひし形の 平たい 銀色の 魚。',m:'diamond は「ダイヤ」と「ひし形」の 2つの 意味'},
+ {id:'scat',ico:'🐟',en:'spotted scat',ja:'クロホシマンジュウダイ',sp:['mangrove','river'],c:'s',r:2,z:[12,25],bt:'paste',w:4,hp:10,v:'grilled',p:60,
+  d:'A round fish with many black spots. It eats almost anything.',dj:'黒い 点が たくさん ある まるい 魚。 なんでも 食べる。',m:'spotted は「点の ある」。 spot は「点・場所」'},
+ {id:'fiddlercrab',ico:'🦀',en:'fiddler crab',ja:'シオマネキ',sp:['mangrove'],c:'s',r:2,z:[2,4],t:'d',bt:'paste',w:3,no:'大きな はさみで ごあいさつ。 かえそう',p:0,
+  d:'A small crab with one very big claw. It waves it like playing a violin.',dj:'片方の はさみが とても 大きい 小さな かに。 バイオリンを ひく ように ふる。',m:'fiddle は「バイオリン」の くだけた 言い方。 fiddler は「バイオリンひき」'},
+ {id:'pistolshrimp',ico:'🦐',en:'pistol shrimp',ja:'テッポウエビ',sp:['mangrove','rock'],c:'s',r:3,z:[3,5],bt:'krill',w:2,no:'パチン！と 音で えものを たおす。 かえそう',p:0,
+  d:'A tiny shrimp that makes a loud bang with its claw.',dj:'はさみで 大きな「パン！」と いう 音を 出す 小さな えび。',m:'pistol は「ピストル」。 bang は「バン！」と いう 音'},
+ {id:'nushi_mangrove',ico:'👑',en:'The Root Guardian',ja:'マングローブの ヌシ「根の まもり神」',sp:['mangrove'],c:'x',r:5,z:[200,260],nt:'eve',w:0,hint:'マングローブで 6しゅるい・夕方',no:'魚拓を とって、 まもり神は 根の 下へ かえそう',p:0,rw:2400,
+  d:'A giant grouper as heavy as a small car. It has lived under the roots for a long time.',dj:'小さな 車ほど 重い 巨大な はた。 長い あいだ 根の 下に すんでいる。',m:'guardian は「まもる 人」。 guard（まもる）＋ian'},
+ /* ---------- いまの 釣り場 ---------- */
+ {id:'ishigakidai',ico:'🐟',en:'spotted knifejaw',ja:'いしがきだい',sp:['rock'],c:'b',r:3,z:[35,65],mo:[5,6,7,8,9,10],bt:'paste',w:1.5,hp:32,v:'grilled',p:300,
+  d:'A strong fish with black spots. Its teeth can break shells.',dj:'黒い 点の ある 強い 魚。 歯で 貝を わる。',m:'knife（ナイフ）＋jaw（あご）。 k は 読まないで「ナイフ」'},
+ {id:'mejina',ico:'🐟',en:'opaleye',ja:'めじな（ぐれ）',sp:['rock'],c:'m',r:1,z:[20,40],mo:[11,12,1,2,3],bt:'krill',w:6,hp:20,v:'grilled',p:70,
+  d:'A dark fish of rocky shores. It is popular with anglers in winter.',dj:'岩の 海の こい色の 魚。 冬の 釣り人に 人気。',m:'angler は「釣り人」。 angle は「角度」の ほかに「釣りを する」の 意味も'},
+ {id:'kurosoi',ico:'🐟',en:'black rockfish',ja:'くろそい',sp:['rock','ice'],c:'m',r:2,z:[25,45],t:'n',bt:'minnow',w:4,hp:20,v:'grilled',p:90,
+  d:'A dark rockfish that comes out at night.',dj:'夜に 出てくる 黒っぽい そいの なかま。',m:'come out は「出てくる」。 星が 出る も come out だよ'},
+ {id:'aigo',ico:'🐟',en:'rabbitfish',ja:'あいご',sp:['rock','cove'],c:'s',r:1,z:[15,30],mo:[7,8,9,10],bt:'paste',w:5,hp:12,v:'grilled',p:30,
+  d:'A fish with a face like a rabbit. Its spines have poison.',dj:'うさぎの ような 顔の 魚。 とげに どくが ある。',m:'rabbit は「うさぎ」。 口もとが うさぎに にてるから'},
+ {id:'kue',ico:'🐟',en:'longtooth grouper',ja:'くえ',sp:['rock'],c:'b',r:4,z:[80,130],t:'n',bt:'minnow',w:.5,hp:52,v:'grilled',p:1800,
+  d:'A very rare and expensive grouper. It is called the king of hot pot fish.',dj:'とても めずらしくて 高い はた。 なべの 魚の 王さま。',m:'hot pot は「なべりょうり」。 kue なべは 冬の ごちそう'},
+ {id:'isaki',ico:'🐟',en:'chicken grunt',ja:'いさき',sp:['pier','rock'],c:'s',r:1,z:[20,35],mo:[5,6,7],bt:'krill',w:6,hp:14,v:'grilled',p:60,
+  d:'A striped fish that makes a grunting sound. It is best in early summer.',dj:'ぶうぶうと 音を 出す しまの 魚。 初夏が いちばん おいしい。',m:'grunt は「ぶうぶう うなる」。 音から 名前が ついたよ'},
+ {id:'umazura',ico:'🐟',en:'black scraper',ja:'うまづらはぎ',sp:['pier'],c:'m',r:1,z:[20,35],bt:'krill',w:5,hp:14,v:'grilled',p:50,
+  d:'A filefish with a long face like a horse.',dj:'馬の ような 長い 顔の かわはぎ。',m:'うまづら＝馬の 顔。 scraper は「こそげる もの」'},
+ {id:'umitanago',ico:'🐟',en:'surfperch',ja:'うみたなご',sp:['pier'],c:'s',r:1,z:[15,25],mo:[3,4,5,6],bt:'krill',w:6,hp:10,v:'grilled',p:25,
+  d:'A fish that gives birth to live babies, not eggs.',dj:'たまごでは なく 赤ちゃんを うむ 魚。',m:'give birth to は「〜を うむ」。 魚では めずらしいね'},
+ {id:'hiramasa',ico:'🐟',en:'yellowtail amberjack',ja:'ひらまさ',sp:['sea'],c:'b',r:3,z:[80,150],mo:[4,5,6,7,8],bt:'jig',w:1,hp:46,v:'grilled',p:800,
+  d:'A big, fast fish like a yellowtail. It is the dream of many anglers.',dj:'ぶりに にた 大きくて 速い 魚。 たくさんの 釣り人の あこがれ。',m:'amber は「こはく（黄色い 石）」。 体の 黄色い 線から'},
+ {id:'dogtooth',ico:'🐟',en:'dogtooth tuna',ja:'いそまぐろ',sp:['sea','cove'],c:'b',r:4,z:[100,180],bt:'jig',w:.5,hp:55,v:'grilled',p:1500,
+  d:'A tuna with sharp teeth like a dog. It lives near coral reefs.',dj:'犬の ような するどい 歯の まぐろ。 さんご礁の 近くに すむ。',m:'dog＋tooth（歯）。 tooth の ふくすうは teeth'},
+ {id:'okoze',ico:'🐟',en:'devil stinger',ja:'おにおこぜ',sp:['sand'],c:'m',r:3,z:[15,25],bt:'worm',w:1.5,hp:16,v:'grilled',p:450,
+  d:'An ugly fish with poison spines, but it is very delicious.',dj:'どくの とげの ある みにくい 魚。 でも とても おいしい。',m:'devil は「悪魔」、 sting は「さす」。 見た目と 味は ちがうね'},
+ {id:'sakuradai',ico:'🌸',en:'cherry bass',ja:'さくらだい',sp:['sea','cove'],c:'s',r:3,z:[12,20],mo:[3,4,5],bt:'kira',w:2,no:'桜色の 魚。 かえそう',p:0,
+  d:'A pink fish with white spots, like falling cherry petals.',dj:'ちる 桜の 花びらの ような 白い 点の ある ピンクの 魚。',m:'petal は「花びら」。 cherry blossom petals で「桜の 花びら」'}
+);
