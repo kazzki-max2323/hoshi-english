@@ -70,6 +70,6 @@ FISH_LIST.push(
   d:'A small worm that looks like a colorful Christmas tree. It hides fast when it is scared.',dj:'色とりどりの クリスマスツリーに 見える 小さな ゴカイ。 こわいと すぐ かくれる。',m:'🎄 12月 だけ！ worm は「にょろにょろの 虫」。 Merry Christmas!'},
  {id:'heartcockle',ico:'💗',en:'heart cockle',ja:'りゅうきゅうあおい',sp:['cove'],c:'s',r:3,z:[4,6],mo:[2],ev:1,bt:'paste',w:3,no:'バレンタインの 貝！ そっと かえそう',p:0,
   d:'A shell shaped like a heart. Light goes into it like a window.',dj:'ハートの 形の 貝。 まどの ように 光が 入る。',m:'💗 2月 だけ！ heart-shaped で「ハートの 形の」'},
- {id:'cherrysalmon',ico:'🌸',en:'cherry salmon',ja:'さくらます',sp:['stream','river'],c:'m',r:3,z:[40,60],mo:[3,4],ev:1,bt:'spoon',w:3,hp:28,v:'grilled',p:450,
+ {id:'cherrysalmon',ico:'🌸',en:'spring cherry salmon',ja:'はるの さくらます',sp:['stream','river'],c:'m',r:3,z:[40,60],mo:[3,4],ev:1,bt:'spoon',w:3,hp:28,v:'grilled',p:450,
   d:'A masu trout that went to the sea and came back big. It comes when the cherry trees bloom.',dj:'海へ 行って 大きく なって もどった やまめ。 桜が さく ころに 来る。',m:'🌸 3〜4月 だけ！ bloom は「花が さく」。 cherry blossom は「桜の 花」'}
 );
