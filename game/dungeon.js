@@ -128,7 +128,7 @@ function open(){const G=DG(),h=hp();
   const [ex,tx]=ML(gate?'dg_gate':up5?'dg_upd5':upd?'dg_upd2':up3?'dg_upd3':up4?'dg_upd4':G.runs?pickL(['dg_open','dg_open2','dg_open3']):'dg_new',{f:G.best,c:G.bestC||0});
   const cks=Object.keys(G.ck).map(Number).sort((a,b)=>a-b);
   H.show('cg',`<section class="pnl cgp shp dgp">
-    <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.mp?`🗺️${G.mp}/3 `:''}${G.best?`最高 地下${G.best}階`:''}</span></div>
+    <div class="qtop"><button class="x" id="dgx" aria-label="もどる">←</button><b>⛏️ 単語の 鉱山</b><span class="qn">${G.best?`最高 地下${G.best}階`:''}</span></div>
     <div class="kmina"><span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p></div>
     <!-- 12/5 ユーザー「この表示を消して」: 📖エマの冒険の進み・🔥・🎒ここだけのアイテムの列は 入口に 出さない -->
     ${window.FOOD?FOOD.mineBox():''}
