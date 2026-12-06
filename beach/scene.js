@@ -1956,7 +1956,7 @@ const SCENE=(()=>{
     x.beginPath();x.moveTo(-5*sc,-9*sc);x.lineTo(-2*sc,-9*sc);x.lineTo(-3.5*sc,-11.5*sc);x.fill();x.beginPath();x.moveTo(5*sc,-9*sc);x.lineTo(2*sc,-9*sc);x.lineTo(3.5*sc,-11.5*sc);x.fill();
     x.beginPath();x.moveTo(-5*sc,-5*sc);x.quadraticCurveTo(0,-1*sc,5*sc,-5*sc);x.lineTo(3*sc,-4*sc);x.lineTo(1.5*sc,-5.5*sc);x.lineTo(0,-3.6*sc);x.lineTo(-1.5*sc,-5.5*sc);x.lineTo(-3*sc,-4*sc);x.closePath();x.fill();x.restore()}
   /* ---------- sw v414 季節の かざり（大きく・きらめき） ---------- */
-  const DECO_X=.53;   // たき火（.4）の 右。ラジオは たき火の まわり（game.js clearOfFire ±.17）を よけるので ここには 来ない
+  const DECO_X=.53;   // たき火（.4）の 右。ラジオは SCENE.decoBox を よける（game.js blockPx）
   const decoP=()=>{const[,fy]=fireP();return [WL+WW*DECO_X,fy+4*k]};
   const nite=c=>dark>.5?mixc(c,'#1a1830',.32):c;
   function spark(cx,cy,r,a,col='255,250,225'){if(a<=.02)return;x.save();x.globalCompositeOperation='lighter';x.strokeStyle=`rgba(${col},${a})`;x.lineWidth=Math.max(.6,r*.14);x.beginPath();x.moveTo(cx-r,cy);x.lineTo(cx+r,cy);x.moveTo(cx,cy-r);x.lineTo(cx,cy+r);x.stroke();x.lineWidth=Math.max(.4,r*.08);const d=r*.45;x.beginPath();x.moveTo(cx-d,cy-d);x.lineTo(cx+d,cy+d);x.moveTo(cx+d,cy-d);x.lineTo(cx-d,cy+d);x.stroke();glow(cx,cy,r*.7,`rgba(${col},${a*.6})`);x.restore()}

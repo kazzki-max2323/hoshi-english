@@ -393,32 +393,43 @@ function oneRadioEach(list){const RETIRED={it:100};   // radios taken out of the
   return out}
 const layer=document.createElement('div');layer.id='radios';$('window').appendChild(layer);
 const bub=document.createElement('div');bub.id='abubs';$('window').appendChild(bub);
-/* where the campfire sits, as fractions of the beach window, so radios keep clear of it */
-function fireSpot(){try{const d=SC.dbg(),[fx,fy]=d.fire;return [(fx-d.WL)/d.WW,(fy-d.WT)/d.WH]}catch(e){return [.42,.8]}}
-function clearOfFire(x,y){const [fx,fy]=fireSpot();return Math.abs(x-fx)>.17||Math.abs(y-fy)>.12}
-/* the things that stand on the sand (Riku's parasol, the card shop, the zakka hut), as boxes [x,y,half-w,half-h] in fractions of the beach window.
+/* 12/6 ラジオの 置き場所は ぜんぶ ピクセルで きめる（前は 画面の 割合で、 せまい 画面だと 置ける 所が 0 → 全部 同じ 所に かさなった）。
+   よける 物: 浜辺の 小屋・目じるし（sandSpots）・季節の かざり（SCENE.decoBox）・たき火。 置ける たて: 浜の 線の すぐ下 〜 パネルの 上 */
+function winPx(){const w=$('window');return [w.clientWidth||360,w.clientHeight||640]}
+/* the things that stand on the sand (Riku's parasol, the card shop, the zakka hut, ...), as boxes [x,y,half-w,half-h] in fractions of the beach window.
    The same sizes and places as spot() in tutor.js, hut() in cg.js and hut() in zakka.js: change them together */
 function sandSpots(){try{const d=SC.dbg(),k=d.k,F=(px,top,w,h)=>[px/d.WW,(top+h/2)/d.WH,w/2/d.WW,h/2/d.WH];
   const tw=60*k,cw=54*k,hw=50*k,fw=52*k,cx=Math.min(d.WW*.74,d.WW*.9-hw/2-cw/2-4);
   /* リク・カードショップ・雑貨屋・しおかぜ食堂（game/food.js hut()、 .4） */
-  return [F(Math.max(d.WW*.11,tw/2+4),d.shore-d.WT+62*k-tw*57.4/72,tw,tw*60/72),F(cx,d.shore-d.WT+42*k-cw*60.6/72,cw,cw*64/72),F(d.WW*.9,d.shore-d.WT+36*k-hw*53.4/64,hw,hw*56/64),F(d.WW*.4,d.shore-d.WT+40*k-fw*60.6/72,fw,fw*64/72),...(()=>{/* 🏠 浜辺の 家（game/house.js BOX） */const uw=60*k;const bw=34*k;/* 🏮 お祭りの 掲示板（game/fest.js BOX） */return [F(d.WW*.22,d.shore-d.WT+96*k-uw*60/72,uw,uw*60/72),F(d.WW*.8,d.shore-d.WT+92*k-bw*50/48,bw,bw*50/48),/* 🏪 釣具屋（game/fish-shop.js hut()） */F(d.WW*.265,d.shore-d.WT+36*k-54*k*261/256,54*k,54*k*261/256)]})()]}
+  return [F(Math.max(d.WW*.11,tw/2+4),d.shore-d.WT+62*k-tw*57.4/72,tw,tw*60/72),F(cx,d.shore-d.WT+42*k-cw*60.6/72,cw,cw*64/72),F(d.WW*.9,d.shore-d.WT+36*k-hw*53.4/64,hw,hw*56/64),F(d.WW*.4,d.shore-d.WT+40*k-fw*60.6/72,fw,fw*64/72),...(()=>{/* 🏠 浜辺の 家（game/house.js BOX） */const uw=60*k;const bw=34*k;/* 🏮 お祭りの 掲示板（game/fest.js BOX） */return [F(d.WW*.22,d.shore-d.WT+96*k-uw*60/72,uw,uw*60/72),F(d.WW*.8,d.shore-d.WT+92*k-bw*50/48,bw,bw*50/48),/* 🏪 釣具屋（game/fish-shop.js hut()） */F(d.WW*.265,d.shore-d.WT+36*k-54*k*261/256,54*k,54*k*261/256),/* 🎣 岩場の 目じるし（game/fishing.js spot()） */F(d.WW*.14,d.shore-d.WT-38*k*.95,38*k,38*k)]})()]}
   catch(e){return [[.11,.66,.075,.06],[.74,.64,.07,.055],[.9,.62,.06,.05],[.4,.64,.065,.055],[.22,.72,.08,.07],[.8,.72,.05,.05]]}}
-function clearOfSpots(x,y){let sp=sandSpots();try{const b=SC.decoBox();if(b)sp=sp.concat([b])}catch(e){}return sp.every(([sx,sy,hw,hh])=>Math.abs(x-sx)>hw+.08||Math.abs(y-sy)>hh+.05)}
-const okSpot=(x,y)=>clearOfFire(x,y)&&clearOfSpots(x,y);
+/* 物の 箱を ピクセルに [cx,cy,hw,hh]。 たき火は 炎の 上まで ふくめる */
+function blockPx(){const [W,H]=winPx(),bx=sandSpots().map(([x,y,hw,hh])=>[x*W,y*H,hw*W,hh*H]);
+  try{const b=SC.decoBox();if(b)bx.push([b[0]*W,b[1]*H,b[2]*W,b[3]*H])}catch(e){}
+  try{const d=SC.dbg(),k=d.k,[fx,fy]=d.fire;bx.push([fx-d.WL,fy-d.WT-14*k,36*k,32*k])}catch(e){bx.push([W*.42,H*.78,40,34])}
+  return bx}
 /* radios keep clear of each other in pixels, not fractions: on a narrow phone two radios 10% apart would sit on top of each other */
 const RAD_W=46,RAD_H=42;   // a radio button with its level badge and glow, in px
-const RAD_Y1=.86;   // the lowest a radio stands (the fire sits near the bottom of the sand since sw v180, so the sand below the huts is free)
-function winPx(){const w=$('window');return [w.clientWidth||360,w.clientHeight||640]}
+const RHW=22,RHH=19;       // half of a radio as drawn (📻 + the level badge)
+/* where a radio's centre may stand, in px of the beach window: below the shore line, above Mina's panel */
+function radArea(){const [W,H]=winPx();let top=H*.6,bot=H*.86;
+  try{const d=SC.dbg();top=d.shore-d.WT+RHH+6}catch(e){}
+  try{const wr=$('window').getBoundingClientRect(),pr=panel.getBoundingClientRect();if(pr.height)bot=Math.min(H,pr.top-wr.top)-RHH-4}catch(e){}
+  return {W,H,x0:RHW+6,x1:W-RHW-6,y0:top,y1:Math.max(top,bot)}}
+/* how far a radio at (px,py) is from the nearest thing on the sand: 1 or more = it does not touch (m = the extra px of room around it) */
+function blockGap(px,py,bx,m){let g=9;for(const [cx,cy,hw,hh] of bx){g=Math.min(g,Math.max(Math.abs(px-cx)/(hw+RHW+m),Math.abs(py-cy)/(hh+RHH+m)))}return g}
+function okSpot(x,y){const A=radArea(),px=x*A.W,py=y*A.H;return px>=A.x0-1&&px<=A.x1+1&&py>=A.y0-1&&py<=A.y1+1&&blockGap(px,py,blockPx(),4)>=1}
 function radioGap(x,y,o){const [W,H]=winPx();return Math.max(Math.abs(x-o.x)*W/RAD_W,Math.abs(y-o.y)*H/RAD_H)}   // 1 or more = they don't touch
-function freeSpot(skip){const others=ST.radios.filter(r=>r!==skip&&r.x!=null&&r.y!=null),ok=[];
-  for(let x=.06;x<=.94;x+=.01)for(let y=.64;y<=RAD_Y1;y+=.01)if(okSpot(x,y))ok.push([x,y,others.length?Math.min(...others.map(o=>radioGap(x,y,o))):9]);
-  if(!ok.length)return [.3+Math.random()*.25,.7];
-  const roomy=ok.filter(c=>c[2]>=1.25),fits=ok.filter(c=>c[2]>=1);
-  const pool=roomy.length?roomy:fits.length?fits:[ok.reduce((a,c)=>c[2]>a[2]?c:a)];
-  const [x,y]=pool[Math.random()*pool.length|0];return [x,y]}
+/* the free spot farthest from trouble: first with room around the huts, then closer, and only if the sand is really full, the least crowded spot */
+function freeSpot(skip){const others=ST.radios.filter(r=>r!==skip&&r.x!=null&&r.y!=null),A=radArea(),bx=blockPx(),c=[];
+  for(let py=A.y0;py<=A.y1;py+=5)for(let px=A.x0;px<=A.x1;px+=5){const x=px/A.W,y=py/A.H;
+    c.push([x,y,others.length?Math.min(...others.map(o=>radioGap(x,y,o))):9,blockGap(px,py,bx,4)])}
+  if(!c.length)return [.3+Math.random()*.25,.7];
+  for(const [rg,bg] of [[1.25,1],[1,1],[1,.85]]){const pool=c.filter(q=>q[2]>=rg&&q[3]>=bg);if(pool.length){const q=pool[Math.random()*pool.length|0];return [q[0],q[1]]}}
+  const q=c.reduce((a,q)=>Math.min(q[2],q[3]*1.2)>Math.min(a[2],a[3]*1.2)?q:a);return [q[0],q[1]]}
 /* a radio is moved when it stands on the fire, a hut or another radio (checked again when the screen size changes) */
 function placeRadios(){let moved=false;ST.radios.forEach((r,i)=>{const before=ST.radios.slice(0,i).filter(o=>o.x!=null&&o.y!=null);
-  if(r.x==null||r.y==null||r.y>RAD_Y1||!okSpot(r.x,r.y)||before.some(o=>radioGap(r.x,r.y,o)<1)){[r.x,r.y]=freeSpot(r);moved=true}});return moved}
+  if(r.x==null||r.y==null||!okSpot(r.x,r.y)||before.some(o=>radioGap(r.x,r.y,o)<1)){const [x,y]=freeSpot(r);if(x!==r.x||y!==r.y){r.x=x;r.y=y;moved=true}}});return moved}
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(placeRadios()){save();drawRadios()}},400)});
 const isNight=()=>phaseOf(GH())[1]==='night';
 const asleep=r=>LEVELS[r.lv].nightOnly&&!isNight();
