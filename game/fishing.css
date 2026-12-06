@@ -215,3 +215,19 @@
 .pnl.fshp .fshsub button{flex-direction:row;gap:3px;padding:7px 3px;min-height:0;font-size:.82rem;white-space:nowrap}
 .pnl.fshp #fshbk{display:none}
 .pnl.fshp #fshq:empty{display:none}
+/* ファイト中は 問題と 答えを 絵の 中に 重ねる（.fshsea.fin #fshq） */
+.fshsea.fin #fshq{position:absolute;inset:0;display:flex;flex-direction:column;padding:6px 8px 8px;pointer-events:none;z-index:2}
+.fshsea.fin #fshq>*{pointer-events:auto}
+.fshsea.fin .fgauge{margin:0 0 2px;background:rgba(0,0,0,.35);height:10px}
+.fshsea.fin .ftense{margin:0;text-shadow:0 1px 2px #000;opacity:1;color:#fff}
+.fshsea.fin .fbox{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.fshsea.fin .frush{position:absolute;left:0;right:0;top:0;text-shadow:0 1px 3px #000}
+.fshsea.fin .ftop{align-self:flex-end;margin:8px 0 0;max-width:72%!important;min-height:0;padding:5px 14px;border-radius:14px;background:rgba(14,24,44,.72);color:#fff;font-size:1.05rem;font-weight:bold;max-width:96%;box-shadow:0 2px 6px #0005}
+.fshsea.fin .ftop *{color:#fff}
+.fshsea.fin .ftime{margin:auto 0 6px;background:rgba(0,0,0,.35)}
+.fshsea.fin .fopts{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}.fshsea.fin .fopts.two,.fshsea.fin .fopts.tf{grid-template-columns:1fr 1fr}
+.pnl .fshsea.fin .fopt{padding:8px 4px;min-height:48px;font-size:.95rem;word-break:break-word;background:rgba(14,24,44,.62);border:2px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 2px 6px #0006;line-height:1.2}
+.pnl .fshsea.fin .fopt.ok{background:#3f9a52;border-color:#7fe08f}.pnl .fshsea.fin .fopt.ng{background:#a8443a;border-color:#ff8a7a}
+.fshsea.fin .fans{position:absolute;left:0;right:0;bottom:66px;margin:0 auto;width:max-content;max-width:94%;padding:4px 12px;border-radius:12px;background:rgba(255,250,235,.95);color:#3a2f2a;text-shadow:none;box-shadow:0 2px 6px #0006}
+.fshsea.fin .fans b{color:#3a2f2a}
+.fshsea.fin .fmina,.fshsea.fin .fbcheer{top:auto;bottom:70px}

@@ -130,7 +130,8 @@ const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
 /* スクロールしないで 遊べるように 釣り場の 絵の 高さを 画面に あわせる（ファイト中も 投げる前も） */
 function fitSea(min){const P=H.panel,sea=P&&P.querySelector('.fshsea');if(!sea||!sea.classList.contains('fsc'))return;
   sea.style.height='';const nat=sea.offsetHeight,box=(P.offsetParent||document.body).clientHeight-64,rest=P.scrollHeight-nat;
-  const h=Math.max(min||120,Math.min(nat,box-rest-6));sea.style.height=h+'px';
+  /* ファイト中（.fin＝問題が 絵の 中）は 絵を 大きく（横:縦 1.25 まで） */
+  const h=sea.classList.contains('fin')?Math.max(min||120,Math.min(box-rest-6,Math.round(sea.clientWidth/1.25))):Math.max(min||120,Math.min(nat,box-rest-6));sea.style.height=h+'px';
   try{FSCENE.fit();const cb=['fshcast','fshres'].map(i=>$(i)).filter(b=>b&&b.classList.contains('fshin'));cb.forEach(b=>b.style.top=FSCENE.castTop(R().spot)+'%')}catch(e){}}
 addEventListener('resize',()=>{if(H.screen==='fish')setTimeout(()=>fitSea(H.panel.querySelector('#fbox')?100:150),60)});
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use()}else if(!useBait(bait))return open();sv();sf('tap');
@@ -155,6 +156,8 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   q.innerHTML=`<div class="fgauge"><i style="width:0%"></i><span class="fgfish">🐟</span></div>
     <div class="ftense"><span>糸</span>${'<b></b>'.repeat(ESC[fish.c])}</div>
     <div id="fbox" class="fbox"></div>`;
+  /* 問題と 答えは 釣り場の 絵の 中に 重ねる（ユーザー希望 12/6） */
+  if(sea&&sea.classList.contains('fsc')){sea.classList.add('fin');sea.appendChild(q)}
   if(big||fish.r>=4){const [ex,tx]=ML(fish.c==='x'?'fs_nushiFight':fish.r>=4?'fs_glow':'fs_bigShadow',{});if(tx){const m=document.createElement('div');m.className='fmina';m.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>`;sea.appendChild(m);setTimeout(()=>m.remove(),2600)}}
   const upd=()=>{const g=q.querySelector('.fgauge i');if(g)g.style.width=Math.round(F.prog/N*100)+'%';
     const gf=q.querySelector('.fgfish');if(gf)gf.style.left=`calc(${Math.round(F.prog/N*100)}% - 10px)`;
@@ -188,7 +191,8 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   upd();setTimeout(next,450);setTimeout(()=>fitSea(100),520)}
 
 /* ---------------------------------------------------------------- 結果 */
-function after(html){const q=$('fshq');if(!q)return;setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
+function after(html){const q=$('fshq');if(!q)return;
+  {const sea=q.parentNode;if(sea&&sea.classList.contains('fshsea')){sea.classList.remove('fin');const sub=H.panel.querySelector('.fshsub');if(sub)sub.parentNode.insertBefore(q,sub);else sea.after(q);setTimeout(()=>fitSea(150),30)}}setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
   const sec=H.panel.querySelector('.fshp');if(sec)delete sec.dataset.stay;const bx=$('fshx');if(bx)bx.hidden=false;
   const sea=H.panel.querySelector('.fshsea');if(sea){sea.className=`fshsea sp-${r.spot} ${night()?'nt':''} ${sea.querySelector('.fscv')?'fsc':''}`;const sh=sea.querySelector('.fshshadow');if(sh)sh.className='fshshadow'}
   if(TK()){const t=TK();q.innerHTML=html+FTAIKAI.banner()+`<div class="row fshnx">${t.left>0?`<button id="fshag" class="big">🎣 つぎ <small>のこり ${t.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`}</div>`;
