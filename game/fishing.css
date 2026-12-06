@@ -14,6 +14,12 @@
 .fshsea.sp-river.nt{background:linear-gradient(90deg,#24453a,#1f4a68 45%,#183e5e)}
 .fshsea.sp-river.nt::before{background:linear-gradient(90deg,#2e4a2a,#2e4a2a00)}
 .fshtab{white-space:nowrap;font-size:.86rem}
+.fshp .fshtabs .fshtab{flex:1 1 30%}
+.fshsea.sp-sea{background:linear-gradient(#9fd2f0,#2a6fb0 40%,#14457e)}
+.fshsea.sp-sea.nt{background:linear-gradient(#131c3e,#152f5e 40%,#0c2147)}
+.fshsea.sp-cove{background:linear-gradient(#ffcf9e,#5fc7c9 45%,#1f8fa0)}
+.fshsea.sp-cove::before{content:'';position:absolute;right:6px;top:4px;width:0;height:0;border-left:42px solid transparent;border-right:42px solid transparent;border-bottom:34px solid #6b4c3b}
+.fshsea.sp-cove.nt{background:linear-gradient(#3a2440,#1e4a5e 45%,#113a48)}
 .fshtab small{font-size:.66rem;opacity:.8;margin-left:2px}
 .fshsea .fshrod{z-index:2}
 .fshsea{height:124px;transition:transform .2s}
