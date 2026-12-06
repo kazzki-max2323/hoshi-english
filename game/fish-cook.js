@@ -12,7 +12,7 @@ const sv=()=>{try{save()}catch(e){}};
 const F=()=>window.FISH;
 
 /* 魚の 種類 */
-const KIND={shell:['clam','razorclam','shijimi','urchin','oyster','abalone','turban','scallop','cockle','surfclam','moonsnail','mussel'],crust:['crab','lobster','shrimp','prawn','crayfish','mittencrab','mantis','snowcrab','kingcrab','sawagani','mudcrab','kegani','botanebi'],
+const KIND={shell:['clam','razorclam','shijimi','urchin','oyster','abalone','turban','scallop','cockle','surfclam','moonsnail','mussel'],crust:['crab','lobster','shrimp','prawn','crayfish','mittencrab','mantis','snowcrab','kingcrab','sawagani','mudcrab','kegani','botanebi','takaashi'],
   ceph:['octopus','squid','cuttlefish','fireflysquid','flyingsquid','mizudako'],eel:['eel','conger','moray','loach'],weed:['seaweed']};
 const kindOf=id=>Object.keys(KIND).find(k=>KIND[k].includes(id))||'fish';
 

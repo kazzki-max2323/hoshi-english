@@ -7,7 +7,7 @@ const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長�
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
 const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
   river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64},
-  stream:{wl:.555,fx:.1,fy:.31,tx:.62},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1},lake:{wl:.56,fx:.1,fy:.35,tx:.62},ice:{wl:.50,fx:.2,fy:.37,tx:.64},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る） */
+  stream:{wl:.555,fx:.1,fy:.31,tx:.62},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1},lake:{wl:.56,fx:.1,fy:.35,tx:.62},ice:{wl:.50,fx:.2,fy:.37,tx:.64},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.8;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
@@ -42,7 +42,7 @@ const ENV_LABEL=e=>({dawn:'🌅 早朝',day:'☀️ 昼',eve:'🌇 夕方',night
 function grad(x,y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
 function glow(x,cx,cy,r,c){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore()}
 /* 絵の すぐ上に 色を かさねる */
-function envBack(x,s,t,WL){const E=s.E,P=s.P,top=-ET-OFF-10,bot=H+EB+10;if(P.dark)return;
+function envBack(x,s,t,WL){const E=s.E,P=s.P,top=-ET-OFF-10,bot=H+EB+10;if(P.dark||P.in)return;
   if(E.tod==='dawn'){x.fillStyle=grad(x,top,WL,[[0,'rgba(110,90,170,.38)'],[.55,'rgba(255,150,140,.30)'],[1,'rgba(255,205,150,.38)']]);x.fillRect(-10,top,VW+20,WL-top);
     x.fillStyle='rgba(120,110,170,.16)';x.fillRect(-10,WL,VW+20,bot-WL);if(E.wx==='clear'||E.wx==='fog')glow(x,VW*.82,WL-4,150,'rgba(255,215,160,.55)')}
   else if(E.tod==='eve'){x.fillStyle=grad(x,top,WL,[[0,'rgba(80,50,130,.36)'],[.5,'rgba(255,110,60,.34)'],[1,'rgba(255,165,70,.46)']]);x.fillRect(-10,top,VW+20,WL-top);
@@ -58,7 +58,7 @@ function envBack(x,s,t,WL){const E=s.E,P=s.P,top=-ET-OFF-10,bot=H+EB+10;if(P.dar
     for(let i=0;i<6;i++){const cx=((i*137+t*.006*(1+i%3))%(VW+240))-120,cy=top+18+(i%3)*22+ET*.3;x.beginPath();x.ellipse(cx,cy,70+i%2*30,16,0,0,7);x.ellipse(cx+40,cy-8,40,14,0,0,7);x.fill()}}
   if(E.wx==='fog'){x.fillStyle=grad(x,WL-90,WL+60,[[0,'rgba(235,238,242,0)'],[.5,'rgba(235,238,242,.6)'],[1,'rgba(235,238,242,0)']]);x.fillRect(-10,WL-90,VW+20,150)}}
 /* いちばん 前に ふるもの（雨・雪・花びら・葉・ほたる） */
-function envFront(x,s,t,dt,WL){const E=s.E,top=-ET-OFF;s.wp=s.wp||[];
+function envFront(x,s,t,dt,WL){const E=s.E,top=-ET-OFF;s.wp=s.wp||[];if(s.P.in)return;
   const kind=E.wx==='rain'||E.wx==='storm'?'rain':E.wx==='snow'?'snow':s.P.dark?'':E.ss==='spring'?'petal':E.ss==='autumn'?'leaf':E.ss==='summer'&&E.tod==='night'?'fly':'';
   const want={rain:E.wx==='storm'?120:70,snow:70,petal:14,leaf:11,fly:12,'':0}[kind];
   while(s.wp.length<want){const k=kind,y0=s.wp.length<want*.7&&!s.wpInit?rnd(top,H):top-10;
@@ -85,7 +85,7 @@ function mount(sea,spot,night,ready){
   S={cv,x:cv.getContext('2d'),sea,spot,P,night:!!night||!!P.dark,bg,st:'idle',t0:now(),p:0,tense:false,amb,parts:[],rings:[],fish:null,
     fx:0,fy:0,shake:0,flash:0,hit:0,kick:0,bubbles:[],last:now(),stars:Array.from({length:22},()=>[Math.random()*VW,Math.random()*P.wl*H*.8-OFF,Math.random()*6])};
   S.x.imageSmoothingEnabled=false;
-  S.E=envNow();try{let lb=sea.querySelector('.fshenv');if(!lb){lb=document.createElement('span');lb.className='fshenv';sea.appendChild(lb)}lb.textContent=ENV_LABEL(S.E)}catch(e){}
+  S.E=envNow();try{let lb=sea.querySelector('.fshenv');if(!lb){lb=document.createElement('span');lb.className='fshenv';sea.appendChild(lb)}lb.textContent=P.in?'🕳️ 洞くつの 中':ENV_LABEL(S.E)}catch(e){}
   const loop=()=>{if(!S||S.cv!==cv)return;if(!cv.isConnected){S=null;return}S.raf=requestAnimationFrame(loop);draw()};loop()}
 
 /* ---------------------------------------------------------------- 状態 */
