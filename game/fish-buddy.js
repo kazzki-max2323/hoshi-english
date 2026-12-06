@@ -34,6 +34,7 @@ const fill=(s,x,cm)=>s.replace('{en}',x?x.en:'').replace('{ja}',x?x.ja:'').repla
 const line=(b,en,ja)=>`<div class="fbline"><span class="fbico">${BUD[b].ico}</span><p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p></div>`;
 let Q=null;
 function land(x,cm){const b=cur();if(!b||!x)return '';
+  if(x.gold)return line(b,b==='mio'?"Wow, treasure! You're so lucky!":"Treasure! Can I touch it?",b==='mio'?'すごい、 お宝！ ラッキーだね！':'お宝だ！ さわっても いい？');
   if(b==='mio'){if(x.junk)return line(b,"Ha ha, that's not a fish!","あはは、 それ 魚じゃ ないよ！");const [en,ja]=pickL(M_GOT);return line(b,fill(en,x,cm),fill(ja,x,cm))}
   if(x.junk)return line(b,"Eww, trash! Let's throw it away properly.","うわ、 ごみだ！ ちゃんと すてよう。");
   const others=F().LIST.filter(z=>z.id!==x.id&&!z.junk&&z.c!=='x'&&z.en!==x.en);const ch=H.shuffle([x.en,...H.shuffle(others).slice(0,2).map(z=>z.en)]);

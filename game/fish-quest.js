@@ -30,7 +30,7 @@ const KINDS={
  words:{en:'Answer {k} words right while fishing.',ja:'つりで ことばを {k}こ 正解してくれ。',k:20,
    mk(){const k=pickL([15,20,30]);return {k,rw:k*4}},ok:(q,e)=>e.ok||0,add:1},
  trash:{en:'Please pick up some trash from the water.',ja:'水の 中の ごみを ひろって くれないか。',hint:'長ぐつや あきかんが ひっかかるんだ',k:1,
-   mk(){return {rw:70,gift:'kira'}},ok:(q,e)=>e.x&&e.x.junk},
+   mk(){return {rw:70,gift:'kira'}},ok:(q,e)=>e.x&&e.x.junk&&!e.x.gold},
  new:{en:'Find a fish you have never caught.',ja:'まだ つった ことの ない 魚を 見つけてきな。',hint:'釣り場や えさや 時間を かえてみな',k:1,
    mk(){return {rw:120,gift:'kira'}},ok:(q,e)=>e.x&&!e.x.junk&&e.first}};
 const fill=(s,q)=>s.replace(/\{(\w+)\}/g,(m,k)=>q[k]!=null?q[k]:m);

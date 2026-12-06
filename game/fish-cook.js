@@ -13,7 +13,7 @@ const F=()=>window.FISH;
 
 /* 魚の 種類 */
 const KIND={shell:['clam','razorclam','shijimi','urchin','oyster','abalone','turban','scallop','cockle','surfclam','moonsnail','mussel'],crust:['crab','lobster','shrimp','prawn','crayfish','mittencrab','mantis','snowcrab','kingcrab','sawagani','mudcrab','kegani','botanebi','takaashi'],
-  ceph:['octopus','squid','cuttlefish','fireflysquid','flyingsquid','mizudako'],eel:['eel','conger','moray','loach'],weed:['seaweed']};
+  ceph:['octopus','squid','cuttlefish','fireflysquid','flyingsquid','mizudako'],eel:['eel','conger','moray','loach'],weed:['seaweed','umibudo','aosa']};
 const kindOf=id=>Object.keys(KIND).find(k=>KIND[k].includes(id))||'fish';
 
 /* 料理: k=作れる 種類  x=🍙の 倍  p=料理代  t=うんちく[英,日] */

@@ -223,15 +223,16 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();r.n=(r.
   if(x.no)sf('step');else{try{SFX.fanfare?SFX.fanfare(x.c==='b'||x.r>=3?2:1):sf('correct')}catch(e){sf('correct')}}
   const say=x.c==="x"?`I caught ${x.en}!`:x.junk?`I found ${art(x.en)} ${x.en}.`:x.no?`It's ${art(x.en)} ${x.en}!`:`I caught ${art(x.en)} ${x.en}!`;
   setTimeout(()=>{try{H.say('es',say)}catch(e){}},300);
+  if(x.gold){try{H.addCoins(x.gold);SFX.buy&&SFX.buy()}catch(e){}}
   if(x.c==='x'){(r.nushi=r.nushi||{})[x.id]=(r.nushi[x.id]||0)+1;if(r.nushi[x.id]===1&&x.rw){H.addCoins(x.rw);try{F_addKira()}catch(e){}}sv()}
-  const key=x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
+  const key=x.gold?'fs_treasure':x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
   const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
   dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});try{FTAIKAI.add(x,cm)}catch(e){}
   const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'||x.c==='x'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
     ${x.c==='x'&&r.nushi[x.id]===1?`<p class="note fshopen">👑 ヌシを つりあげた！ お礼 🪙${x.rw}・✨きらきら 3回 ぶん</p>`:''}
-    <p class="fshres">${x.junk?'あれ…？':x.c==='x'?'ヌシだ…！！！':x.r>=4?'まぼろしの…！！':x.c==='b'?'大物だ！！':'つれた！'} <b class="en">${esc(x.en)}</b><small>（${esc(x.ja)}）${first?' 🆕':''}</small></p>
-    ${x.junk?'':`<p class="note fshcm">📏 ${cm} cm${best&&!first?' <b>自己ベスト！</b>':''}</p>`}
+    <p class="fshres">${x.gold?'お宝だ！！':x.junk?'あれ…？':x.c==='x'?'ヌシだ…！！！':x.r>=4?'まぼろしの…！！':x.c==='b'?'大物だ！！':'つれた！'} <b class="en">${esc(x.en)}</b><small>（${esc(x.ja)}）${first?' 🆕':''}</small></p>
+    ${x.gold?`<p class="note fshopen">💎 🪙${x.gold} もらった！</p>`:''}${x.junk?'':`<p class="note fshcm">📏 ${cm} cm${best&&!first?' <b>自己ベスト！</b>':''}</p>`}
     <p class="note en fshsay">"${esc(say)}"</p>
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
@@ -306,6 +307,7 @@ Object.assign(MINA_LINES,{
  fs_mangroveNew:[['smile','根っこの あいだに 魚が いっぱい！ テッポウウオは 水鉄砲で 虫を おとすんだって'],['point','ヌシは 夕方に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
  fs_caveOpen:[['wow','160ぴき！ 洞くつの おくの 地底湖（cave lake）が 見つかったよ'],['happy','cave は「洞くつ」。 光の ない 所で くらす ふしぎな 生きものが いるの']],
  fs_caveNew:[['wow','つららいしが きらきら…。 ここの 魚は 目が ない子も 多いんだよ'],['think','光が ないと 目を つかわないから だんだん 消えたんだって。 blind は「目の 見えない」']],
+ fs_treasure:[['wow','お宝！ treasure は「たから」。 ea は「エ」で「トレジャー」'],['happy','「What a lucky day!」＝ なんて ラッキーな 日！']],
  fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
  fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
  fs_iceOpen:[['wow','120ぴき！ 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],

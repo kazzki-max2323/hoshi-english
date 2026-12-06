@@ -105,7 +105,8 @@ function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,
     ${(()=>{const mo=F().month(),S=L.filter(x=>x.mo&&(x.mo.length<=4||x.ev)&&x.mo.includes(mo)&&!x.junk);return S.length?`<h4 class="fzh">📅 ${mo}月の 季節の 生きもの</h4><div class="fzgrid">${S.map(x=>cell(x,r)).join('')}</div>`:''})()}
     ${FISH_SPOTS.map(s=>`<h4 class="fzh">${s.ico} ${esc(s.ja)}</h4><div class="fzgrid">${L.filter(x=>x.sp[0]===s.id&&!x.junk&&x.c!=='x').map(x=>cell(x,r)).join('')}</div>`).join('')}
     <h4 class="fzh">👑 ヌシ</h4><div class="fzgrid">${L.filter(x=>x.c==='x').map(x=>cell(x,r)).join('')}</div>
-    <h4 class="fzh">🗑️ ハズレ</h4><div class="fzgrid">${L.filter(x=>x.junk).map(x=>cell(x,r)).join('')}</div>
+    <h4 class="fzh">💎 お宝</h4><div class="fzgrid">${L.filter(x=>x.gold).map(x=>cell(x,r)).join('')}</div>
+    <h4 class="fzh">🗑️ ハズレ</h4><div class="fzgrid">${L.filter(x=>x.junk&&!x.gold).map(x=>cell(x,r)).join('')}</div>
     ${minaBox(mk||(got?'fz_open':'fz_none'),{n:got})}
     <button id="fzbk" class="sub" data-back>もどる</button></section>`);
   $('fzx').onclick=$('fzbk').onclick=()=>{sf('back');(zback||(()=>H.home()))()};

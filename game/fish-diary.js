@@ -32,7 +32,7 @@ function compose(e){const S=[],SP=Object.keys(e.sp).map(s=>F().SPOT[s]).filter(B
   else if(e.wx.n&&!e.wx.d)S.push(['I *went* fishing at night. The stars *were* beautiful.','夜に つりに 行った。 星が きれい だった。']);
   else S.push([pickL(['It *was* a nice day for fishing.','The sea *was* calm today.']),'つり日和 だった。']);
   if(SP.length)S.push([`I *fished* at ${listEn(SP.map(s=>s.en))}.`,`${SP.map(s=>s.ja).join('と ')}で つりを した。`]);
-  const C=e.c.filter(c=>{const x=nm(c[0]);return !x.junk}),J=e.c.filter(c=>nm(c[0]).junk);
+  const C=e.c.filter(c=>{const x=nm(c[0]);return !x.junk}),J=e.c.filter(c=>nm(c[0]).junk&&!nm(c[0]).gold),G=e.c.filter(c=>nm(c[0]).gold);
   const nu=C.filter(c=>nm(c[0]).c==='x');
   if(!C.length)S.push(["I *didn't catch* anything today.",'きょうは 何も つれなかった。']);
   else if(C.length===1){const x=nm(C[0][0]);S.push([`I *caught* ${art(x.en)}${x.en}.`,`${x.ja}を つった。`])}
@@ -44,6 +44,7 @@ function compose(e){const S=[],SP=Object.keys(e.sp).map(s=>F().SPOT[s]).filter(B
   const fst=C.filter(c=>c[2]&&nm(c[0]).c!=='x').slice(0,2).map(c=>nm(c[0]));
   fst.forEach(x=>S.push([`It *was* my first ${x.en}!`,`はじめての ${x.ja} だった！`]));
   nu.forEach(c=>{const x=nm(c[0]);S.push([`I finally *caught* ${x.en}! I will never forget this day.`,`ついに ${x.ja}を つった！ この日は ぜったい わすれない。`])});
+  if(G.length)S.push([`I *found* treasure: ${nm(G[0][0]).en}!`,`お宝を 見つけた： ${nm(G[0][0]).ja}！`]);
   if(J.length)S.push([`I also *picked up* some trash from the water.`,`水の 中の ごみも ひろった。`]);
   if(e.esc===1)S.push(['One fish *got* away.','1ぴき にげられた。']);else if(e.esc>1)S.push([`${e.esc} fish *got* away.`,`${e.esc}ひき にげられた。`]);
   if(e.q===1)S.push(['I *helped* Gen with one of his requests.','ゲンじいの 依頼を 1つ 手伝った。']);else if(e.q>1)S.push([`I *helped* Gen with ${e.q} requests.`,`ゲンじいの 依頼を ${e.q}こ 手伝った。`]);
