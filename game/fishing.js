@@ -111,6 +111,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
     ${minaBox(!r.n?'fs_first':!any?'fs_out':!tk&&stock(r.spot)<.3&&Math.random()<.6?'fs_fewFish':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:envKey()||(night()?'fs_night':'fs_open'),{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
+  if(WIDE())try{const sec=H.panel.querySelector('.fshp'),sea=sec.querySelector('.fshsea'),sd=document.createElement('div');sd.className='fshside';[...sec.children].filter(e=>e!==sea&&!e.classList.contains('qtop')).forEach(e=>sd.appendChild(e));sec.appendChild(sd)}catch(e){}
   try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea())}catch(e){}
   try{const lb=H.panel.querySelector('.fshsea .fshenv');if(lb&&!tk)lb.textContent+='・魚 '+stockLv(r.spot)[0]}catch(e){}
   /* 「なげる」は 釣り場の 絵の 中・釣り人の 足もとに（スクロールしなくても おせる） */
@@ -132,7 +133,12 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
 
 const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
 /* スクロールしないで 遊べるように 釣り場の 絵の 高さを 画面に あわせる（ファイト中も 投げる前も） */
+/* 12/6 ユーザー「PC も スマホの ように 上に 浜辺・下半分で 釣り」→ 広い 画面では 下に 横長の パネル（左に 釣り場・右に えさ や ボタン） */
+const WIDE=()=>matchMedia('(min-width:760px) and (min-height:520px)').matches;
 function fitSea(){const P=H.panel,sea=P&&P.querySelector('.fshsea');if(!sea||!sea.classList.contains('fsc'))return;
+  if(WIDE()&&P.querySelector('.fshside')){const h=Math.round(Math.max(240,innerHeight*.5-56)),w=Math.round(Math.max(460,Math.min(h*1.9,innerWidth-400,1000)));
+    P.querySelector('.fshp').style.setProperty('--fsw',w+'px');P.querySelector('.fshp').style.setProperty('--fsh',h+'px');sea.style.height=h+'px';
+    try{FSCENE.fit();const cb=['fshcast','fshres'].map(i=>$(i)).filter(b=>b&&b.classList.contains('fshin'));cb.forEach(b=>b.style.top=FSCENE.castTop(R().spot)+'%')}catch(e){}return}
   /* 12/6 ユーザー「釣り画面が 小さくならないで」→ 投げる前・待つ・ファイト・結果で いつも 同じ 大きさ（横:縦 1.25 まで・画面に 入る 高さ）。 下の えさ・ボタンは 下へ */
   const box=(P.offsetParent||document.body).clientHeight-64,head=sea.getBoundingClientRect().top-P.getBoundingClientRect().top+P.scrollTop;
   const h=Math.max(150,Math.min(box-head-16,Math.round(sea.clientWidth/1.25)));sea.style.height=h+'px';

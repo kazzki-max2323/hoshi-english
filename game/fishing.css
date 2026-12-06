@@ -243,3 +243,16 @@
 .fshsea.fin .fshwait .fwc{font-size:.72rem;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
 .pnl .fshsea button.fshup{position:absolute;right:8px;bottom:8px;z-index:4;width:auto;min-width:0;margin:0;padding:5px 12px;font-size:.78rem;font-weight:700;border-radius:999px;background:rgba(14,24,44,.7);color:#fff!important;border:1px solid #fff6;text-shadow:none;box-shadow:none}
 .fshsea.fin .fshwait:has(+.fshup){margin-bottom:46px}
+
+/* PC など 広い 画面: 下に 横長の 釣り パネル（12/6） */
+@media (min-width:760px) and (min-height:520px){
+#panel:has(>.pnl.fshp>.fshside){position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:8px;width:max-content;max-width:98vw;max-height:none;overflow:visible}
+.pnl.fshp:has(>.fshside){display:grid;grid-template-columns:var(--fsw,560px) 300px;column-gap:14px;align-items:start;width:max-content}
+.pnl.fshp:has(>.fshside)>.qtop{grid-column:1/-1}
+body .pnl.fshp:has(>.fshside){padding-bottom:12px!important}
+.pnl.fshp:has(>.fshside)>.fshsea{grid-column:1;width:var(--fsw,560px);margin:4px 0 0}
+.pnl.fshp>.fshside{grid-column:2;max-height:var(--fsh,320px);overflow-y:auto;overflow-x:hidden;min-width:0}
+.pnl.fshp>.fshside .fshtabs{margin-top:4px}
+.pnl.fshp[data-stay]:has(>.fshside){grid-template-columns:var(--fsw,560px)}
+.pnl.fshp[data-stay]>.fshside{display:none}
+}
