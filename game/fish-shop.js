@@ -45,6 +45,7 @@ function open(bk){back=bk||back||(()=>H.home());const r=F().rec(),[en,ja]=hi(),L
       <button id="fsplv">🎚️ ことばの むずかしさ <small>${LVN[r.lv]||'おまかせ'}</small></button>
       ${window.FTAIKAI?FTAIKAI.btn():''}
       ${window.FQUEST?FQUEST.btn():''}
+      ${window.FTANK?FTANK.btn():''}
       <button id="fspzk">📖 魚図鑑 <small>${Object.keys(r.got).length}/${F().LIST.length}</small></button>
       <button id="fspgo" class="big">🎣 つりへ</button></div>
     ${minaBox(!r.shopSeen?'fp_first':'fp_open',{})}
@@ -58,6 +59,7 @@ function open(bk){back=bk||back||(()=>H.home());const r=F().rec(),[en,ja]=hi(),L
   $('fspzk').onclick=()=>{sf('tap');zukan(()=>open())};
   if(window.FQUEST)FQUEST.bind(()=>open());
   if(window.FTAIKAI)FTAIKAI.bind();
+  if(window.FTANK)FTANK.bind(()=>open());
   $('fspgo').onclick=()=>{sf('tap');F().open(()=>H.home())}}
 function baits(msg){const B=F().BAIT;
   H.show('fshop',`<section class="pnl fsp">
