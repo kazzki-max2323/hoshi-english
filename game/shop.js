@@ -524,7 +524,7 @@ function bindNav(T){const P=()=>pause(T);
 const hrMina=k=>{try{if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()&&Math.random()<.35){const [ex,tx]=ML(k);if(tx)setTimeout(()=>MINA.say('m',ex,tx,6000),2500)}}catch(e){}};
 const MIO_OPEN=[["We're open! Welcome to Shiosai!","開店でーす！ しおさいへ ようこそ！"],["Open sign, on! Let's have a nice day, boss.","OPENの 札、 よし！ いい 1日に しましょう、 店長。"]];
 const MIO_CLOSE=[["Closing time! Good work today, boss.","閉店の 時間！ きょうも おつかれさまでした、 店長。"],["I'll turn the sign to CLOSED. You can keep polishing, OK?","札を CLOSEDに しますね。 原石は そのまま みがいて いいですよ。"]];
-const MIO_PREP=[["Good morning! We open at nine. Did you pick up stones on the beach?","おはようございます！ 9時に 開店です。 浜辺で 原石、 ひろってきました？"],["Getting ready… I'll wipe the counter. You can polish stones!","開店じゅんび… わたしは カウンターを ふきますね。 店長は 原石を どうぞ！"]];
+const MIO_PREP=[["Good morning! We open at nine. Any stones from the mine today?","おはようございます！ 9時に 開店です。 鉱山の 原石、 ありますか？"],["Getting ready… I'll wipe the counter. You can polish stones!","開店じゅんび… わたしは カウンターを ふきますね。 店長は 原石を どうぞ！"]];
 const MIO_CLOSED=[["We're closed, but the workbench is always open for you.","閉店中だけど、 作業台は いつでも あいてますよ。"],["It's quiet after closing. Perfect for polishing stones.","閉店後は しずか。 原石みがきに ぴったりですね。"]];
 const MIO_OOPS=[["Oops! …You didn't see that, right?","おっと！ …いまの、 見てないよね？"],["Whoa— I tripped! I'm OK, I'm OK!","わっ— つまずいた！ だいじょうぶ、 だいじょうぶ！"],["Oopsie. The floor attacked me.","おっとっと。 床に こうげき された。"]];
 const MIO_CROUCH=[["Let me fix the bottom shelf… There. Neat!","下の たなを ととのえて… よし、 きれい！"],["Oh, a card fell on the floor. Got it!","あ、 カードが 床に おちてた。 ひろった！"],["The bottom shelf is my secret favorite spot.","下の たなは、 わたしの ひみつの お気に入り。"],["Dust bunny, found you! …OK, clean again.","ほこり、 みーつけた！ …はい、 きれいに なった。"]];
