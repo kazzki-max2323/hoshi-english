@@ -3,7 +3,7 @@
    釣り人（angler.png 3ポーズ）・竿・糸・浮き・魚影・しぶき を canvas で 動かす。
    fishing.js の .fshsea の 中に canvas を 入れる。 絵が 読めないときは 前の 見た目（絵文字）のまま。 */
 (function(){
-const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF; /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
+const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長の わくで 上（空）と 下（海の底）を のばす 量 */ /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
 const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
   river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64}};
@@ -50,11 +50,12 @@ function set(st,o){if(!S)return;const t=now();o=o||{};
   else if(st==='fight'){S.st='fight'}
   else if(st==='reel'){S.kick=1;S.kdir=1;splash(lineX(),S.P.wl*H,4,.7)}
   else if(st==='pull'){S.kick=1;S.kdir=-1;S.shake=.6;splash(lineX(),S.P.wl*H,10,1.1)}
-  else if(st==='land'){S.st='land';S.t0=t;S.land=o.x;S.flash=.7;const f=S.fish||{x:S.P.tx*W,y:S.P.wl*H+30};S.lx=f.x;S.ly=S.P.wl*H;splash(S.lx,S.ly,22,1.6);ring(S.lx,3);
+  else if(st==='land'){S.st='land';S.t0=t;S.land=o.x;S.flash=.7;const f=S.fish||{x:tx(),y:S.P.wl*H+30};S.lx=f.x;S.ly=S.P.wl*H;splash(S.lx,S.ly,22,1.6);ring(S.lx,3);
     if(o.x&&o.x.id)img('assets/fish/'+o.x.id+'.png')}
   else if(st==='escape'){S.st='escape';S.t0=t;const f=S.fish;if(f){S.ex=f.x;S.ey=f.y}splash(lineX(),S.P.wl*H,8,1)}
   else if(st==='idle'){S.st='idle';S.fish=null;S.t0=t;S.tense=false;S.p=0}}
-const lineX=()=>S.fish?S.fish.x:S.bx||S.P.tx*W;
+const tx=()=>Math.min(S.P.tx*W,VW-70);
+const lineX=()=>S.fish?S.fish.x:S.bx||tx();
 function splash(x,y,n,k){for(let i=0;i<n;i++)S.parts.push({x:x+rnd(-6,6),y,vx:rnd(-60,60)*k,vy:rnd(-150,-60)*k,t:0,life:rnd(.5,.9)})}
 function ring(x,n){for(let i=0;i<n;i++)S.rings.push({x,t:-i*.18})}
 
@@ -62,18 +63,18 @@ function ring(x,n){for(let i=0;i<n;i++)S.rings.push({x,t:-i*.18})}
 function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=t;const P=s.P,WL=P.wl*H;
   x.save();x.translate(0,-CT);
   /* 上の 空: 絵の いちばん 上の 行を のばす */
-  if(ok(s.bg))x.drawImage(s.bg,0,0,W,2,0,0,W,OFF+2);else{x.fillStyle='#8fd0f0';x.fillRect(0,0,VW,OFF+2)}
-  x.translate(0,OFF);
+  if(ok(s.bg))x.drawImage(s.bg,0,0,W,2,0,0,W,ET+OFF+2);else{x.fillStyle='#8fd0f0';x.fillRect(0,0,VW,ET+OFF+2)}
+  x.translate(0,ET+OFF);
   if(s.shake>0){x.translate(rnd(-5,5)*s.shake,rnd(-3,3)*s.shake);s.shake=Math.max(0,s.shake-dt*2.6)}
-  if(ok(s.bg))x.drawImage(s.bg,0,0,W,H);else{x.fillStyle='#3b8fc4';x.fillRect(0,0,VW,H)}
+  if(ok(s.bg)){x.drawImage(s.bg,0,0,W,H);if(EB>0)x.drawImage(s.bg,0,H-2,W,2,0,H-1,W,EB+2)}else{x.fillStyle='#3b8fc4';x.fillRect(0,0,VW,H+EB)}
   /* 夜 */
-  if(s.night){x.fillStyle='rgba(10,16,48,.58)';x.fillRect(-10,-OFF-10,VW+20,H+OFF+20);
+  if(s.night){x.fillStyle='rgba(10,16,48,.58)';x.fillRect(-10,-ET-OFF-10,VW+20,CH+ET+OFF+40);
     x.fillStyle='#fff';s.stars.forEach(([a,b,ph])=>{x.globalAlpha=.4+.4*Math.sin(t/600+ph);x.fillRect(a|0,b|0,2,2)});x.globalAlpha=1}
   /* 水面の きらめき */
   x.fillStyle=s.night?'rgba(190,210,255,.35)':'rgba(255,255,255,.55)';
   for(let i=0;i<12;i++){const px=((i*53+t*.012*(i%2?1:-1))%(VW+60)+VW+60)%(VW+60)-30,w=8+(i*7%14);x.fillRect(px|0,(WL-2+(i%3)*3)|0,w,2)}
   /* 水の中の あわ */
-  if(Math.random()<dt*1.4)s.bubbles.push({x:rnd(.25,1)*VW,y:H-8,v:rnd(18,34),r:rnd(1.5,3.2)});
+  if(Math.random()<dt*1.4)s.bubbles.push({x:rnd(.25,1)*VW,y:H+EB-8,v:rnd(18,34),r:rnd(1.5,3.2)});
   x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.2;
   s.bubbles=s.bubbles.filter(b=>{b.y-=b.v*dt;b.x+=Math.sin(b.y/9)*.3;if(b.y<WL+4)return false;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.stroke();return true});
   /* まわりを 泳ぐ 魚影 */
@@ -105,7 +106,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   x.fillStyle='#d23c2c';x.fillRect(gx+Math.cos(ang)*12-2,gy+Math.sin(ang)*12-2,5,5);
 
   /* 糸・浮き */
-  const TX=P.tx*W;if(s.bx==null)s.bx=TX;
+  const TX=tx();if(s.bx==null)s.bx=TX;
   const lc=s.tense?(Math.sin(t/70)>0?'rgba(255,120,110,.95)':'rgba(255,255,255,.9)'):'rgba(255,255,255,.85)';
   x.strokeStyle=lc;x.lineWidth=1.4;
   let by=null,bx=null;
@@ -129,7 +130,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
     const len=SIZE[f.c]||60;
     if(s.st==='come'){const k=ease(Math.min(1,(t-f.t0)/f.dur));f.x=lerp(VW+len,TX+len*.35,k);f.y=lerp(H-24,WL+46+len*.12,k)+Math.sin(t/300)*3;f.dir=-1}
     else if(s.st==='bite'||s.st==='fight'){/* p で 近く・浅く。 あばれる */
-      const p=s.p,hx=lerp(Math.min(TX+60,VW-len*.6),P.fx*W+160,p),hy=lerp(H-34-len*.1,WL+20+len*.08,p);
+      const p=s.p,hx=lerp(Math.min(TX+60,VW-len*.6),P.fx*W+160,p),hy=lerp(WL+(H-WL)*.4,WL+20+len*.08,p); /* 下は 答えの ボタンで かくれるので 浅め */
       f.x=lerp(f.x,hx+Math.sin(t/260)*26+(s.kick>0?s.kdir*-30*s.kick:0),dt*3);f.y=lerp(f.y,hy+Math.sin(t/170)*10,dt*3);f.dir=Math.sin(t/260)>0?-1:1;
       if(Math.random()<dt*(s.tense?3:1.4))splash(f.x,WL,3,.6)}
     else if(s.st==='escape'){const k=(t-s.t0)/1000;f.x=s.ex+k*520;f.y=s.ey+k*40;f.dir=1;if(Math.random()<.4)s.bubbles.push({x:f.x-20,y:f.y,v:30,r:2})}
@@ -176,10 +177,10 @@ function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 �
   x.fillStyle='#222';x.fillRect(bx-.5,by-14,1.5,3)}
 
 /* 「なげる」を 絵の 中の 釣り人の 足もと（左）に おく ための 高さ（%） */
-const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((OFF-CT+P.fy*H+8)/CH*1000)/10};
+const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((ET+OFF-CT+P.fy*H+8)/CH*1000)/10};
 /* わくの 大きさに あわせて 見える はんいを かえる（横長なら 絵を 右まで 見せる・もっと 横長なら 下を けずる） */
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
-  let w,h;if(vw<=W){w=Math.max(480,vw);h=H+OFF;CT=0}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
+  let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
   VW=w;CH=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;S.x.imageSmoothingEnabled=false}}
 window.FSCENE={mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
 })();
