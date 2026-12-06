@@ -228,6 +228,18 @@ const FISH_LIST=[
   d:'The biggest shellfish in the world. It can live for 100 years.',dj:'世界で いちばん 大きな 貝。 100年 生きる ことも ある。',m:'giant は「巨人」。 中の 色が ネオンみたいに きれいなんだよ'},
  {id:'napoleon',ico:'🐟',en:'humphead wrasse',ja:'めがねもちのうお',sp:['cove'],c:'b',r:4,z:[100,180],t:'d',bt:'kira',w:.3,no:'まもられている 大きな 魚。 しゃしんだけ とって かえそう',p:0,
   d:'A huge, friendly fish with a bump on its head.',dj:'頭に こぶの ある とても 大きくて 人なつっこい 魚。',m:'hump は「こぶ」、 head は 頭。 ナポレオンの ぼうしに にてるから ナポレオンフィッシュとも よぶよ'},
+ /* ---------- 👑 ヌシ（第3弾。 c:'x'＝25問の 大勝負。 w:0 で ふつうは かからない。 nt=出る 条件 n夜 rain雨か夜 eve夕方 day昼 dawn雨か明け方）
+   その 釣り場で 6しゅるい 以上 つると 条件の 時間に「ヌシの けはい」。 1日 1回 いどめる。 にげられても えさ 1つだけ ---------- */
+ {id:'nushi_rock',ico:'👑',en:'Old Stonejaw',ja:'岩場の ヌシ「石あご」',sp:['rock'],c:'x',r:5,z:[90,120],nt:'n',w:0,hint:'岩場で 6しゅるい・夜',no:'魚拓を とって、 ヌシは 岩場へ かえそう',p:0,rw:1500,
+  d:'A giant striped beakfish. Its jaw can crack stones. It has ruled the rocks for fifty years.',dj:'巨大な いしだい。 あごで 石を わる。 50年 岩場を おさめてきた。',m:'jaw は「あご」。 Old は「年をとった」だけど、 名前の 前に つくと「なじみの・おなじみの」 って ひびきに なるよ'},
+ {id:'nushi_pier',ico:'👑',en:'Moonlight Swordfin',ja:'桟橋の ヌシ「月光の 太刀」',sp:['pier'],c:'x',r:5,z:[180,240],nt:'rain',w:0,hint:'桟橋で 6しゅるい・雨か夜',no:'魚拓を とって、 ヌシは 海へ かえそう',p:0,rw:1500,
+  d:'A huge cutlassfish that shines like the moon. Old anglers say it appears on rainy nights.',dj:'月の ように 光る 大きな たちうお。 雨の 夜に あらわれると 古い 釣り人は 言う。',m:'moonlight は「月の 光」。 fin は「ひれ」。 ひれが 刀みたいに 光るんだって'},
+ {id:'nushi_sand',ico:'👑',en:'The Sand King',ja:'砂浜の ヌシ「砂の 王」',sp:['sand'],c:'x',r:5,z:[110,150],nt:'eve',w:0,hint:'砂浜で 6しゅるい・夕方',no:'魚拓を とって、 王さまは 砂へ かえそう',p:0,rw:1500,
+  d:'A giant flounder as big as a door. It hides under the sand and watches the sunset.',dj:'ドアほどの 大きな ひらめ。 砂に かくれて 夕日を ながめている。',m:'king は 王さま。 the が つくと「あの ただ ひとりの」 って かんじに なるよ'},
+ {id:'nushi_river',ico:'👑',en:'Old Whiskers',ja:'河口の ヌシ「ひげじい」',sp:['river'],c:'x',r:5,z:[140,180],nt:'dawn',w:0,hint:'河口で 6しゅるい・雨か 明け方',no:'魚拓を とって、 ヌシは 川へ かえそう',p:0,rw:1500,
+  d:'A giant catfish with very long whiskers. People say it can feel the weather.',dj:'とても 長い ひげの 巨大な なまず。 天気を 感じとると 言われている。',m:'whiskers は ねこや なまずの「ひげ」。 人の あごひげは beard、 口ひげは mustache だよ'},
+ {id:'nushi_sea',ico:'👑',en:'Blue Thunder',ja:'沖の ヌシ「青い いかずち」',sp:['sea'],c:'x',r:5,z:[250,320],nt:'day',w:0,hint:'沖で 6しゅるい・昼',no:'魚拓を とって、 ヌシは 大海原へ かえそう',p:0,rw:2000,
+  d:'A giant bluefin tuna. When it swims, the sea sounds like thunder.',dj:'巨大な くろまぐろ。 泳ぐと 海が かみなりの ように なる。',m:'thunder は「かみなり」。 lightning は「いなずま（光）」、 thunder は「ゴロゴロ（音）」だよ'},
  /* ---------- どこでも（ハズレ） ---------- */
  {id:'puffer',ico:'🐡',en:'pufferfish',ja:'ふぐ',sp:['rock','pier','sand'],c:'s',r:1,z:[10,25],w:3,no:'どくが あるから 海に かえそう',p:0,
   d:'It puffs up like a ball when it is scared.',dj:'こわいと ボールの ように ふくらむ。'},

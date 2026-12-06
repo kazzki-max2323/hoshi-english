@@ -29,7 +29,7 @@
 /* 影 */
 .fshshadow{position:absolute;left:var(--x,190px);top:78px;width:0;height:0;border-radius:50%;background:rgba(5,20,40,.75);opacity:0;transition:opacity .8s,left .4s,width .8s,height .8s;filter:blur(1px)}
 .fshshadow.come{opacity:1;animation:fshSwim 2.2s ease-in-out infinite}
-.fshshadow.c-s{width:34px;height:13px}.fshshadow.c-m{width:58px;height:20px}.fshshadow.c-b{width:92px;height:30px}
+.fshshadow.c-s{width:34px;height:13px}.fshshadow.c-m{width:58px;height:20px}.fshshadow.c-b{width:92px;height:30px}.fshshadow.c-x{width:150px;height:46px;filter:drop-shadow(0 0 8px #ffd65a)}
 .fshshadow.come{left:calc(220px - var(--p,0)*70px)}
 .fshshadow.glow{background:radial-gradient(rgba(255,240,170,.9),rgba(255,210,90,.55) 55%,rgba(5,20,40,.4));box-shadow:0 0 14px 4px rgba(255,220,120,.55)}
 @keyframes fshSwim{0%,100%{transform:translateX(0) scaleX(1)}50%{transform:translateX(-10px) scaleX(.94)}}
@@ -140,3 +140,6 @@
 .fckplate .fpic{width:96px;height:96px;animation:fckBob 1.2s ease-in-out infinite}
 .fckico{position:absolute;right:4px;bottom:6px;font-size:2rem}
 @keyframes fckBob{50%{transform:translateY(-4px)}}
+
+#fshnushi{background:linear-gradient(#6b3fa0,#3d2370);color:#ffe28a;border:2px solid #ffd65a;animation:fshNushi 1.6s ease-in-out infinite}
+@keyframes fshNushi{50%{box-shadow:0 0 14px #ffd65a}}
