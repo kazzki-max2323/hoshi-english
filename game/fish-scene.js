@@ -3,7 +3,7 @@
    釣り人（angler.png 3ポーズ）・竿・糸・浮き・魚影・しぶき を canvas で 動かす。
    fishing.js の .fshsea の 中に canvas を 入れる。 絵が 読めないときは 前の 見た目（絵文字）のまま。 */
 (function(){
-const W=792,H=336,VW=600,OFF=40; /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
+const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF; /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
 const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
   river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64}};
@@ -27,11 +27,11 @@ function blob(x,cx,cy,len,dir,a,col){x.save();x.translate(cx,cy);x.scale(dir,1);
   x.beginPath();x.ellipse(0,0,len*.42,len*.17,0,0,Math.PI*2);x.fill();
   x.beginPath();x.moveTo(len*.36,0);x.lineTo(len*.56,-len*.15);x.lineTo(len*.56,len*.15);x.closePath();x.fill();x.restore()}
 
-function mount(sea,spot,night){
+function mount(sea,spot,night,ready){
   if(!sea)return;const bg=img('assets/fishspot/'+(SP[spot]?spot:'rock')+'.png');img('assets/fishspot/angler.png');
   let cv=sea.querySelector('canvas.fscv');
-  if(!cv){cv=document.createElement('canvas');cv.className='fscv';cv.width=VW;cv.height=H+OFF;sea.prepend(cv)}
-  const go=()=>{if(!cv.isConnected)return;sea.classList.add('fsc')};
+  if(!cv){cv=document.createElement('canvas');cv.className='fscv';cv.width=VW;cv.height=CH;sea.prepend(cv)}
+  const go=()=>{if(!cv.isConnected)return;sea.classList.add('fsc');if(ready)setTimeout(ready,0)};
   if(ok(bg))go();else{bg.onload=go}
   const P=SP[spot]||SP.rock;
   const amb=[];const ids=(typeof FISH_LIST!=='undefined'?FISH_LIST:[]).filter(f=>!f.junk&&f.c!=='x'&&(!f.sp||f.sp.includes(spot))).map(f=>f.id);
@@ -60,7 +60,7 @@ function ring(x,n){for(let i=0;i<n;i++)S.rings.push({x,t:-i*.18})}
 
 /* ---------------------------------------------------------------- 描く */
 function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=t;const P=s.P,WL=P.wl*H;
-  x.save();
+  x.save();x.translate(0,-CT);
   /* 上の 空: 絵の いちばん 上の 行を のばす */
   if(ok(s.bg))x.drawImage(s.bg,0,0,W,2,0,0,W,OFF+2);else{x.fillStyle='#8fd0f0';x.fillRect(0,0,VW,OFF+2)}
   x.translate(0,OFF);
@@ -168,7 +168,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
     x.font='900 64px "Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#5a1408';x.strokeText('HIT!',0,0);x.fillStyle='#ffd23c';x.fillText('HIT!',0,0);x.restore()}
   else s.hit=0;
   x.restore();
-  if(s.flash>0){x.fillStyle=`rgba(255,255,255,${s.flash*.6})`;x.fillRect(0,0,VW,H+OFF);s.flash=Math.max(0,s.flash-dt*4)}}
+  if(s.flash>0){x.fillStyle=`rgba(255,255,255,${s.flash*.6})`;x.fillRect(0,0,VW,CH);s.flash=Math.max(0,s.flash-dt*4)}}
 
 function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 夜は 光る */
   if(night){x.save();x.globalAlpha=.45+.2*Math.sin(t/300);x.fillStyle='#b8ff7a';x.beginPath();x.arc(bx,by-4,9,0,7);x.fill();x.restore()}
@@ -176,6 +176,10 @@ function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 �
   x.fillStyle='#222';x.fillRect(bx-.5,by-14,1.5,3)}
 
 /* 「なげる」を 絵の 中の 釣り人の 足もと（左）に おく ための 高さ（%） */
-const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((OFF+P.fy*H+8)/(H+OFF)*1000)/10};
-window.FSCENE={mount,set,castTop,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
+const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((OFF-CT+P.fy*H+8)/CH*1000)/10};
+/* わくの 大きさに あわせて 見える はんいを かえる（横長なら 絵を 右まで 見せる・もっと 横長なら 下を けずる） */
+function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
+  let w,h;if(vw<=W){w=Math.max(480,vw);h=H+OFF;CT=0}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
+  VW=w;CH=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;S.x.imageSmoothingEnabled=false}}
+window.FSCENE={mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
 })();
