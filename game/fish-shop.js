@@ -148,12 +148,13 @@ const GLOW=`<svg viewBox="0 0 64 60" aria-hidden="true"><defs><radialGradient id
 function hut(){let b=$('fspHut');const w=$('window');if(!w)return;
   if(!b){b=document.createElement('button');b.id='fspHut';b.setAttribute('aria-label','釣具屋');b.innerHTML=`<span class="fspBody">${HUT}</span><span class="fspGlow">${GLOW}</span>`;w.appendChild(b);
     b.onclick=e=>{e.stopPropagation();if(H.screen!=='home')return;try{SFX.shop?SFX.shop():sf('open')}catch(e){}open(()=>H.home())}}
-  /* 12/6 Gemini の 外の 絵（assets/fishshop/day・night.png 256x224）。 読めたら 入れかえ・夜は 灯りの 絵を 重ねる */
+  /* 12/6 Gemini の 外の 絵（assets/fishshop/day・night.png 256x261）。 読めたら 入れかえ・夜は 灯りの 絵を 重ねる */
   if(!b.dataset.art){b.dataset.art='1';const im=new Image();im.onload=()=>{b.classList.add('art');b.innerHTML='<span class="fspBody"><img src="assets/fishshop/day.png" alt=""></span><span class="fspGlow"><img src="assets/fishshop/night.png" alt=""></span>'};im.src='assets/fishshop/day.png'}
   let d;try{d=SCENE.dbg()}catch(e){return}
   /* リク(.11)と しおかぜ食堂(.4)の あいだ。 game.js sandSpots() にも 同じ 箱（はば 50k・高さ 50k*224/256） */
-  const k=d.k,wd=Math.round(50*k);b.style.width=wd+'px';
-  b.style.left=Math.round(d.WW*.265-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT+36*k-wd*224/256)+'px';
+  const k=d.k,wd=Math.round(54*k);b.style.width=wd+'px';
+  /* 12/6 新しい 絵 256x261（水色の 板壁・赤い 屋根・木の 魚の 看板）。 足もとは 前と 同じ 線 */
+  b.style.left=Math.round(d.WW*.265-wd/2)+'px';b.style.top=Math.round(d.shore-d.WT+36*k-wd*261/256)+'px';
   const dk=Math.max(0,Math.min(1,d.dark||0));b.style.setProperty('--dk',dk.toFixed(2));
   b.classList.toggle('off',H.screen!=='home')}
 setTimeout(hut,660);addEventListener('resize',()=>setTimeout(hut,200));setInterval(hut,2500);

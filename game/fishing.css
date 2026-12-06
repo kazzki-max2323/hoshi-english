@@ -193,3 +193,14 @@
 .fshsea.fsc>span,.fshsea.fsc::before,.fshsea.fsc::after{display:none!important}
 .fshsea .fscv{display:none}
 .fshsea.fsc .fscv{display:block;width:100%;height:100%;image-rendering:pixelated}
+/* 「なげる」は 絵の 中の 左（釣り人の 足もと） */
+.pnl .fshsea button.fshin{position:absolute;left:2.5%;z-index:3;width:auto;min-width:0;margin:0;padding:7px 16px 8px;font-size:1rem;font-weight:800;line-height:1.15;border-radius:999px;color:#fff!important;text-shadow:none;
+  background:linear-gradient(#ffb44a,#f0761c)!important;border:2px solid #fff!important;box-shadow:0 3px 0 #a3480a,0 4px 10px #0006;animation:fshInPulse 1.6s ease-in-out infinite}
+.pnl .fshsea button.fshin small{display:block;font-size:.66rem;font-weight:700;opacity:.95}
+.pnl .fshsea button.fshin:active{transform:translateY(2px);box-shadow:0 1px 0 #a3480a}
+@keyframes fshInPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* 岩場の 目じるし（ドット絵 assets/fishshop/mark.png） */
+#fshSpot.art img{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#fshSpot.art{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#fshSpot.art.has{animation:fshMarkBob 2.6s ease-in-out infinite}
+@keyframes fshMarkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
