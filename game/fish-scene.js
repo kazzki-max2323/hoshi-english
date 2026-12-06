@@ -6,7 +6,8 @@
 const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長の わくで 上（空）と 下（海の底）を のばす 量 */ /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
 const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
-  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64}};
+  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64},
+  stream:{wl:.555,fx:.1,fy:.31,tx:.62},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.8;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
@@ -37,7 +38,7 @@ function mount(sea,spot,night,ready){
   const amb=[];const ids=(typeof FISH_LIST!=='undefined'?FISH_LIST:[]).filter(f=>!f.junk&&f.c!=='x'&&(!f.sp||f.sp.includes(spot))).map(f=>f.id);
   for(let i=0;i<3;i++)amb.push({id:ids[Math.floor(Math.random()*ids.length)]||'',x:rnd(.3,1)*VW,y:rnd(P.wl*H+40,H-30),v:rnd(10,22)*(Math.random()<.5?-1:1),len:rnd(26,44),ph:Math.random()*6});
   if(S&&S.raf)cancelAnimationFrame(S.raf);
-  S={cv,x:cv.getContext('2d'),sea,spot,P,night:!!night,bg,st:'idle',t0:now(),p:0,tense:false,amb,parts:[],rings:[],fish:null,
+  S={cv,x:cv.getContext('2d'),sea,spot,P,night:!!night||!!P.dark,bg,st:'idle',t0:now(),p:0,tense:false,amb,parts:[],rings:[],fish:null,
     fx:0,fy:0,shake:0,flash:0,hit:0,kick:0,bubbles:[],last:now(),stars:Array.from({length:22},()=>[Math.random()*VW,Math.random()*P.wl*H*.8-OFF,Math.random()*6])};
   S.x.imageSmoothingEnabled=false;
   const loop=()=>{if(!S||S.cv!==cv)return;if(!cv.isConnected){S=null;return}S.raf=requestAnimationFrame(loop);draw()};loop()}
@@ -68,7 +69,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   if(s.shake>0){x.translate(rnd(-5,5)*s.shake,rnd(-3,3)*s.shake);s.shake=Math.max(0,s.shake-dt*2.6)}
   if(ok(s.bg)){x.drawImage(s.bg,0,0,W,H);if(EB>0)x.drawImage(s.bg,0,H-2,W,2,0,H-1,W,EB+2)}else{x.fillStyle='#3b8fc4';x.fillRect(0,0,VW,H+EB)}
   /* 夜 */
-  if(s.night){x.fillStyle='rgba(10,16,48,.58)';x.fillRect(-10,-ET-OFF-10,VW+20,CH+ET+OFF+40);
+  if(s.night&&!P.dark){x.fillStyle='rgba(10,16,48,.58)';x.fillRect(-10,-ET-OFF-10,VW+20,CH+ET+OFF+40);
     x.fillStyle='#fff';s.stars.forEach(([a,b,ph])=>{x.globalAlpha=.4+.4*Math.sin(t/600+ph);x.fillRect(a|0,b|0,2,2)});x.globalAlpha=1}
   /* 水面の きらめき */
   x.fillStyle=s.night?'rgba(190,210,255,.35)':'rgba(255,255,255,.55)';
