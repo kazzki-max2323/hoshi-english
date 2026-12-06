@@ -8,16 +8,19 @@
 
 const HOUSE_LV=[
  {n:'売り地',ico:'🪧',p:0},
- {n:'小さな 小屋',ico:'🛖',p:2000,en:'a little hut',d:'ベッドと 本だなが おける 小さな 家'},
- {n:'テラスつきの 家',ico:'🏡',p:6000,en:'a house with a deck',d:'へやが 広く なって ペットと 窓べの かざりが おける'},
- {n:'2かいだての 家',ico:'🏠',p:15000,en:'a two-story house',d:'屋根うら べやで 星を 見る 道具が おける'}];
+ {n:'小さな 小屋',ico:'🛖',p:2000,bk:50,en:'a little hut',d:'ベッドと 本だなが おける 小さな 家'},
+ {n:'テラスつきの 家',ico:'🏡',p:6000,bk:100,en:'a house with a deck',d:'へやが 広く なって ペットと 窓べの かざり・🐠水そうが おける'},
+ {n:'2かいだての 家',ico:'🏠',p:15000,bk:200,en:'a two-story house',d:'屋根うら べやと 🎣釣り道具かけ。 ミナ先生や ミオが 1日 2回 来られる'},
+ {n:'海の 見える 家',ico:'🌅',p:0,bk:400,en:'a house with an ocean view',d:'大きな 窓と バルコニー。 ⛏️鉱石の かざりだなが おける'}];
+/* 12/6 家は コインでなく 📖カードブックに 集めた カードの 数（bk）で 建てる・広げる。 p は 古い 値段（つかわない） */
 
 const HOUSE_SLOTS={
  pic:[23,22,.11,2,1],clock:[79,18,.075,2,1],bed:[17,62,.21,3,1],shelf:[85,52,.16,3,1],table:[52,70,.12,4,1],chair:[36,74,.1,4,1],
  lamp:[69,60,.1,3,1],plant:[7,80,.11,5,1],music:[91,81,.1,5,1],
  pet:[30,88,.09,6,2],sill:[50,33,.06,2,2],
+ tank:[66,84,.12,5,2],rod:[95,30,.1,2,3],ore:[80,42,.085,2,4],
  loft:[12,22,.1,2,3]};
-const HOUSE_SLOT_N={wall:'かべがみ',floor:'ゆか',rug:'ラグ',pic:'かべの かざり',clock:'時計',bed:'ベッド・ソファ',shelf:'たな',table:'つくえの 上',chair:'いす',lamp:'あかり',plant:'植物',music:'楽器・音楽',pet:'ペット',sill:'窓べ',loft:'屋根うら'};
+const HOUSE_SLOT_N={tank:'水そう',rod:'釣り道具',ore:'鉱石の かざり',wall:'かべがみ',floor:'ゆか',rug:'ラグ',pic:'かべの かざり',clock:'時計',bed:'ベッド・ソファ',shelf:'たな',table:'つくえの 上',chair:'いす',lamp:'あかり',plant:'植物',music:'楽器・音楽',pet:'ペット',sill:'窓べ',loft:'屋根うら'};
 
 const HOUSE_ITEMS=[
  /* かべがみ・ゆか・ラグ */
@@ -71,6 +74,10 @@ const HOUSE_ITEMS=[
  {id:'l_ship',slot:'loft',ico:'⛵',n:'船の もけい',en:'a model ship',p:1800,ph:["I built this model ship myself.","この 船の もけいは 自分で 作った。"]},
  {id:'l_planet',slot:'loft',ico:'🪐',n:'わくせいの もけい',en:'a model of the planets',p:2000,ph:["There are eight planets in our solar system.","太陽系には わくせいが 8つ ある。"]},
  /* 遊びに 来た 人が くれる（はじめての 日だけ） */
+ /* 家が 大きく なると もらえる かざり（gift:'house'・買えない） */
+ {id:'d_tank',slot:'tank',ico:'🐠',n:'小さな 水そう',en:'a fish tank',p:0,gift:'house',hl:2,ph:["The fish are swimming in the tank.","水そうで 魚が およいでいる。"]},
+ {id:'d_rod',slot:'rod',ico:'🎣',n:'釣りざおかけ',en:'a fishing rod rack',p:0,gift:'house',hl:3,ph:["I go fishing every morning.","毎朝 釣りに 行きます。"]},
+ {id:'d_ore',slot:'ore',ico:'💎',n:'鉱石の かざりだな',en:'a crystal display',p:0,gift:'house',hl:4,ph:["I found these crystals in the mine.","この 水晶は 鉱山で 見つけた。"]},
  {id:'g_mina',slot:'shelf',ico:'📗',n:'ミナ先生の 本',en:'Mina-sensei\'s favorite book',p:0,gift:'mina',ph:["This book changed my life.","この 本が わたしの 人生を かえた。"]},
  {id:'g_mio',slot:'plant',ico:'🌵',n:'ミオの サボテン',en:'Mio\'s cactus',p:0,gift:'mio',ph:["Cactuses don't need much water.","サボテンは 水が あまり いらない。"]}];
 

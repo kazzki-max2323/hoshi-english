@@ -35,7 +35,7 @@ const btn=()=>canJoin()?`<button id="fspt" class="big ftkb">🏆 釣り大会に
   `<button id="fspt" ${isDay()?'':'disabled'}>🏆 釣り大会 <small>${isDay()?'きょうは 出たよ':`つぎは ${daysTo()}日 あと`}</small></button>`;
 function bind(){const b=$('fspt');if(b)b.onclick=()=>{if(!canJoin())return;sf('tap');entry()}}
 
-function entry(){const S=FISH_SPOTS.filter(s=>!s.boat&&(!s.need||(F().rec().n||0)>=s.need));
+function entry(){const S=FISH_SPOTS.filter(s=>!s.boat&&F().spotOpen(s.id));
   H.show('fshop',`<section class="pnl fsp">
     <div class="qtop"><button class="x" id="ftx" aria-label="もどる">←</button><b>🏆 浜辺の 釣り大会</b><span class="qn"></span></div>
     ${genBox("Welcome to the Beach Fishing Contest! Five casts. The longest total wins!","浜辺の 釣り大会へ ようこそ！ なげるのは 5回。 長さの 合計が いちばんの 人が 優勝だ！")}

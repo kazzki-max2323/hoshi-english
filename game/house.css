@@ -50,3 +50,9 @@
 .hson{font-style:normal;font-size:.72rem;color:#9ff0c0}
 .hswd .rn small{line-height:1.4}
 @media (prefers-reduced-motion:reduce){.hsroom .hsit.hop,.hsbig svg{animation:none}}
+
+/* 12/6 家は 📖カードブックの まい数で */
+.hsup.hsbk{background:linear-gradient(#8a8fa8,#5c6178)!important;border-color:#c8cce0!important}
+.hsup i.hsbki{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}.hsup i.hsbki small{font-size:.62rem;color:#fff;opacity:.85}
+.hsroom.lv4 .hswin{left:30%;width:40%;height:27%}
+.hsroom.lv4 .hswin::before{content:'';position:absolute;left:25%;top:0;bottom:0;width:3px;background:#fff;box-shadow:calc(var(--rw,300px)*.2) 0 0 #fff;z-index:1}

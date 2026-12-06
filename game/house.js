@@ -18,6 +18,14 @@ const HS=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}').hous
   return {lv:0,own:{w_white:1,fl_wood:1},put:{wall:'w_white',floor:'fl_wood'},vis:{},seen:{},n:0}})();
 _saveHooks.push(()=>{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');s.house=HS;localStorage.setItem(SAVE_KEY,JSON.stringify(s))});
 const built=()=>HS.lv>=1;
+/* 12/6 家は 📖カードブックの まい数で 建てる・広げる */
+const bkN=()=>{try{return CBOOK.stat()[0]||0}catch(e){return 0}};
+const canUp=nx=>!!nx&&bkN()>=nx.bk;
+const deco=()=>{let ch=0;IT.filter(i=>i.gift==='house'&&HS.lv>=i.hl).forEach(i=>{if(!HS.own[i.id]){HS.own[i.id]=1;ch=1;if(!HS.put[i.slot])HS.put[i.slot]=i.id}});if(ch)save();return ch};
+const visMax=()=>HS.lv>=3?2:1;
+const visLeft=w=>{const v=(HS.vc||{})[w];return visMax()-(v&&v.d===today()?v.n:0)};
+const visUse=w=>{HS.vc=HS.vc||{};const v=HS.vc[w];HS.vc[w]={d:today(),n:(v&&v.d===today()?v.n:0)+1};HS.vis[w]=today()};
+setTimeout(()=>{try{deco()}catch(e){}},500);
 const slotLv=s=>s==='wall'||s==='floor'||s==='rug'?1:(HOUSE_SLOTS[s]||[0,0,0,0,1])[4];
 const putOf=s=>HS.put[s]?item(HS.put[s]):null;
 const ownN=()=>Object.keys(HS.own).filter(id=>item(id)&&item(id).p>0||item(id)&&item(id).gift).length;
@@ -63,11 +71,24 @@ const ART=[
  <rect x="44" y="40" width="9" height="8" rx="1" ${WINF}/><rect x="43" y="39" width="11" height="10" rx="1.4" fill="none" stroke="#24603a" stroke-width="1.1"/>
  <rect x="29" y="41" width="10" height="13" rx="1" fill="#24603a"/><circle cx="37" cy="48" r=".9" fill="#ffd27a"/>
  <rect x="4" y="54" width="64" height="4" fill="#b08458"/><g stroke="#8a6040" stroke-width="1"><line x1="4" y1="49" x2="68" y2="49"/>${[4,10,16,56,62,68].map(x=>`<line x1="${x}" y1="49" x2="${x}" y2="54"/>`).join('')}</g>
- <circle cx="62" cy="46" r="3" fill="#4fae5a"/><rect x="60.4" y="47" width="3.2" height="2.6" fill="#c46a3a"/></svg>`];
+ <circle cx="62" cy="46" r="3" fill="#4fae5a"/><rect x="60.4" y="47" width="3.2" height="2.6" fill="#c46a3a"/></svg>`,
+/* 4 海の 見える 家: 大きな ガラス窓と バルコニー */
+`<svg viewBox="0 0 72 64" aria-hidden="true"><ellipse cx="36" cy="60" rx="34" ry="3" fill="#0003"/>
+ <line x1="52" y1="0.6" x2="52" y2="8" stroke="#555" stroke-width=".8"/><path d="M52 1 L58 2.6 L52 4.2Z" fill="#4fb3e8"/>
+ <path d="M6 22 L36 7 L66 22 Z" fill="#2f6f9a"/><path d="M6 22 L36 7 L66 22" fill="none" stroke="#1d4a6a" stroke-width="1.3"/>
+ <rect x="10" y="21" width="52" height="15" fill="#fbf6ea"/>
+ <rect x="14" y="23.5" width="44" height="10" rx="1" ${WINF}/><g stroke="#1d4a6a" stroke-width=".9"><rect x="14" y="23.5" width="44" height="10" rx="1" fill="none"/><line x1="25" y1="23.5" x2="25" y2="33.5"/><line x1="36" y1="23.5" x2="36" y2="33.5"/><line x1="47" y1="23.5" x2="47" y2="33.5"/></g>
+ <rect x="7" y="35" width="58" height="2.4" fill="#b08458"/><g stroke="#fff" stroke-width=".9">${[9,14,19,24,29,34,39,44,49,54,59,63].map(x=>`<line x1="${x}" y1="31" x2="${x}" y2="35"/>`).join('')}<line x1="7" y1="31" x2="65" y2="31"/></g>
+ <rect x="10" y="37" width="52" height="17" fill="#f4eee0"/>
+ <rect x="14" y="40" width="12" height="9" rx="1" ${WINF}/><rect x="13" y="39" width="14" height="11" rx="1.4" fill="none" stroke="#1d4a6a" stroke-width="1.1"/>
+ <rect x="46" y="40" width="12" height="9" rx="1" ${WINF}/><rect x="45" y="39" width="14" height="11" rx="1.4" fill="none" stroke="#1d4a6a" stroke-width="1.1"/>
+ <rect x="31" y="41" width="10" height="13" rx="1" fill="#1d4a6a"/><circle cx="39" cy="48" r=".9" fill="#ffd27a"/>
+ <rect x="2" y="54" width="68" height="4" fill="#b08458"/>
+ <circle cx="66" cy="50" r="3.2" fill="#4fae5a"/><rect x="64.4" y="51" width="3.2" height="3" fill="#c46a3a"/><circle cx="6" cy="50.6" r="2.6" fill="#ffb84a"/><rect x="4.6" y="51.4" width="2.8" height="2.6" fill="#c46a3a"/></svg>`];
 const GLOW=`<svg viewBox="0 0 72 64" aria-hidden="true"><defs><radialGradient id="hsg"><stop offset="0" stop-color="rgba(255,200,120,.7)"/><stop offset="1" stop-color="rgba(255,200,120,0)"/></radialGradient></defs>
  <ellipse cx="36" cy="60" rx="30" ry="4" fill="url(#hsg)" opacity=".4"/><ellipse cx="36" cy="40" rx="24" ry="16" fill="url(#hsg)" opacity=".55"/></svg>`;
 /* 浜辺の 左の 手前（リクの 下・たき火の 左）。 game.js sandSpots() と いっしょに なおす */
-const BOX=d=>{const k=d.k,w=Math.round((HS.lv>=2?60:HS.lv===1?52:40)*k);return {w,x:Math.round(d.WW*.22-w/2),y:Math.round(d.shore-d.WT+96*k-w*60/72)}};
+const BOX=d=>{const k=d.k,w=Math.round((HS.lv>=4?66:HS.lv>=2?60:HS.lv===1?52:40)*k);return {w,x:Math.round(d.WW*.22-w/2),y:Math.round(d.shore-d.WT+96*k-w*60/72)}};
 function hut(){let b=$('hsHut');const w=$('window');if(!w)return;
   if(!b){b=document.createElement('button');b.id='hsHut';w.appendChild(b);
     b.onclick=e=>{e.stopPropagation();if(H.screen!=='home')return;sf('step');open()}}
@@ -105,20 +126,20 @@ function bindRoom(){fitRoom();const bub=$('hsbub');
 
 /* ================================================================ 家の 画面 */
 function open(){if(!built())return lot();
-  const L=HOUSE_LV[HS.lv],nx=HOUSE_LV[HS.lv+1],mOk=mioOk(),vm=HS.vis.mina!==today(),vo=mOk&&HS.vis.mio!==today();
-  const mk=!ownN()?'hs_empty':vm||vo?'hs_invite':nx&&ST.coins>=nx.p?'hs_grow':'hs_room';
+  const L=HOUSE_LV[HS.lv],nx=HOUSE_LV[HS.lv+1],mOk=mioOk(),vm=visLeft('mina')>0,vo=mOk&&visLeft('mio')>0;deco();
+  const mk=canUp(nx)?'hs_grow':!ownN()?'hs_empty':vm||vo?'hs_invite':nx&&Math.random()<.4?'hs_next':'hs_room';
   H.show('house',`<section class="pnl hs">
     ${top(`${L.ico} わたしの 家`,'hsx')}
     ${roomHtml()}
     <p class="hstip">家具を タップすると 英語の 名前が きけるよ</p>
     <div class="hsmenu">
       <button id="hscat"><span>🛋️</span><b>家具カタログ</b></button>
-      <button id="hsmina" ${vm?'':'disabled'}><span class="hsf">${MINA.face('m','smile')}</span><b>ミナ先生を まねく<small>${vm?'1日 1回':'また あした'}</small></b></button>
-      ${mOk?`<button id="hsmio" ${vo?'':'disabled'}><span class="hsf">${MIO.face('smile','')}</span><b>ミオを まねく<small>${vo?'1日 1回':'また あした'}</small></b></button>`:''}
+      <button id="hsmina" ${vm?'':'disabled'}><span class="hsf">${MINA.face('m','smile')}</span><b>ミナ先生を まねく<small>${vm?`きょう あと ${visLeft('mina')}回`:'また あした'}</small></b></button>
+      ${mOk?`<button id="hsmio" ${vo?'':'disabled'}><span class="hsf">${MIO.face('smile','')}</span><b>ミオを まねく<small>${vo?`きょう あと ${visLeft('mio')}回`:'また あした'}</small></b></button>`:''}
       <button id="hsword"><span>📒</span><b>家の 英語<small>${ownN()}こ</small></b></button>
     </div>
-    ${nx?`<button id="hsup" class="hsup"><span>🔨</span><b>${nx.ico} ${esc(nx.n)}に する<small>${esc(nx.d)}</small></b><i>🪙${nx.p.toLocaleString()}</i></button>`:''}
-    ${minaBox(mk,{n:L.n,nx:nx?nx.n:''})}
+    ${nx?upBtn(nx,'hsup',`${nx.ico} ${esc(nx.n)}に する`):''}
+    ${minaBox(mk,{n:L.n,nx:nx?nx.n:'',bk:nx?nx.bk:0,r:nx?Math.max(0,nx.bk-bkN()):0})}
   </section>`);
   bindRoom();
   $('hsx').onclick=()=>{sf('back');H.home()};
@@ -129,19 +150,22 @@ function open(){if(!built())return lot();
   const up=$('hsup');if(up)up.onclick=()=>{sf('step');grow()}}
 
 /* ---------- 売り地 → 建てる ---------- */
+function upBtn(nx,id,t){const n=bkN(),ok=n>=nx.bk;
+  return `<button id="${id}" class="hsup ${ok?'':'hsbk'}"><span>${ok?'🔨':'📖'}</span><b>${t}<small>${esc(nx.d)}</small></b><i class="hsbki">📖${Math.min(n,nx.bk)}<small>/${nx.bk}まい</small></i></button>`}
 function lot(){const L=HOUSE_LV[1];
   H.show('house',`<section class="pnl hs">
     ${top('🪧 浜辺の 売り地','hsx')}
     <div class="hslot">${ART[0]}<p><b>FOR SALE</b><small>海が 見える 小さな 土地</small></p></div>
     <p class="hsen">"This land is for sale. Build your own little house by the sea!"<small>「この 土地 売ります。 海の そばに 自分の 小さな 家を 建てよう！」</small></p>
-    <button id="hsbuild" class="hsup"><span>🔨</span><b>${L.ico} ${esc(L.n)}を 建てる<small>${esc(L.d)}・ミナ先生や ミオが 遊びに 来る</small></b><i>🪙${L.p.toLocaleString()}</i></button>
-    ${minaBox(ST.coins>=L.p?'hs_lotOk':'hs_lot',{p:L.p.toLocaleString(),r:Math.max(0,L.p-ST.coins).toLocaleString()})}
+    ${upBtn(L,'hsbuild',`${L.ico} ${esc(L.n)}を 建てる`)}
+    <p class="hstip">📖 カードショップの カードブックに カードを 集めると、 家が 建つ・大きく なるよ</p>
+    ${minaBox(canUp(L)?'hs_lotOk':'hs_lot',{p:L.bk,r:Math.max(0,L.bk-bkN())})}
   </section>`);
   $('hsx').onclick=()=>{sf('back');H.home()};
   $('hsbuild').onclick=()=>grow()}
 function grow(){const nx=HOUSE_LV[HS.lv+1];if(!nx)return;
-  if(ST.coins<nx.p){sf('no');H.toast(`🪙 コインが たりないよ <small>${esc(nx.n)}は ${nx.p.toLocaleString()}まい（あと ${(nx.p-ST.coins).toLocaleString()}まい）</small>`,3000);return}
-  H.addCoins(-nx.p);HS.lv++;save();hut();
+  if(!canUp(nx)){sf('no');H.toast(`📖 カードが あと ${nx.bk-bkN()}まい <small>カードブックに ${nx.bk}まい 集まると ${esc(nx.n)}に できるよ</small>`,3200);return}
+  HS.lv++;save();deco();hut();const dg=IT.find(i=>i.gift==='house'&&i.hl===HS.lv);
   try{RECENT.add('house',{kind:'build',lv:HS.lv,ja:nx.n,ico:nx.ico})}catch(e){}
   try{SFX.fanfare(2)}catch(e){sf('done')}
   try{[0,400,800].forEach(t=>setTimeout(()=>FX.firework(innerWidth*(.25+Math.random()*.5),innerHeight*.3),t))}catch(e){}
@@ -149,7 +173,7 @@ function grow(){const nx=HOUSE_LV[HS.lv+1];if(!nx)return;
     ${top(`${nx.ico} ${esc(nx.n)}`,'hsx')}
     <div class="hsbig">${ART[HS.lv]}</div>
     <p class="hsen">"${esc(HS.lv===1?'Welcome home!':'Your house got bigger!')}"<small>${HS.lv===1?'「おかえりなさい！」 自分の 家が できた！':'家が 大きく なった！'}</small></p>
-    <p class="kpay">🔨 ${esc(nx.n)}（${esc(nx.en)}）が できた！</p>
+    <p class="kpay">🔨 ${esc(nx.n)}（${esc(nx.en)}）が できた！</p>${dg?`<p class="kpay">${dg.ico} <b>${esc(dg.n)}</b>（${esc(dg.en)}）も へやに ついたよ</p>`:''}${HS.lv===3?'<p class="note">🔔 ミナ先生と ミオが 1日 2回 遊びに 来られるように なった</p>':''}
     ${minaBox('hs_built'+HS.lv,{n:nx.n})}
     <div class="row"><button id="hsin">🚪 中に 入る</button></div></section>`);
   say(HS.lv===1?'Welcome home!':'Your house got bigger!');
@@ -219,7 +243,7 @@ function conv(w,src){const r=romOf(w),nodes={};
     nodes.k={m:[f(t[0]),f(t[1])],ex:w==='mina'?'happy':'laugh',nt:[[look.en,`${look.n}。 ${look.ph[0]}（${look.ph[1]}）`]],o:[["Thank you!","ありがとう！",'a',1],["I just got it.","買った ばかり なんだ。",'a',1]]}}
   return {id:src.id,ico:src.ico,t:src.t,who:w==='mina'?'mina':'house',nodes,okL:'へやに もどる',
     fin:(n,k,newEnd,pts)=>visitEnd(w,src,n,newEnd,pts),bind:box=>{const a=box.querySelector('#mcagain');if(a)a.remove()}}}
-function visit(w){const src=visitTalk(w);if(!src)return;HS.vis[w]=today();save();
+function visit(w){const src=visitTalk(w);if(!src)return;visUse(w);save();
   try{MIOC.play(conv(w,src),open)}catch(e){open()}}
 function visitEnd(w,src,n,newEnd,pts){HS.seen[src.id]=(HS.seen[src.id]||0)+1;let got='';
   if(src.first){const g=IT.find(i=>i.gift===w);if(g&&!HS.own[g.id]){HS.own[g.id]=1;if(!HS.put[g.slot])HS.put[g.slot]=g.id;got=`<p class="kpay">${g.ico} <b>${esc(g.n)}</b>を もらった！<small>${esc(g.en)}・${HS.put[g.slot]===g.id?'へやに おいたよ':'🛋️ カタログで おけるよ'}</small></p>`}}
@@ -229,14 +253,16 @@ function visitEnd(w,src,n,newEnd,pts){HS.seen[src.id]=(HS.seen[src.id]||0)+1;let
 
 /* ================================================================ ミナ先生の セリフ */
 Object.assign(MINA_LINES,{
- hs_lot:[['smile','浜辺の 売り地… 自分の 家を 建てられるんだって。 {p}まい あれば 小屋が できるよ（あと {r}まい）'],['think','「for sale」は 「売り物」って いみ。 コインを ためて、 海の 見える 家に 住んでみない？']],
- hs_lotOk:[['wow','{p}まい、 たまってるね！ 自分の 家、 建てちゃう？ 遊びに 行っても いい？'],['happy','海の そばの 家… すてき！ できたら いちばんに まねいてね']],
+ hs_lot:[['smile','浜辺の 売り地… 📖カードブックに カードを {p}まい 集めると 小屋が 建つんだって（あと {r}まい）'],['think','「for sale」は 「売り物」って いみ。 カードを 集めて、 海の 見える 家に 住んでみない？']],
+ hs_lotOk:[['wow','カードが {p}まい 集まったね！ 自分の 家、 建てちゃう？ 遊びに 行っても いい？'],['happy','覚えた ことばが 家に なるなんて すてき！ できたら いちばんに 遊びに 行くね']],
  hs_built1:[['wow','おめでとう！ 「Welcome home!」は 「おかえり」。 これから 毎日 言えるね'],['happy','自分の 家！ 家具を おいて、 英語の 名前も おぼえよう']],
  hs_built2:[['wow','テラスつきの 家！ 「deck」は 家の そとの 木の ゆかの ことだよ'],['happy','広く なったね！ ペットも かえるよ。 「pet」は 英語でも ペット']],
  hs_built3:[['wow','2かいだて！ 「two-story house」。 story は 「お話」の ほかに 「〜階」の いみも あるの'],['love','屋根うら べや… 「attic」って いうの。 星を 見る 道具を おいたら すてきだよ']],
  hs_empty:[['smile','まだ へやが からっぽ だね。 🛋️ 家具カタログで 「a bed」から はじめよう'],['think','家具の 英語は 毎日 つかうよ。 bed・chair・lamp… 1つずつ ふやそう']],
  hs_invite:[['happy','だれか まねいて みたら？ 「Come in!」 「Make yourself at home.」が つかえるよ'],['smile','わたしも 遊びに 行っていい？ 🔔 で よんでね']],
- hs_grow:[['wow','コインが たまったね。 「{nx}」に できるよ！'],['think','家を 広げると おける 物が ふえるよ']],
+ hs_built4:[['wow','海の 見える 家！ 「ocean view」は 「海の ながめ」。 大きな 窓から 海が 見えるね'],['love','400まいも カードを 集めたんだね… この 窓から いっしょに 夕日を 見たいな']],
+ hs_next:[['smile','つぎは 「{nx}」。 カードブックに あと {r}まいで 広げられるよ'],['think','鉱山で 原石を ほって、 カードを 仕上げると ブックに たまるよ']],
+ hs_grow:[['wow','カードブックが {bk}まいに なったね。 「{nx}」に できるよ！'],['happy','ことばが たまると 家も 大きく なるの。 🔨 で 広げよう']],
  hs_room:[['smile','いい へや。 家具を タップして 英語の 名前を きいてみて'],['happy','「{n}」、 いごこち よさそう。 へやの 英語、 いくつ 言える？'],['think','「There is a bed in my room.」… へやを 英語で せつめい してみよう']],
  hs_buy:[['happy','{n}！ 英語では 「{en}」。 声に 出して 言ってみて'],['smile','「{en}」が へやに ふえたね。 例文も おぼえちゃおう'],['wow','すてきな {n}！ 物の 名前は a / an を つけて おぼえると いいよ']],
  hs_wall:[['happy','へやの ふんいきが かわったね！ 「wallpaper」は かべがみ、 「floor」は ゆか'],['smile','{n}、 にあってる。 色の 英語も いっしょに おぼえよう']],
@@ -247,17 +273,19 @@ Object.assign(MINA_LINES,{
  r_house:[['smile','さっき 家に {n}を おいたんだね。 英語で なんて 言うか おぼえてる？'],['happy','家づくり、 楽しそう！ {n}、 いいね']],
  r_houseBuild:[['wow','家が 「{n}」に なったね！ こんど 遊びに 行かせてね'],['happy','「{n}」！ 自分の 家が あるって いいね']],
  r_houseVisit:[['smile','さっき {w}が 家に 来たんだね。 「Make yourself at home.」 言えた？'],['happy','おきゃくさんを むかえるって、 英語の いい 練習だよね']],
- x_houseLot:[['smile','浜辺の 左の 「FOR SALE」の 看板、 見た？ コインで 自分の 家が 建てられるよ'],['think','コインが {c}まい あるね。 浜辺の 売り地に 家を 建てる のは どう？']],
+ x_houseLot:[['smile','カードブックが {c}まい！ {n}まいで 浜辺の 売り地に 家が 建つよ'],['think','浜辺の 左の 「FOR SALE」の 看板、 見た？ カードを 集めると 自分の 家が 建てられるの']],
+ x_houseGrow:[['wow','カードブックが {bk}まい たまったよ！ 家を 「{nx}」に できるね'],['happy','家を 広げられるよ。 🏠 へ 行ってみて']],
  x_houseRoom:[['smile','あなたの 家の {n}、 英語で 言える？ 「{en}」だよ'],['happy','家具が {c}こ に なったね。 へやの 英語 マスターだ']],
  x_houseVisit:[['smile','きょうは まだ 家に だれも 来てないね。 わたしを まねいても いいよ？'],['happy','家に ミオさんを まねいて みたら？ 英語で おもてなし しよう']]
 });
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
- ['x_houseLot',2,F=>!built()&&F.coins>=1500?{c:F.coins.toLocaleString()}:null,()=>['🪧 売り地を 見る',()=>open()]],
+ ['x_houseLot',2,()=>!built()&&bkN()>=35?{c:bkN(),n:HOUSE_LV[1].bk}:null,()=>['🪧 売り地を 見る',()=>open()]],
  ['x_houseRoom',1,()=>{const L=IT.filter(i=>HS.own[i.id]&&i.p>0);return built()&&L.length?(i=>({n:i.n,en:i.en,c:L.length}))(pickL(L)):null},()=>['🏠 家へ 行く',()=>open()]],
- ['x_houseVisit',1,()=>built()&&HS.vis.mina!==today()?{}:null,()=>['🏠 家へ 行く',()=>open()]]);
+ ['x_houseVisit',1,()=>built()&&visLeft('mina')>0?{}:null,()=>['🏠 家へ 行く',()=>open()]]);
 (window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).house={
  act:e=>e.kind==='build'?['r_houseBuild',{n:e.ja}]:e.kind==='visit'?['r_houseVisit',{w:e.who==='mio'?'ミオさん':'わたし'}]:['r_house',{n:e.ja}],
  desc:e=>e.kind==='build'?`家を ${e.ja}に した`:e.kind==='visit'?(e.who==='mio'?'家に ミオさんを まねいた':'わたしが 家に 遊びに 行った'):`家に ${e.ja}を おいた`};
 
-window.HOUSE={open,built,rec:()=>HS,_hut:hut};
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_houseGrow',2,()=>built()&&canUp(HOUSE_LV[HS.lv+1])?{nx:HOUSE_LV[HS.lv+1].n,bk:HOUSE_LV[HS.lv+1].bk}:null,()=>['🏠 家へ 行く',()=>open()]]);
+window.HOUSE={open,built,bkN,rec:()=>HS,_hut:hut};
 })();

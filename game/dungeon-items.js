@@ -123,7 +123,9 @@ function quiz(word,ja,pool,head,cb,o={}){if(!onMap())return cb(null);
 
 /* ---------------------------------------------------------------- 階に おく */
 function floor(things,f){const n=2+R(3)+(f>5?1:0);for(let i=0;i<n;i++){const it=make(rollKind(),f);things.push({t:'pick',ico:icoOf(it),it})}
-  if(f>=2&&Math.random()<.16)things.push({t:'shop',ico:'🐹'})}
+  if(f>=2&&Math.random()<.16)things.push({t:'shop',ico:'🐹'});
+  /* 🎣 釣り場の 地図（深いほど 遠くの 釣り場） */
+  try{const sp=window.FISH&&FISH.mapFor(f);if(sp)things.push({t:'fmap',ico:'🗺️',sp})}catch(e){}}
 /* 🏠 モンスターハウス: 部屋 1つに ねている モンスター ＋ アイテム */
 function after(M,f,MZ){if(f<3||Math.random()>.12)return;
   const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
@@ -142,7 +144,7 @@ function walked(){const d=D();const M=d.map;
   return false}
 
 /* ---------------------------------------------------------------- 拾う */
-function tile(t,back){if(t.t==='shop')return shop(back);
+function tile(t,back){if(t.t==='shop')return shop(back);if(t.t==='fmap')return fmap(t,back);
   const it=t.it;if(inv().length>=CAP){log(`もちものが いっぱい（${CAP}こ）… ${label(it)} は 置いていく`);return back()}
   t.gone=true;inv().push(it);sf('pickup');
   if(it.c==='scroll'){log(`📃 巻物を ひろった: <b>"${esc(SCROLLS[it.id].en)}"</b>`);tell('scroll');return back()}
@@ -158,6 +160,11 @@ function tile(t,back){if(t.t==='shop')return shop(back);
   if(it.c==='staff'){const s=STAFFS[it.id];return ask(s.v,s.ja,[...Object.values(STAFFS).map(x=>x.ja),...VERB_X],'🪄 どんな うごき？')}
   if(it.c==='ring'){const r=RINGS[it.id];return ask(r.a,r.ja,[...Object.values(RINGS).map(x=>x.ja),...ADJ_X],'💍 どんな ようす？')}
   back()}
+
+function fmap(t,back){t.gone=true;const S=FISH.SPOT[t.sp];if(!S||!FISH.giveMap(t.sp)){log('🗺️ 古い 地図… もう 知っている 釣り場だった');return back()}
+  sf('pickup');try{SFX.fanfare(1)}catch(e){}log(`🗺️ <b>釣り場の 地図</b>を 見つけた！ ${S.ico} <b>${esc(S.ja)}</b>`);
+  const [,tx]=FISH.openLine(t.sp);
+  K().card('🗺️','釣り場の 地図！',`<p>${S.ico} <b>${esc(S.ja)}</b> <span class="en">(${esc(S.en)})</span> への 道が 書いてある！</p><p class="dghint">${esc(S.note)}</p>${S.boat?'<p class="note">⛵ ゲンじいの 小舟で 行く 釣り場</p>':''}${tx?`<p class="dgmio">${MICO()} ミナ先生「${esc(tx)}」</p>`:''}<p class="note">🎣 つりの 画面の 上で えらべるよ（帰っても なくならない）</p>`,[['しまう',back]],'sp')}
 
 /* ---------------------------------------------------------------- つかう */
 const takeOut=it=>{const L=inv(),i=L.indexOf(it);if(i>=0)L.splice(i,1);const d=D();if(d.ring===it.u)d.ring=null};
@@ -348,7 +355,7 @@ try{Object.assign(MINA_LINES,{
  dg_trapcmd:[['point','わなの ときは 命令が 聞こえるよ。 Jump! は 「とべ！」、 Duck! は 「しゃがめ！」。 動詞から はじまる 文が 命令文なの'],['smile','Don\'t move! は 「うごくな！」。 Don\'t ＋ 動詞 で 「〜するな」 だよ']],
  dg_box:[['smile','倉庫には もちかえった 物が たまるよ。 「もっていく」に すると 次の 鉱山で つかえるの。 いい 杖や 腕輪を ためておこう']]})}catch(e){}
 
-window.DGI={TILES:['pick','shop'],floor,after,walked,tile,trapCmd,start,store,loseHalf,loseAll,bagHtml,bagBind,boxBtn,boxBind,
+window.DGI={TILES:['pick','shop','fmap'],floor,after,walked,tile,trapCmd,start,store,loseHalf,loseAll,bagHtml,bagBind,boxBtn,boxBind,
   quiet:()=>ringOn('quiet'),atkB:()=>{const d=D();return (d&&d.str||0)+(ringOn('strong')?3:0)},defB:()=>ringOn('hard')?3:0,coinK:()=>ringOn('lucky')?1.5:1,
   askName:(en,ja,pool,cb)=>quiz(en,ja,pool,'🍽️ これは なに？',cb),rollKind,ico:icoOf,n:()=>D()&&D().inv?D().inv.length:0,shop,give:c=>{if(!D()||inv().length>=CAP)return null;const it=make(c||rollKind(),D().floor);inv().push(it);sf('pickup');return label(it)},_make:make,numEn,
   _i:{inv,label,quiz,takeOut,aim,dmg,done,icoOf,know,onMap},
