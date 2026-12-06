@@ -43,7 +43,7 @@ const eatable=()=>LIST.filter(x=>!x.no);
 function weightOf(x,spot,bait){if(!x.sp.includes(spot))return 0;let w=x.w;
   if(x.mo&&!x.mo.includes(month()))w*=.15;
   const n=night();if(x.t==='n'&&!n)w*=.25;if(x.t==='d'&&n)w*=.3;
-  if(x.rain&&raining())w*=2.2;if(x.bt&&x.bt===bait)w*=2.5;return w}
+  if(x.rain&&raining())w*=2.2;if(x.bt&&x.bt===bait)w*=2.5;if(bait==='kira'&&x.r>=3)w*=1.6;return w}
 function pickCatch(spot,bait){const ws=LIST.map(x=>weightOf(x,spot,bait)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
   for(let i=0;i<LIST.length;i++){r-=ws[i];if(r<=0)return LIST[i]}return BY.goby}
 /* いま この 釣り場で つれそうな 魚（図鑑の ヒントに つかう） */
@@ -57,10 +57,16 @@ function lvFor(){const lv=baseLv(),i=LVS.indexOf(lv);if(R().lv!=='auto')return l
 function poolOf(lv,attrs){const C=CG,rec=new Set(R().wh);let p=C.W.filter(c=>c.lv===lv&&c.ja&&attrs.includes(c.a)&&!C.easy(c)&&!rec.has(c.id));
   if(p.length<12){const i=LVS.indexOf(lv);[LVS[i-1],LVS[i+1]].filter(Boolean).forEach(l=>{p=p.concat(C.W.filter(c=>c.lv===l&&c.ja&&attrs.includes(c.a)&&!C.easy(c)&&!rec.has(c.id)))})}
   if(p.length<8)p=p.concat(C.W.filter(c=>c.lv===lv&&c.ja&&!C.easy(c)&&!rec.has(c.id)));return p}
+/* ✨ きらきら: 苦手な ことば（まちがえた ことが ある・★が ひくい 見たことの ある ことば）。 たりなければ ふつうの ことば */
+function weakPool(){const C=CG,lv=lvFor(),i=LVS.indexOf(lv),ok=new Set(LVS.slice(0,i+2)),rec=new Set(R().wh);
+  let p=C.W.filter(c=>c.ja&&ok.has(c.lv)&&!C.easy(c)&&!rec.has(c.id)&&C.weak(c.id));
+  if(p.length<10)p=p.concat(C.W.filter(c=>{if(!c.ja||!ok.has(c.lv)||C.easy(c)||rec.has(c.id))return false;const st=C.star(c.id);return st>=1&&st<=2}));
+  if(p.length<8)p=p.concat(poolOf(lv,['nat','ani','food','life','act','look']));return p}
 function pickWords(n,bait,big){const C=window.CG;if(!C)return [];const attrs=BAIT[bait].a,out=[],used=new Set();const r=R();
-  for(let k=0;k<n*6&&out.length<n;k++){const P=poolOf(lvFor(),attrs);if(!P.length)break;
+  const WP=attrs?null:weakPool();
+  for(let k=0;k<n*6&&out.length<n;k++){const P=WP||poolOf(lvFor(),attrs);if(!P.length)break;
     let c=null;if(big&&Math.random()<.35){const wk=P.filter(x=>C.weak(x.id));if(wk.length)c=pickL(wk)}
-    c=c||pickL(P);if(used.has(c.id))continue;if(C.star(c.id)>=4&&Math.random()<.7)continue;used.add(c.id);out.push(c.id)}
+    c=c||pickL(P);if(used.has(c.id))continue;if(attrs&&C.star(c.id)>=4&&Math.random()<.7)continue;used.add(c.id);out.push(c.id)}
   r.wh.push(...out);if(r.wh.length>150)r.wh.splice(0,r.wh.length-150);return out}
 /* ---------- 問題（テンポ用。 ならべかえは 出さない） ---------- */
 function mkQ(id,rush){const C=CG,types=rush?['mean','rev']:['mean','mean','rev','rev','tf'];if(ST.sound&&!rush)types.push('listen');
@@ -78,18 +84,18 @@ const stop=()=>{clearTimeout(tm);clearTimeout(tq);tm=tq=null};
 const shCls=c=>({s:'小さな 影',m:'ふつうの 影',b:'大きな 影'})[c];
 function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   if(!spotOpen(r.spot))r.spot='rock';const sel=baitN(r.sel)>0?r.sel:(FISH_BAITS.find(b=>baitN(b.id)>0)||{id:r.sel}).id;r.sel=sel;
-  const left=baitN(sel),any=baitLeft();
+  const left=baitN(sel),any=baitLeft(),newSpot=r.spot!=='rock'&&(r.spot==='pier'?!r.pierSeen:!(r.seen||{})[r.spot]);
   H.show('fish',`<section class="pnl fshp">
     <div class="qtop"><button class="x" id="fshx" aria-label="もどる">←</button><b>🎣 つり</b><span class="qn">${BAIT[sel].ico}${left}</span></div>
-    <div class="fshtabs">${FISH_SPOTS.map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':' 🔒'}</button>`).join('')}</div>
+    <div class="fshtabs">${FISH_SPOTS.filter((s,i)=>spotOpen(s.id)||i===0||spotOpen(FISH_SPOTS[i-1].id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':` 🔒<small>${s.need}</small>`}</button>`).join('')}</div>
     <div class="fshsea sp-${r.spot} ${night()?'nt':''}"><span class="fshrod">🎣</span><span class="fshline"></span><span class="fshflt">🔴</span><span class="fshshadow"></span></div>
-    <div class="fshbaits">${FISH_BAITS.map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
+    <div class="fshbaits">${FISH_BAITS.filter(b=>b.id==='worm'||b.id===sel||baitN(b.id)>0).map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
     <div id="fshq">${any?'':`<p class="note">えさが ないよ。 🏪 釣具屋さんで 買えるし、 ゴカイは 浜辺の 日づけが かわると また 5回 ぶん もらえるよ</p>`}</div>
     ${left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
-    ${minaBox(!r.n?'fs_first':!any?'fs_out':r.spot==='pier'&&!r.pierSeen?'fs_pierNew':night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
+    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':sel==='kira'?'fs_kira':sel==='spoon'&&Math.random()<.5?'fs_spoon':night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
-  if(r.spot==='pier'&&!r.pierSeen){r.pierSeen=1;sv()}
+  if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
   $('fshx').onclick=$('fshbk').onclick=()=>{sf('back');stop();H.home()};
   H.panel.querySelectorAll('.fshtab').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().spot=b.dataset.sp;sv();open()});
   H.panel.querySelectorAll('.fshbait').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().sel=b.dataset.b;sv();open()});
@@ -178,7 +184,7 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
     ${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
-    ${minaBox(unlock?'fs_pierOpen':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
+    ${minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
 
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
 function spot(){let b=$('fshSpot');const w=$('window');if(!w)return;
@@ -195,7 +201,7 @@ H.on&&H.on('home',()=>setTimeout(spot,80));
 Object.assign(MINA_LINES,{
  fs_first:[['happy','つりの はじまり！ 魚が かかったら ことばの 問題が つづけて 出るよ。 テンポよく 答えて 糸を まこう'],['point','何が かかったかは つりあげるまで ひみつ。 見えるのは 影の 大きさだけ。 ドキドキ するね']],
  fs_open:[['smile','いまは {b}。 {g}の ことばが 出るよ。 えさを かえると ことばの ジャンルも かわるの'],['think','季節や 時間で つれる 魚が かわるんだって。 夜にも 来てみてね'],['point','大きな 影ほど 問題が 多いよ。 まちがえても 1問 ふえるだけ。 あせらずね']],
- fs_night:[['smile','夜づり だね。 いか（squid）や あなご（conger eel）が 上がって きやすいよ'],['wow','夜の 桟橋には 長い 銀色の 魚が 来るんだって。 なんだろうね']],
+ fs_night:[['smile','夜は なまず（catfish）や しゃこ（mantis shrimp）も 出てくるよ。 夜の 生きものは 目が いいんだって'],['smile','夜づり だね。 いか（squid）や あなご（conger eel）が 上がって きやすいよ'],['wow','夜の 桟橋には 長い 銀色の 魚が 来るんだって。 なんだろうね']],
  fs_out:[['smile','えさが なくなっちゃった。 🏪 釣具屋さんで 買えるよ。 ゴカイは あした また もらえるからね'],['point','つった 魚は 🔥たき火で 焼くか、 釣具屋さんで 売れるよ']],
  fs_pierNew:[['wow','桟橋は むれで 泳ぐ 魚と 大物の 場所。 pier は 「桟橋」 って いみだよ'],['happy','桟橋に 来たね！ 夜には 長い 魚、 夏には 大きな まるい 魚も 来るんだって']],
  fs_pierOpen:[['happy','3びき つれたね！ 桟橋（pier）でも 釣れるように なったよ。 上の タブから えらんでね']],
@@ -215,7 +221,20 @@ Object.assign(MINA_LINES,{
  fs_cucumber:[['think','なまこ！ sea cucumber ＝ 海の きゅうり。 そっと かえそう']],
  fs_seahorse:[['wow','たつのおとしご！ seahorse ＝ 海の 馬。 かわいい！']],
  fs_sunfish:[['wow','まんぼう！ ocean sunfish だよ。 大きすぎて びっくり！']],
- fs_oarfish:[['wow','りゅうぐうのつかい…！ oarfish だよ。 まぼろしの 魚だ！']]});
+ fs_oarfish:[['wow','りゅうぐうのつかい…！ oarfish だよ。 まぼろしの 魚だ！']],
+ fs_sandOpen:[['happy','8ひき つれたね！ 砂浜（the beach）でも つれるように なったよ。 なげづりで 砂の 中の 魚を ねらおう']],
+ fs_riverOpen:[['wow','15ひき！ 河口（the river mouth）が ひらいたよ。 mouth は「口」。 川の 口で 河口なの']],
+ fs_sandNew:[['smile','砂浜は なげづり。 きす（sand whiting）や 平たい 魚が 多いよ'],['point','砂浜には 夜に 走る かにや、 しっぽに はりの ある えいも いるんだって。 気をつけてね']],
+ fs_riverNew:[['wow','河口は 川と 海の 水が まざる ところ。 川の 魚も 海の 魚も 来るよ'],['smile','秋には さけ（salmon）が 川を のぼって くるんだって。 salmon の l は 読まないよ']],
+ fs_kira:[['point','✨きらきらは 苦手な ことばが 出る えさ。 まちがえた ことばに もう いちど 会えるよ'],['happy','苦手な ことばで つると、 ちょっと めずらしい 魚が よって くるんだって']],
+ fs_spoon:[['smile','スプーンは ようすの ことば（形容詞）。 big・quiet・bright みたいな ことばが 出るよ'],['point','ぎらっと 光る スプーンは 大きな 口の 魚が すき。 河口の らいぎょや バスに いいよ']],
+ fs_stingray:[['worry','あかえい！ stingray の sting は「さす」。 しっぽの はりに 気をつけて！']],
+ fs_sanddollar:[['smile','sand dollar ＝ 砂の ドル。 コインみたいで かわいいね']],
+ fs_seaslug:[['smile','うみうし！ sea slug ＝ 海の なめくじ。 色が きれいだね']],
+ fs_ghostcrab:[['smile','ghost crab！ 夜の 砂浜の おばけ かにだよ']],
+ fs_turtle:[['happy','かめさん！ 川の かめは turtle、 陸の かめは tortoise だよ']],
+ fs_umbrella:[['think','broken umbrella… こわれた かさ。 broken は break の 形だよ']],
+ fs_bottle:[['think','glass bottle… ボトルメール かと 思った！ 浜辺の びんにも 手紙が あるかもね']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fishNew',2,()=>{const r=R();return !r.n&&FOOD.hp()<60?{}:null},()=>['🎣 岩場へ',()=>open(()=>H.home())]]);
 Object.assign(MINA_LINES,{x_fishNew:[['point','浜辺の 左の 岩場で つりが できるよ。 つった 魚は たき火で 焼けるの'],['smile','おなかが すいたら 🎣つりも どうぞ。 魚の 英語の 名前も 覚えられるよ']]});

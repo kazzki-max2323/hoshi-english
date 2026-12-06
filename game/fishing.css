@@ -7,6 +7,14 @@
 .fshsea.sp-pier::before{content:'';position:absolute;left:0;top:14px;width:92px;height:10px;background:repeating-linear-gradient(90deg,#8a5d3b 0 12px,#6e4a2e 12px 14px);box-shadow:0 2px 0 #0003}
 .fshsea.sp-pier::after{content:'';position:absolute;left:10px;top:24px;width:6px;height:90px;background:#6e4a2e;box-shadow:40px 0 0 #6e4a2e,78px 0 0 #6e4a2e}
 .fshsea.sp-pier.nt{background:linear-gradient(#22305a,#1a4a78 55%,#123a5e)}
+.fshsea.sp-sand{background:linear-gradient(#bfe6f5,#5ab0d6 48%,#3d93bf 70%,#e8d3a0 70%,#d9bd82)}
+.fshsea.sp-sand.nt{background:linear-gradient(#1d2a50,#244f7c 48%,#1b4166 70%,#6d6150 70%,#5a503f)}
+.fshsea.sp-river{background:linear-gradient(90deg,#4f9d7d,#3b8fae 45%,#2f78a6)}
+.fshsea.sp-river::before{content:'';position:absolute;left:0;top:0;bottom:0;width:26%;background:linear-gradient(90deg,#7fb36a,#7fb36a00)}
+.fshsea.sp-river.nt{background:linear-gradient(90deg,#24453a,#1f4a68 45%,#183e5e)}
+.fshsea.sp-river.nt::before{background:linear-gradient(90deg,#2e4a2a,#2e4a2a00)}
+.fshtab{white-space:nowrap;font-size:.86rem}
+.fshtab small{font-size:.66rem;opacity:.8;margin-left:2px}
 .fshsea .fshrod{z-index:2}
 .fshsea{height:124px;transition:transform .2s}
 .fshsea.pull{animation:fshPull .4s}
