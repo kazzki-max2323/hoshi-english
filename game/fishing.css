@@ -143,3 +143,10 @@
 
 #fshnushi{background:linear-gradient(#6b3fa0,#3d2370);color:#ffe28a;border:2px solid #ffd65a;animation:fshNushi 1.6s ease-in-out infinite}
 @keyframes fshNushi{50%{box-shadow:0 0 14px #ffd65a}}
+
+/* 📔 釣り日記（fish-diary.js） */
+.fjday{background:#fdf6e3;color:#3b3020;border-radius:12px;padding:8px 12px;margin:6px 0;text-shadow:none;background-image:repeating-linear-gradient(#0000 0 27px,#d8cdb0 27px 28px)}
+.fjday h4,.fjday summary{margin:0 0 4px;font-size:.95rem;color:#5a4630}.fjday h4 small,.fjday summary small{opacity:.7;font-weight:normal}
+.fjs{margin:0;line-height:28px;cursor:pointer}.fjs small{display:block;line-height:1.4;color:#6a5a40;font-size:.8rem;margin-bottom:4px}
+.fjv{color:#b0402a}
+.fshsub{flex-wrap:wrap}

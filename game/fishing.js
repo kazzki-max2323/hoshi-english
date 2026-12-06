@@ -102,7 +102,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div id="fshq">${any?'':`<p class="note">えさが ないよ。 🏪 釣具屋さんで 買えるし、 ゴカイは 浜辺の 日づけが かわると また 5回 ぶん もらえるよ</p>`}</div>
     ${!needBoat&&left&&nushi?`<button id="fshnushi" class="big">👑 ヌシの けはい…！ <small>いどむ（25問）</small></button>`:''}
     ${needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
-    <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
+    <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
     ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
@@ -110,6 +110,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   H.panel.querySelectorAll('.fshtab').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().spot=b.dataset.sp;sv();open()});
   H.panel.querySelectorAll('.fshbait').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().sel=b.dataset.b;sv();open()});
   $('fshshop').onclick=()=>{sf('tap');stop();try{FSHOP.open(()=>open())}catch(e){}};
+  $('fshdj').onclick=()=>{sf('tap');stop();try{FDIARY.open(()=>open())}catch(e){}};
   $('fshzk').onclick=()=>{sf('tap');stop();try{FSHOP.zukan(()=>open())}catch(e){}};
   if($('fshfire'))$('fshfire').onclick=()=>{sf('tap');stop();try{HUNGER.camp()}catch(e){H.home()}};
   if($('fshcast'))$('fshcast').onclick=()=>cast();
@@ -176,8 +177,9 @@ function after(html){const q=$('fshq');if(!q)return;const r=R(),left=baitN(r.sel
   q.innerHTML=html+`<div class="row fshnx">${left?`<button id="fshag" class="big">🎣 もう いちど <small>${BAIT[r.sel].ico}${left}</small></button>`:''}<button id="fshdone" class="${left?'sub':'big'}">${left?'えさ・釣り場を かえる':'もどる'}</button></div>`;
   if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
   $('fshdone').onclick=()=>{sf('step');open()}}
-const fq=e=>{try{return FQUEST.note(FQUEST.hit(e))}catch(er){return ''}};
-function escape(F){const I=F.miss[F.miss.length-1];const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
+const dj=(t,v)=>{try{FDIARY.add(t,v)}catch(e){}};
+const fq=e=>{try{const L=FQUEST.hit(e);if(L.length)dj('q',L.length);return FQUEST.note(L)}catch(er){return ''}};
+function escape(F){const I=F.miss[F.miss.length-1];dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
   after(qn+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.c==='x'?'… また あした いどもう':F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
     ${minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
 const sizeOf=x=>{const [a,b]=x.z,u=Math.random();return Math.round(a+(b-a)*Math.pow(u,1.7))};
@@ -192,6 +194,7 @@ function land(x,spot,F){const r=R();r.n=(r.n||0)+1;const first=!r.got[x.id];r.go
   if(x.c==='x'){(r.nushi=r.nushi||{})[x.id]=(r.nushi[x.id]||0)+1;if(r.nushi[x.id]===1&&x.rw){H.addCoins(x.rw);try{F_addKira()}catch(e){}}sv()}
   const key=x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
   const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
+  dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});
   const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'||x.c==='x'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
     ${x.c==='x'&&r.nushi[x.id]===1?`<p class="note fshopen">👑 ヌシを つりあげた！ お礼 🪙${x.rw}・✨きらきら 3回 ぶん</p>`:''}
