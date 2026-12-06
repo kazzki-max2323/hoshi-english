@@ -1,0 +1,57 @@
+/* 🎣 つりの データ 追加 その5（12/6 ユーザー「すすめて」）
+   - 新しい 釣り場: 地底湖 cave（160ぴき）＋ヌシ
+   - いまの 釣り場に 15しゅ */
+FISH_SPOTS.push(
+ {id:'cave',ico:'🕳️',ja:'地底湖',en:'the cave lake',note:'洞くつの おくの 湖。 光の とどかない 水の 生きもの',need:160});
+FISH_LIST.push(
+ /* ---------- 地底湖 ---------- */
+ {id:'cavefish',ico:'🐟',en:'blind cave fish',ja:'ブラインドケーブフィッシュ',sp:['cave'],c:'s',r:2,z:[6,10],bt:'paste',w:5,no:'目の ない 魚。 そっと かえそう',p:0,
+  d:'A pink fish with no eyes. It finds food with its body, not its eyes.',dj:'目の ない ピンクの 魚。 目で なく 体で えさを 見つける。',m:'blind は「目の 見えない」。 暗い 所では 目が いらなく なったんだね'},
+ {id:'olm',ico:'🦎',en:'olm',ja:'ホライモリ',sp:['cave'],c:'s',r:4,z:[20,30],bt:'worm',w:1,no:'100年 生きる 洞くつの 竜の 子。 かえそう',p:0,
+  d:'A white salamander that lives in dark caves. It can live without food for ten years.',dj:'暗い 洞くつに すむ 白い イモリ。 10年 食べなくても 生きられる。',m:'むかしの 人は「竜の 赤ちゃん」だと 思ったんだって。 without は「〜なしで」'},
+ {id:'cavecrayfish',ico:'🦞',en:'cave crayfish',ja:'どうくつザリガニ',sp:['cave'],c:'s',r:2,z:[5,9],bt:'paste',w:4,no:'白い ザリガニ。 かえそう',p:0,
+  d:'A white crayfish with no eyes. It grows very slowly.',dj:'目の ない 白い ザリガニ。 とても ゆっくり 大きく なる。',m:'slowly は slow（おそい）＋ly で「ゆっくり」'},
+ {id:'caveshrimp',ico:'🦐',en:'cave shrimp',ja:'どうくつエビ',sp:['cave'],c:'s',r:1,z:[1,3],bt:'krill',w:7,no:'すきとおった えび。 かえそう',p:0,
+  d:'A tiny shrimp you can almost see through.',dj:'ほとんど すきとおった 小さな えび。',m:'almost は「ほとんど」。 almost every day で「ほぼ 毎日」'},
+ {id:'caveangel',ico:'🐟',en:'cave angelfish',ja:'ケーブエンジェルフィッシュ',sp:['cave'],c:'s',r:4,z:[2,3],bt:'kira',w:.8,no:'たきを のぼる 魚！ かえそう',p:0,
+  d:'A tiny cave fish that climbs up waterfalls with its fins.',dj:'ひれで たきを のぼる 小さな 洞くつの 魚。',m:'climb は「のぼる」。 b は 読まないで「クライム」'},
+ {id:'texsal',ico:'🦎',en:'Texas blind salamander',ja:'テキサスどうくつサンショウウオ',sp:['cave'],c:'s',r:3,z:[10,13],bt:'worm',w:1.5,no:'細い 足の サンショウウオ。 かえそう',p:0,
+  d:'A pale salamander with long, thin legs. It lives in water under the ground.',dj:'長く 細い 足の 白っぽい サンショウウオ。 地下の 水に すむ。',m:'under the ground で「地面の 下」。 underground とも 言うよ'},
+ {id:'cavejelly',ico:'🪼',en:'glowing cave jellyfish',ja:'ひかる どうくつクラゲ',sp:['cave'],c:'s',r:3,z:[1,3],t:'n',bt:'kira',w:2,no:'ぽわっと 光る。 かえそう',p:0,
+  d:'A tiny jellyfish that glows blue in the dark water.',dj:'暗い 水の 中で 青く 光る 小さな くらげ。',m:'glow は「ぼんやり 光る」。 shine は「かがやく」'},
+ {id:'blindcat',ico:'🐟',en:'blind catfish',ja:'どうくつなまず',sp:['cave'],c:'m',r:3,z:[8,14],t:'n',bt:'worm',w:2,no:'白い なまず。 かえそう',p:0,
+  d:'A white catfish with no eyes. It feels the water with its whiskers.',dj:'目の ない 白い なまず。 ひげで 水を 感じる。',m:'whisker は「ひげ」。 ねこの ひげも whiskers'},
+ {id:'nushi_cave',ico:'👑',en:'The Deep Echo',ja:'地底湖の ヌシ「ふかい こだま」',sp:['cave'],c:'x',r:5,z:[180,240],nt:'n',w:0,hint:'地底湖で 6しゅるい・夜',no:'魚拓を とって、 ヌシは 地の そこへ かえそう',p:0,rw:2500,
+  d:'A giant eel that glows pale blue. Its call echoes through the cave.',dj:'青白く 光る 巨大な うなぎ。 その 声が 洞くつに ひびく。',m:'echo は「こだま・はんきょう」。 ch は「ク」で「エコウ」'},
+ /* ---------- いまの 釣り場 ---------- */
+ {id:'amadai',ico:'🐟',en:'tilefish',ja:'あまだい',sp:['sand'],c:'m',r:3,z:[30,50],mo:[10,11,12,1,2],bt:'worm',w:2,hp:22,v:'grilled',p:420,
+  d:'A pink fish with a big, square head. It digs holes in the sand.',dj:'大きな 四角い 頭の ピンクの 魚。 砂に あなを ほる。',m:'tile は「タイル」。 dig は「ほる」で、 過去形は dug'},
+ {id:'shibireei',ico:'⚡',en:'electric ray',ja:'しびれえい',sp:['sand'],c:'m',r:3,z:[25,40],bt:'paste',w:1.5,no:'ビリッ！ 電気を 出す。 そっと かえそう',p:0,
+  d:'A round ray that makes electricity to stop its food.',dj:'電気を 出して えものを うごけなく する まるい えい。',m:'electric は「電気の」、 electricity は「電気」'},
+ {id:'hasu',ico:'🐟',en:'three-lips',ja:'はす',sp:['river','lake'],c:'m',r:2,z:[20,30],mo:[5,6,7,8],bt:'minnow',w:3,hp:14,v:'grilled',p:60,
+  d:'A river carp that eats other fish. Its mouth is shaped like a bent line.',dj:'ほかの 魚を 食べる こいの なかま。 口が まがった 線の 形。',m:'lip は「くちびる」。 口が 3つに 見えるから three-lips'},
+ {id:'sawfish',ico:'🪚',en:'sawfish',ja:'のこぎりえい',sp:['river','mangrove'],c:'b',r:4,z:[200,400],bt:'jig',w:.4,no:'のこぎりの 口！ とても めずらしい。 かえそう',p:0,
+  d:'A huge ray with a long nose like a saw. It is in danger now.',dj:'のこぎりの ような 長い 口の 巨大な えい。 いまは ぜつめつの きき。',m:'saw は「のこぎり」と「見た（see の 過去形）」の 2つの 意味'},
+ {id:'snapper_t',ico:'🐢',en:'snapping turtle',ja:'かみつきがめ',sp:['river','lake'],c:'m',r:3,z:[25,45],bt:'worm',w:1.5,no:'かみつく！ 気をつけて かえそう',p:0,
+  d:'A big turtle that bites very hard. Do not put your fingers near it!',dj:'とても 強く かみつく 大きな かめ。 指を 近づけないで！',m:'snap は「パチンと かむ」。 bite（かむ）より すばやい'},
+ {id:'frogfish',ico:'🐸',en:'frogfish',ja:'かえるあんこう',sp:['cove'],c:'s',r:3,z:[8,15],bt:'krill',w:1.5,no:'ひれで 歩く 魚。 かえそう',p:0,
+  d:'A round fish that walks on the sea floor with its fins.',dj:'ひれで 海の そこを 歩く まるい 魚。',m:'frog は「かえる」。 ぴょこぴょこ 歩く すがたが かえるみたい'},
+ {id:'harisenbon',ico:'🐡',en:'porcupinefish',ja:'はりせんぼん',sp:['cove','rock'],c:'s',r:2,z:[15,30],bt:'krill',w:3,no:'ぷくっ！ とげとげ。 かえそう',p:0,
+  d:'A fish that blows up like a ball with many spines.',dj:'とげの ある ボールの ように ふくらむ 魚。',m:'porcupine は「やまあらし」。 blow up は「ふくらむ」'},
+ {id:'unicornfish',ico:'🦄',en:'unicornfish',ja:'てんぐはぎ',sp:['cove'],c:'m',r:2,z:[30,50],t:'d',bt:'paste',w:3,hp:18,v:'grilled',p:120,
+  d:'A fish with a horn on its head like a unicorn.',dj:'頭に ユニコーンの ような つのが ある 魚。',m:'uni は「1つ」、 corn は「つの」。 1本の つので unicorn'},
+ {id:'sweetlips',ico:'🐟',en:'sweetlips',ja:'こしょうだい',sp:['cove','rock'],c:'m',r:2,z:[30,50],bt:'krill',w:3,hp:20,v:'grilled',p:140,
+  d:'A fish with big, thick lips. Young ones swim like they are dancing.',dj:'大きな あつい くちびるの 魚。 子どもは おどる ように およぐ。',m:'sweet＋lips で「あまい くちびる」。 lips は ふくすう'},
+ {id:'takaashi',ico:'🦀',en:'Japanese spider crab',ja:'たかあしがに',sp:['deep'],c:'b',r:4,z:[200,370],bt:'paste',w:.6,hp:40,v:'toasted',p:1500,
+  d:'The crab with the longest legs in the world. It can be as wide as a car.',dj:'世界で いちばん 足の 長い かに。 車ほどの はばに なる。',m:'spider は「くも」。 longest は long の「いちばん」の 形'},
+ {id:'medai',ico:'🐟',en:'Japanese butterfish',ja:'めだい',sp:['deep','sea'],c:'m',r:2,z:[40,70],mo:[11,12,1,2,3],bt:'jig',w:3,hp:26,v:'grilled',p:260,
+  d:'A deep-sea fish with big eyes. Its meat is soft like butter.',dj:'目の 大きな 深い 海の 魚。 身が バターの ように やわらかい。',m:'め（目）＋だい。 butter（バター）みたいな 身だから butterfish'},
+ {id:'murasoi',ico:'🐟',en:'false kelpfish',ja:'むらそい',sp:['rock'],c:'s',r:1,z:[15,25],bt:'krill',w:6,hp:12,v:'grilled',p:30,
+  d:'A small rockfish with mottled colors. It hides in seaweed.',dj:'まだら もようの 小さな そいの なかま。 海そうに かくれる。',m:'kelp は「こんぶ・大きな 海そう」。 false は「にせの」'},
+ {id:'akahata',ico:'🐟',en:'blacktip grouper',ja:'あかはた',sp:['rock','cove'],c:'m',r:2,z:[20,35],bt:'minnow',w:4,hp:18,v:'grilled',p:150,
+  d:'A red grouper with black tips on its fins.',dj:'ひれの 先が 黒い 赤い はた。',m:'tip は「先っぽ」。 チップ（心づけ）の 意味も あるよ'},
+ {id:'gunnel',ico:'🐟',en:'tidepool gunnel',ja:'ぎんぽ',sp:['rock'],c:'s',r:1,z:[10,20],mo:[2,3,4],bt:'worm',w:5,hp:6,v:'grilled',p:40,
+  d:'A long, slippery fish of rock pools. It is a spring tempura treat.',dj:'岩の 潮だまりの 細長い ぬるぬるの 魚。 春の てんぷらの ごちそう。',m:'tidepool は「潮だまり」。 tide（しお）＋pool（水たまり）'},
+ {id:'pompano',ico:'🐟',en:'African pompano',ja:'いとひきあじ',sp:['sea'],c:'b',r:3,z:[60,110],mo:[7,8,9,10],bt:'jig',w:1.2,hp:38,v:'grilled',p:520,
+  d:'A silver jack. When it is young, its fins have long threads.',dj:'銀色の あじ。 わかい ころは ひれに 長い 糸が ある。',m:'thread は「糸」。 ea は「エ」で「スレッド」'}
+);

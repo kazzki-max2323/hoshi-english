@@ -27,7 +27,7 @@ const gday=()=>ST.gday||0;
 const GHr=()=>{try{return SCENE.dbg().gh}catch(e){return 12}};
 const night=()=>{const h=GHr();return h>=19||h<5};
 const month=()=>new Date().getMonth()+1;
-const envKey=()=>{try{const e=FSCENE.env();if(e.wx==='snow')return 'fs_wxSnow';if(e.wx==='storm')return 'fs_wxStorm';if(e.wx==='fog')return 'fs_wxFog';if(Math.random()<.5)return null;if(e.wx==='rain')return 'fs_wxRain';if(e.tod==='dawn'||e.tod==='eve')return 'fs_mazume';return 'fs_ss_'+e.ss}catch(x){return null}};
+const envKey=()=>{try{const e=FSCENE.env();if(R().spot==='cave')return null;if(e.wx==='snow')return 'fs_wxSnow';if(e.wx==='storm')return 'fs_wxStorm';if(e.wx==='fog')return 'fs_wxFog';if(Math.random()<.5)return null;if(e.wx==='rain')return 'fs_wxRain';if(e.tod==='dawn'||e.tod==='eve')return 'fs_mazume';return 'fs_ss_'+e.ss}catch(x){return null}};
 const mazume=()=>{try{const t=FSCENE.env().tod;return t==='dawn'||t==='eve'}catch(e){return false}};
 const raining=()=>{try{return typeof rainKind==='function'&&rainKind()>0}catch(e){return false}};
 /* ---------- えさ ---------- */
@@ -304,6 +304,8 @@ Object.assign(MINA_LINES,{
  fs_heartcockle:[['happy','ハートの 貝…！ 2月 だけ。 「Happy Valentine\'s Day!」']],
  fs_mangroveOpen:[['wow','140ぴき！ 小舟で 南の 島の マングローブ（mangrove）まで 行けるよ'],['happy','マングローブは 海水でも そだつ 木。 根っこが 魚の おうちに なるの']],
  fs_mangroveNew:[['smile','根っこの あいだに 魚が いっぱい！ テッポウウオは 水鉄砲で 虫を おとすんだって'],['point','ヌシは 夕方に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
+ fs_caveOpen:[['wow','160ぴき！ 洞くつの おくの 地底湖（cave lake）が 見つかったよ'],['happy','cave は「洞くつ」。 光の ない 所で くらす ふしぎな 生きものが いるの']],
+ fs_caveNew:[['wow','つららいしが きらきら…。 ここの 魚は 目が ない子も 多いんだよ'],['think','光が ないと 目を つかわないから だんだん 消えたんだって。 blind は「目の 見えない」']],
  fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
  fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
  fs_iceOpen:[['wow','120ぴき！ 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],
