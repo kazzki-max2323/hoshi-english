@@ -744,3 +744,4 @@ body:has(.dmql) #toast{opacity:0!important;pointer-events:none;transition:opacit
 .shdri b{font-size:.7rem;line-height:1.2}.shdri small{font-size:.6rem;opacity:.85;line-height:1.15;min-height:1.15em}
 .shdrth{display:block;height:96px;aspect-ratio:61/200;background:no-repeat 0 0/200% 100%;border-radius:8px;background-color:#ffffff22}
 .shdri.lk .shdrth{filter:grayscale(.85) brightness(.75)}
+.dgrhp{text-align:center;margin:4px 0 6px;font-size:1.05rem;color:#ffe9b0}.dgrhp b{font-size:1.25rem;color:#fff}.dgrhp.low b{color:#ff7a7a}

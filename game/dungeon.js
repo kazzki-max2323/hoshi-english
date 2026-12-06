@@ -890,6 +890,9 @@ function rest(skip,rk){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;
     ck+=`<p class="dgcks">🏠 ここで 帰ると ぜんぶ もちかえり ＋ ボーナス <b>${ckPct(f)}%</b> ／ ⬇️ 次の 区切りは 地下${f+CKS}階（ボーナス ${ckPct(f+CKS)}%）。 とちゅうで たおれると ぜんぶ なくす…</p>`}
   else ck=`<p class="dgcks">🪜 次の 区切りは 地下${Math.ceil(f/CKS)*CKS}階。 そこまで 行けば ぜんぶ もちかえれる</p>`;
   if(f>G.best)G.best=f;save();
+  /* 12/6 ユーザー「休憩所は 毎回 ではなく、 ない 時も ある」: 区切りの 階いがいは 半分くらい 休憩所なしで そのまま 下の 階へ（🍙が たりない ときは 休憩所を 出す） */
+  if(!rk&&!isCk&&f>1&&Math.random()<.5&&hp()>stepCost(f)*2){const c=stepCost(f);setHp(hp()-c);sf('step');
+    H.toast(`⬇️ 地下${f}階へ 🍙 -${c}<small>この 階段には 休憩所が なかった</small>`,2200);return floor()}
   const R=(rk&&RESTS.find(r=>r.k===rk))||pickRest(),opts=restOpts(R,f),g=D.got;let picked='';
   /* 階段の わきの 原石（11/23: 2わり → 3わり半） */
   let ore1=false;if(!skip&&Math.random()<.35){const id=oreWord(f,true);if(id){g.ore.push(id);ore1=true}}
@@ -900,7 +903,7 @@ function rest(skip,rk){if(!D)return;const G=DG(),f=D.floor;D.b.luck=0;D.b.mag=0;
     const smoke=R.k==='fire'&&D.missed.length?`<div class="dgsmoke"><small>💨 けむりに うかぶ きょう まちがえた ことば（タップで カード）</small>${D.missed.slice(-8).map((id,i)=>{const I=C.info(id);return I?`<button class="dgsw" data-sw="${esc(id)}" style="--d:${i*.6}s">${esc(I.h||I.en)}<small>${esc(String(I.ja).split(/[、,]/)[0])}</small></button>`:''}).join('')}</div>`:'';
     H.show('cg',`<section class="pnl cgp shp dgp" data-stay>${hdr()}
     <div class="dgscene dgart dgbr dgrst"><span class="dgzn">🏕️ 休憩所</span><span class="dgract">${R.ico}</span></div>
-    <div class="dgrest ${R.k}"><b>地下${f}階の 休憩所 ・ ${R.n}</b><small>${esc(R.s)}</small></div>${ck}${smoke}
+    <div class="dgrest dgr-${R.k}"><b>地下${f}階の 休憩所 ・ ${R.n}</b><small>${esc(R.s)}</small></div><p class="dgrhp ${php()<=pmax()/4?'low':''}">❤ HP <b>${php()}</b>/${pmax()} ・ 🍙 おなか <b>${hp()}</b></p>${ck}${smoke}
     ${/^(mole|shrine|fortune|lottery|smith)$/.test(R.k)?'':`<div class="kmina mnmio"><span class="lface">${MIO.face('smile')}</span><p>📡 <b>${esc(L[0])}</b><br><small>${esc(L[1])}</small></p></div>`}
     ${picked?`<p class="dgpicked">${picked}</p>`:`<p class="dglbl">ひとつだけ えらべる</p><div class="dgopts">${opts.map((o,i)=>`<button class="dgopt" data-o="${i}"><span>${o[0]}</span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></button>`).join('')}</div>`}
     <p class="dgsum">ここまで: 🪙${g.coins} ${g.ore.length?`・ 🪨原石 ${g.ore.length}`:''} ${g.cards.length?`・ 🎁宝カード ${g.cards.length}`:''} </p>${Object.keys(g.it).some(k=>g.it[k]>0)?`<div class="dgchips"><small>拾った アイテム（タップで せつめい）</small>${itChips(g.it)}</div>`:''}
@@ -1033,5 +1036,5 @@ Object.assign(MINA_LINES,{
  dg_fall2:[['sad','たおれると 拾った 物も もっていった そうびも ぜんぶ なくなっちゃうの。 大事な 物は 📦倉庫に のこしておこうね']],
  dg_hs:[['wow','地下41階より 下！ 高校と ハイレベルの ことばの 世界。 すごいところまで 来たね'],['proud','40階 とっぱ！ ここまで 来られる 人は なかなか いないよ']]});
 
-window.DUNGEON={_k:{eqOf,rust,carried,D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,itemEn:ITEM_EN,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rest:k=>D&&(DMAP.stop(),D.map=null,rest(true,k)),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{})};
+window.DUNGEON={_k:{eqOf,rust,carried,D:()=>D,php,pmax,setPhp,hp,setHp,logm,mapTop,upd,sf,tell,card,flyTxt,DG,save,kill,hurt,collapse,gearAdd,rollGear,gname,gdef,GR,mkMon,bubbleQ,lvOf,DQ,wordAt,tally,word},open,items:DG_ITEMS,itemEn:ITEM_EN,rec:DG,itN,itTake,sellP,isSp,_ev:(k,go)=>D&&EV[k](go||(()=>{})),_go:f=>start(f),_rest:k=>D&&(DMAP.stop(),D.map=null,rest(true,k)),_rev:()=>D&&revW(),_boss:()=>D&&boss(()=>{}),_st:()=>D&&(DMAP.stop(),stairs())};
 })();
