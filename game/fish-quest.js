@@ -19,8 +19,8 @@ const KINDS={
    mk(){const sp=FISH_SPOTS.filter(s=>open_(s.id)).map(s=>s.id);const L=F().LIST.filter(x=>!x.no&&!x.junk&&x.r<=2&&x.sp.some(s=>sp.includes(s))&&F().weightOf(x,x.sp.find(s=>sp.includes(s)),'worm')>=x.w*.5);
      if(!L.length)return null;const x=pickL(L);const s=FISH_SPOTS.find(z=>z.id===x.sp.find(q=>sp.includes(q)));return {id:x.id,fe:x.en,fj:x.ja,sp:s.ja,rw:x.p+60}},
    ok:(q,e)=>e.x&&e.x.id===q.id},
- size:{en:'Bring me a fish bigger than {n} cm.',ja:'{n}cm より 大きい 魚を たのむよ。',hint:'ふつうの 影より 大きいのを ねらえ',k:1,
-   mk(){const n=pickL([25,30,35,40]);return {n,rw:n*3}},ok:(q,e)=>e.x&&!e.x.junk&&e.cm>q.n},
+ size:{en:'Bring me a fish bigger than {cm} cm.',ja:'{cm}cm より 大きい 魚を たのむよ。',hint:'ふつうの 影より 大きいのを ねらえ',k:1,
+   mk(){const cm=pickL([25,30,35,40]);return {cm,rw:cm*3}},ok:(q,e)=>e.x&&!e.x.junk&&e.cm>(q.cm||30)},
  spot:{en:'Catch {k} fish at {se}.',ja:'{sj}で {k}ひき つってくれ。',k:3,
    mk(){const L=FISH_SPOTS.filter(s=>open_(s.id));const s=pickL(L);return {sp:s.id,se:s.en,sj:s.ja,k:pickL([2,3]),rw:90}},ok:(q,e)=>e.x&&!e.x.junk&&e.spot===q.sp},
  bait:{en:'Try the {be}. Catch {k} fish with it.',ja:'{bj}を ためしてみな。 それで {k}ひき。',k:2,
@@ -38,6 +38,7 @@ const fill=(s,q)=>s.replace(/\{(\w+)\}/g,(m,k)=>q[k]!=null?q[k]:m);
 function Q(){const r=F().rec();if(!r.q||r.q.day!==gday()){const kinds=Object.keys(KINDS),out=[],used=new Set();
     for(let t=0;t<30&&out.length<3;t++){const k=pickL(kinds);if(used.has(k))continue;const d=KINDS[k].mk();if(!d)continue;used.add(k);out.push({t:k,k:KINDS[k].k,...d,n:0})}
     r.q={day:gday(),L:out};sv()}
+  r.q.L.forEach(q=>{if(q.t==='size'&&!q.cm)q.cm=30});
   return r.q}
 const done=q=>q.n>=q.k;
 const left=()=>Q().L.filter(q=>done(q)&&!q.got).length;

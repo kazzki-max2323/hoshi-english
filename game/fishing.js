@@ -81,9 +81,11 @@ function mkQ(id,rush){const C=CG,types=rush?['mean','rev']:['mean','mean','rev',
 /* ================================================================ 画面 */
 let back=null,tm=null,tq=null;
 const stop=()=>{clearTimeout(tm);clearTimeout(tq);tm=tq=null};
+const BOAT_P=120;   /* 沖・入り江は ゲンじいの 小舟（浜辺の 1日 かしきり） */
 const shCls=c=>({s:'小さな 影',m:'ふつうの 影',b:'大きな 影'})[c];
 function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   if(!spotOpen(r.spot))r.spot='rock';const sel=baitN(r.sel)>0?r.sel:(FISH_BAITS.find(b=>baitN(b.id)>0)||{id:r.sel}).id;r.sel=sel;
+  const needBoat=!!SPOT[r.spot].boat&&r.boat!==gday();
   const left=baitN(sel),any=baitLeft(),newSpot=r.spot!=='rock'&&(r.spot==='pier'?!r.pierSeen:!(r.seen||{})[r.spot]);
   H.show('fish',`<section class="pnl fshp">
     <div class="qtop"><button class="x" id="fshx" aria-label="もどる">←</button><b>🎣 つり</b><span class="qn">${BAIT[sel].ico}${left}</span></div>
@@ -91,9 +93,9 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div class="fshsea sp-${r.spot} ${night()?'nt':''}"><span class="fshrod">🎣</span><span class="fshline"></span><span class="fshflt">🔴</span><span class="fshshadow"></span></div>
     <div class="fshbaits">${FISH_BAITS.filter(b=>b.id==='worm'||b.id===sel||baitN(b.id)>0).map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
     <div id="fshq">${any?'':`<p class="note">えさが ないよ。 🏪 釣具屋さんで 買えるし、 ゴカイは 浜辺の 日づけが かわると また 5回 ぶん もらえるよ</p>`}</div>
-    ${left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
+    ${needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
-    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':sel==='kira'?'fs_kira':sel==='spoon'&&Math.random()<.5?'fs_spoon':night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
+    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':needBoat?'fs_boat':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
   $('fshx').onclick=$('fshbk').onclick=()=>{sf('back');stop();H.home()};
@@ -102,7 +104,9 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
   $('fshshop').onclick=()=>{sf('tap');stop();try{FSHOP.open(()=>open())}catch(e){}};
   $('fshzk').onclick=()=>{sf('tap');stop();try{FSHOP.zukan(()=>open())}catch(e){}};
   if($('fshfire'))$('fshfire').onclick=()=>{sf('tap');stop();try{HUNGER.camp()}catch(e){H.home()}};
-  if($('fshcast'))$('fshcast').onclick=cast}
+  if($('fshcast'))$('fshcast').onclick=cast;
+  if($('fshboat'))$('fshboat').onclick=()=>{if(ST.coins<BOAT_P){sf('wrong');H.toast(`🪙 コインが たりないよ <small>あと ${BOAT_P-ST.coins}まい</small>`);return}
+    ST.coins-=BOAT_P;R().boat=gday();sv();H.head();try{SFX.buy()}catch(e){sf('tap')};H.toast('⛵ <span class="en">"Take good care of her!"</span> <small>だいじに たのむぞ！（ゲンじい）</small>');open()}}
 
 function cast(){const r=R(),bait=r.sel,spot=r.spot;if(!useBait(bait))return open();sv();sf('tap');
   const fish=pickCatch(spot,bait);
@@ -228,6 +232,17 @@ Object.assign(MINA_LINES,{
  fs_riverOpen:[['wow','15ひき！ 河口（the river mouth）が ひらいたよ。 mouth は「口」。 川の 口で 河口なの']],
  fs_sandNew:[['smile','砂浜は なげづり。 きす（sand whiting）や 平たい 魚が 多いよ'],['point','砂浜には 夜に 走る かにや、 しっぽに はりの ある えいも いるんだって。 気をつけてね']],
  fs_riverNew:[['wow','河口は 川と 海の 水が まざる ところ。 川の 魚も 海の 魚も 来るよ'],['smile','秋には さけ（salmon）が 川を のぼって くるんだって。 salmon の l は 読まないよ']],
+ fs_seaOpen:[['wow','30ぴき！ ゲンじいが 小舟を かして くれるって。 沖（the open sea）へ 出られるよ！']],
+ fs_coveOpen:[['wow','45ひき！ 小舟で 火山島の 入り江（cove）まで 行けるように なったよ。 cove は「小さな 入り江」だよ']],
+ fs_seaNew:[['wow','沖は 大物の 海！ かつおや しいら、 まぼろしの かじきも いるんだって'],['point','沖では メタルジグが 大活躍。 まなびの ことば（learn）が 出るよ']],
+ fs_coveNew:[['happy','火山島の 入り江は あたたかい 海。 南の 色の 魚が いっぱい！'],['smile','入り江には ぶだい（parrotfish）や かくれくまのみ（clownfish）が いるよ']],
+ fs_boat:[['smile','沖と 入り江へは ゲンじいの 小舟で。 1回 かりると 浜辺の きょう 1日 つかえるよ'],['point','boat は 小舟、 ship は 大きな 船。 rent a boat で「ボートを かりる」だよ']],
+ fs_egi:[['smile','エギは きもちの ことば（heart）が 出るえさ。 いかや たこが 大好き！'],['point','squid jig ＝ いかの ための ルアー。 jig は ぴょこぴょこ うごかす ものの ことだよ']],
+ fs_jig:[['smile','メタルジグは まなびと ことばの ジャンル。 沖の 大物が よく くうよ'],['point','metal は 金ぞく。 重いから 遠くまで とんで 深くまで しずむの']],
+ fs_blueshark:[['wow','blue shark！ さめの 中でも 旅を する さめだよ。 そっと はなそうね']],
+ fs_clownfish:[['happy','かくれくまのみ！ clown は ピエロ。 イソギンチャクに かえして あげようね']],
+ fs_lionfish:[['worry','みのかさご！ lionfish の とげには どくが あるよ。 さわらないで！']],
+ fs_boxfish:[['smile','box＋fish で はこふぐ。 四角くて かわいいね']],
  fs_kira:[['point','✨きらきらは 苦手な ことばが 出る えさ。 まちがえた ことばに もう いちど 会えるよ'],['happy','苦手な ことばで つると、 ちょっと めずらしい 魚が よって くるんだって']],
  fs_spoon:[['smile','スプーンは ようすの ことば（形容詞）。 big・quiet・bright みたいな ことばが 出るよ'],['point','ぎらっと 光る スプーンは 大きな 口の 魚が すき。 河口の らいぎょや バスに いいよ']],
  fs_stingray:[['worry','あかえい！ stingray の sting は「さす」。 しっぽの はりに 気をつけて！']],

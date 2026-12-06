@@ -95,7 +95,7 @@ function level(){const r=F().rec(),now=F().baseLv(),acc=F().accNow();
 /* ================================================================ 📖 魚図鑑 */
 let zback=null;
 function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,got=Object.keys(r.got).length;
-  const ms=[10,20,30,40,50,60,70].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
+  const ms=[10,20,30,40,50,60,70,80,90,100].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
   H.show('fzk',`<section class="pnl fzp">
     <div class="qtop"><button class="x" id="fzx" aria-label="もどる">←</button><b>📖 魚図鑑</b><span class="qn">${got}/${L.length}</span></div>
     ${FISH_SPOTS.map(s=>`<h4 class="fzh">${s.ico} ${esc(s.ja)}</h4><div class="fzgrid">${L.filter(x=>x.sp[0]===s.id&&!x.junk).map(x=>cell(x,r)).join('')}</div>`).join('')}
@@ -167,6 +167,9 @@ Object.assign(MINA_LINES,{
  fz_50:[['wow','50しゅるい！ 砂浜と 河口の 魚も ふえてきたね']],
  fz_60:[['happy','60しゅるい！ ここまで 来たら ぜんぶ 見たく なるね。 季節を かえて さがしてみて']],
  fz_70:[['wow','70しゅるい…！ のこりは めずらしい 子ばかり。 ✨きらきらの えさも ためしてみて']],
+ fz_80:[['wow','80しゅるい！ 沖や 入り江の 魚も ふえたね']],
+ fz_90:[['happy','90しゅるい…！ のこりは まぼろしの 子たち。 季節と 時間を ていねいに さがそう']],
+ fz_100:[['wow','100しゅるい！！ 「You\'re a legend!」＝ 伝説の 釣り人だね！']],
  fz_note:[['smile','{m}']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fshopNew',2,()=>{const r=F()&&F().rec();return r&&!r.shopSeen&&(r.n||0)>=1?{}:null},()=>['🏪 釣具屋へ',()=>open(()=>H.home())]]);
