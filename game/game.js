@@ -80,7 +80,9 @@ function flyCoin(x,y,n,quick){const d=document.createElement('div');d.className=
 
 /* ---------- screens ---------- */
 let screen='home';
-function show(name,html){screen=name;panel.innerHTML=html;panel.scrollTop=0;if(name!=='home')radioQuiet();musAt()}
+function show(name,html){screen=name;panel.innerHTML=html;panel.scrollTop=0;if(name!=='home'&&!radioHere())radioQuiet();musAt()}
+/* 12/6 ユーザー「釣りの 最中に ラジオ 聞きたい」→ 釣りの 画面（ファイト中 いがい）でも 浜辺の ラジオが しゃべる */
+const radioHere=()=>screen==='fish'&&!!(window.FISH&&FISH.radioOk&&FISH.radioOk());
 /* the beach reaches down to the top of the home panel (a little gap), so the campfire and the shops sit lower on the sand.
    --dock only grows while the screen size stays the same (no jumping when Mina's line gets longer or shorter); it never goes past 250px */
 const DOCK={w:0,h:0,v:0};
@@ -247,7 +249,7 @@ function wipeAll(){
 /* tapping anywhere outside the panel works like its ← button (and that tap does nothing else).
    Result screens without ← mark their "back" button with data-back. Mini games have neither, so they ignore it.
    A running long talk / the novel (data-stay) ignores it too, so a stray tap can't end it; once its ending shows (.kend/.kends) it closes like the rest */
-document.addEventListener('pointerdown',e=>{if(screen==='home'||e.target.closest('#panel,#toast,header,#nowplay,#cheerBox,#cardOv,#cardTop,.cgdvback,#meteor,#bbadge,#minaPop,#dpov,#prteach,#backFab,#bmPop,.ttov,#mamePop,#kataPop'))return;
+document.addEventListener('pointerdown',e=>{if(screen==='home'||(screen==='fish'&&e.target.closest('.bubble,.radio'))||e.target.closest('#panel,#toast,header,#nowplay,#cheerBox,#cardOv,#cardTop,.cgdvback,#meteor,#bbadge,#minaPop,#dpov,#prteach,#backFab,#bmPop,.ttov,#mamePop,#kataPop'))return;
   if(panel.querySelector('[data-stay]')&&!panel.querySelector('.kend,.kends'))return;
   const x=panel.querySelector('.qtop .x')||panel.querySelector('[data-back]');if(!x)return;
   e.preventDefault();e.stopPropagation();x.click();
@@ -464,7 +466,7 @@ function makeLine(lv){const L=LEVELS[lv],r=Math.random(),sn=seasonNow(),inSn=sn&
   const others=shuffle(pool.filter(o=>o!==ans&&o[0]!==ans[0]&&o[1]!==ans[1]&&!overlap(o[1],ans[1]))).slice(0,n-1);
   return {lv,en:ans[0],ja:ans[1],kind:pool===words||pool===sw?'w':'s',review:!!rw,sea:pool===sw&&sn[1],opts:shuffle([ans[1],...others.map(o=>o[1])])}}
 function tick(){
-  if(screen!=='home'||talking||cheerOn||cheerDue()||document.hidden||$('dpov')||performance.now()<nextAt||(window.MINA&&MINA.busy()))return;
+  if((screen!=='home'&&!radioHere())||talking||cheerOn||cheerDue()||document.hidden||$('dpov')||performance.now()<nextAt||(window.MINA&&MINA.busy()))return;
   if(cur&&cur.src==='folk'&&!cur.done)return;                // a resident is talking
   const on=ST.radios.map((r,i)=>[r,i]).filter(([r])=>r.on&&!asleep(r));if(!on.length)return;
   let pickd=pick(on);if(on.length>1)while(pickd[1]===lastRadio)pickd=pick(on);
@@ -663,7 +665,7 @@ function playTrack(id){if(inShop()&&songOk(id)){ST.shopSong=id;save()}
   if(!ST.sound){toast('🔇 音を オンにすると きこえるよ');return}try{startMusic(id,inShop()?36000:3600);musWhere=inShop()?'shop':screen}catch(e){}toast(`🎵 ${TRACKS[id].name}`,1800)}
 
 /* what the treasure map (game/adventure.js) needs from here */
-window.HE={okSpot,afterTalk,talkBusy,goods,stopMusic:()=>stopMusic(true),books,gramFrom:(lv,back)=>gramList(lv,back||null),book:(lv,bi,onlyLeft)=>cards(lv,bi,onlyLeft),shop,gramList,isLearned,getBook,get playing(){return MUS.on?MUS.id:null},get bgmOn(){return MUS.on&&/^bgm:/.test(musWhere||'')?MUS.id:null},placeBgm:(name,o)=>{placeBgm[name]=o},musAt,shopSong,get shopSongId(){return songOk(ST.shopSong)?ST.shopSong:null},on:(n,f)=>{(hooks[n]=hooks[n]||[]).push(f)},rest:ms=>{nextAt=Math.max(nextAt,performance.now()+ms)},LV_ORDER,allWords,gramNote,gramQuiz,gramTry,gramShop:lv=>shop('gram',lv),onSale,timeBadge,panel,show,home,say,loadAud,addCoins,toast,coinBurst,flyCoin,head,esc,shuffle,allWords,playTrack,radioWake,cheerSoon:()=>{cheerAt=CHEER_EVERY},bgSoon:()=>{bgAt=bgNext},meteorSoon:g=>{metAt=0;if(g)spawnMeteor(true)},folkSoon:()=>{folkNext=0},get screen(){return screen},get stage(){return {nextIn:Math.round(nextAt-performance.now()),talking,question:!!(cur&&!cur.done),cheer:cheerOn,folk:!!folkNow}}};
+window.HE={radioQuiet,okSpot,afterTalk,talkBusy,goods,stopMusic:()=>stopMusic(true),books,gramFrom:(lv,back)=>gramList(lv,back||null),book:(lv,bi,onlyLeft)=>cards(lv,bi,onlyLeft),shop,gramList,isLearned,getBook,get playing(){return MUS.on?MUS.id:null},get bgmOn(){return MUS.on&&/^bgm:/.test(musWhere||'')?MUS.id:null},placeBgm:(name,o)=>{placeBgm[name]=o},musAt,shopSong,get shopSongId(){return songOk(ST.shopSong)?ST.shopSong:null},on:(n,f)=>{(hooks[n]=hooks[n]||[]).push(f)},rest:ms=>{nextAt=Math.max(nextAt,performance.now()+ms)},LV_ORDER,allWords,gramNote,gramQuiz,gramTry,gramShop:lv=>shop('gram',lv),onSale,timeBadge,panel,show,home,say,loadAud,addCoins,toast,coinBurst,flyCoin,head,esc,shuffle,allWords,playTrack,radioWake,cheerSoon:()=>{cheerAt=CHEER_EVERY},bgSoon:()=>{bgAt=bgNext},meteorSoon:g=>{metAt=0;if(g)spawnMeteor(true)},folkSoon:()=>{folkNext=0},get screen(){return screen},get stage(){return {nextIn:Math.round(nextAt-performance.now()),talking,question:!!(cur&&!cur.done),cheer:cheerOn,folk:!!folkNow}}};
 save();head();setTimeout(()=>{placeRadios();save();drawRadios()},300);home();SC.update(ST.coins);
 addEventListener('resize',()=>{if(cur)fitBubbles()});
 })();
