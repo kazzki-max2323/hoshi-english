@@ -99,7 +99,7 @@ function level(){const r=F().rec(),now=F().baseLv(),acc=F().accNow();
 /* ================================================================ 📖 魚図鑑 */
 let zback=null;
 function zukan(bk){zback=bk||zback||(()=>H.home());const r=F().rec(),L=F().LIST,got=Object.keys(r.got).length;
-  const ms=[10,20,30,40,50,60,70,80,90,100,125,150,175,200,250,300,350,400].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
+  const ms=[10,20,30,40,50,60,70,80,90,100,125,150,175,200,250,300,350,400,450,500,550,600].filter(n=>got>=n&&!(r.zm||{})[n]);let mk=null;if(ms.length){r.zm=r.zm||{};ms.forEach(n=>r.zm[n]=1);mk='fz_'+ms[ms.length-1];sv()}
   H.show('fzk',`<section class="pnl fzp">
     <div class="qtop"><button class="x" id="fzx" aria-label="もどる">←</button><b>📖 魚図鑑</b><span class="qn">${got}/${L.length}</span></div>
     ${(()=>{const mo=F().month(),S=L.filter(x=>x.mo&&(x.mo.length<=4||x.ev)&&x.mo.includes(mo)&&!x.junk);return S.length?`<h4 class="fzh">📅 ${mo}月の 季節の 生きもの</h4><div class="fzgrid">${S.map(x=>cell(x,r)).join('')}</div>`:''})()}
@@ -185,7 +185,11 @@ Object.assign(MINA_LINES,{
  fz_250:[['wow','250しゅるい！ 図鑑が ずっしり 重いね。 heavy は「重い」']],
  fz_300:[['wow','300しゅるい…！ 「You are a fish master!」 もう 名人だね']],
  fz_350:[['love','350しゅるい！ ゲンじいも びっくりしてたよ。 「amazing」＝ すごい！']],
- fz_400:[['love','400しゅるい いじょう！ ほとんど ぜんぶ。 「I am proud of you.」＝ ほこりに 思うよ']],
+ fz_400:[['love','400しゅるい いじょう！ 「I am proud of you.」＝ ほこりに 思うよ']],
+ fz_450:[['wow','450しゅるい！ 浜辺の 博士だね。 「expert」＝ 名人']],
+ fz_500:[['love','500しゅるい！ すごすぎる…。 「unbelievable」＝ 信じられない！']],
+ fz_550:[['happy','550しゅるい！ 図鑑が ずっしり 重く なったね。 「heavy」＝ 重い']],
+ fz_600:[['love','600しゅるい いじょう！ ほとんど ぜんぶ だよ。 「You did it!」＝ やりとげたね！']],
  fz_note:[['smile','{m}']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fshopNew',2,()=>{const r=F()&&F().rec();return r&&!r.shopSeen&&(r.n||0)>=1?{}:null},()=>['🏪 釣具屋へ',()=>open(()=>H.home())]]);
