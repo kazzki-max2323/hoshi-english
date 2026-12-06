@@ -108,7 +108,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
     ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
-  try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea(H.panel.querySelector('#fbox')?100:150))}catch(e){}
+  try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea())}catch(e){}
   /* 「なげる」は 釣り場の 絵の 中・釣り人の 足もとに（スクロールしなくても おせる） */
   try{const sea=H.panel.querySelector('.fshsea');['fshcast','fshres'].forEach(id=>{const b=$(id);if(b&&sea){b.classList.add('fshin');b.style.top=FSCENE.castTop(r.spot)+'%';sea.appendChild(b)}})}catch(e){}
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
@@ -128,12 +128,12 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
 
 const TK=()=>{try{return FTAIKAI.active()}catch(e){return null}};
 /* スクロールしないで 遊べるように 釣り場の 絵の 高さを 画面に あわせる（ファイト中も 投げる前も） */
-function fitSea(min){const P=H.panel,sea=P&&P.querySelector('.fshsea');if(!sea||!sea.classList.contains('fsc'))return;
-  sea.style.height='';const nat=sea.offsetHeight,box=(P.offsetParent||document.body).clientHeight-64,rest=P.scrollHeight-nat;
-  /* ファイト中（.fin＝問題が 絵の 中）は 絵を 大きく（横:縦 1.25 まで） */
-  const h=sea.classList.contains('fin')?Math.max(min||120,Math.min(box-rest-6,Math.round(sea.clientWidth/1.25))):Math.max(min||120,Math.min(nat,box-rest-6));sea.style.height=h+'px';
+function fitSea(){const P=H.panel,sea=P&&P.querySelector('.fshsea');if(!sea||!sea.classList.contains('fsc'))return;
+  /* 12/6 ユーザー「釣り画面が 小さくならないで」→ 投げる前・待つ・ファイト・結果で いつも 同じ 大きさ（横:縦 1.25 まで・画面に 入る 高さ）。 下の えさ・ボタンは 下へ */
+  const box=(P.offsetParent||document.body).clientHeight-64,head=sea.getBoundingClientRect().top-P.getBoundingClientRect().top+P.scrollTop;
+  const h=Math.max(150,Math.min(box-head-16,Math.round(sea.clientWidth/1.25)));sea.style.height=h+'px';
   try{FSCENE.fit();const cb=['fshcast','fshres'].map(i=>$(i)).filter(b=>b&&b.classList.contains('fshin'));cb.forEach(b=>b.style.top=FSCENE.castTop(R().spot)+'%')}catch(e){}}
-addEventListener('resize',()=>{if(H.screen==='fish')setTimeout(()=>fitSea(H.panel.querySelector('#fbox')?100:150),60)});
+addEventListener('resize',()=>{if(H.screen==='fish')setTimeout(fitSea,60)});
 function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0)return open();FTAIKAI.use()}else if(!useBait(bait))return open();sv();sf('tap');
   const fish=force||pickCatch(spot,bait);if(force){(r.nday=r.nday||{})[force.id]=gday();sv()}
   const sec=H.panel.querySelector('.fshp');sec.dataset.stay=1;
@@ -141,6 +141,7 @@ function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0
   {const n=H.panel.querySelector('.qtop .qn');if(n)n.textContent=BAIT[bait].ico+baitN(bait)}
   const sea=H.panel.querySelector('.fshsea'),q=$('fshq');sea.classList.add('cast');try{FSCENE.set('cast')}catch(e){}
   q.innerHTML='<p class="note fshwait">… しーん …</p>';
+  if(sea.classList.contains('fsc')){sea.classList.add('fin');sea.appendChild(q)}
   /* 影が よってくる */
   const d2=1300+Math.random()*1200;
   tm=setTimeout(()=>{if(H.screen!=='fish')return;try{FSCENE.set('come',{c:fish.c,r:fish.r,id:fish.junk?'':fish.id,ms:d2})}catch(e){}const sh=sea.querySelector('.fshshadow');sh.className=`fshshadow c-${fish.c} ${fish.r>=4?'glow':''} come`;
@@ -190,19 +191,21 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   const win=()=>{if(F.over)return;F.over=true;stop();land(fish,spot,F)};
   const lose=()=>{if(F.over)return;F.over=true;stop();escape(F)};
   try{FBUDDY.cheer(sea)}catch(e){}
-  upd();setTimeout(next,450);setTimeout(()=>fitSea(100),520)}
+  upd();setTimeout(next,450);setTimeout(fitSea,520)}
 
 /* ---------------------------------------------------------------- 結果 */
 function after(html){const q=$('fshq');if(!q)return;
-  {const sea=q.parentNode;if(sea&&sea.classList.contains('fshsea')){sea.classList.remove('fin');const sub=H.panel.querySelector('.fshsub');if(sub)sub.parentNode.insertBefore(q,sub);else sea.after(q);setTimeout(()=>fitSea(150),30)}}setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
+  {const sea=q.parentNode;if(sea&&sea.classList.contains('fshsea')){sea.classList.remove('fin');const sub=H.panel.querySelector('.fshsub');if(sub)sub.parentNode.insertBefore(q,sub);else sea.after(q);setTimeout(fitSea,30)}}setTimeout(()=>{try{FBUDDY.bind()}catch(e){}},0);const r=R(),left=baitN(r.sel);
   const sec=H.panel.querySelector('.fshp');if(sec)delete sec.dataset.stay;const bx=$('fshx');if(bx)bx.hidden=false;
   const sea=H.panel.querySelector('.fshsea');if(sea){sea.className=`fshsea sp-${r.spot} ${night()?'nt':''} ${sea.querySelector('.fscv')?'fsc':''}`;const sh=sea.querySelector('.fshshadow');if(sh)sh.className='fshshadow'}
   if(TK()){const t=TK();q.innerHTML=html+FTAIKAI.banner()+`<div class="row fshnx">${t.left>0?`<button id="fshag" class="big">🎣 つぎ <small>のこり ${t.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`}</div>`;
     if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
-    if($('fshres'))$('fshres').onclick=()=>{sf('open');FTAIKAI.result()};return}
+    if($('fshres'))$('fshres').onclick=()=>{sf('open');FTAIKAI.result()};pinAg();return}
   q.innerHTML=html+`<div class="row fshnx">${left?`<button id="fshag" class="big">🎣 もう いちど <small>${BAIT[r.sel].ico}${left}</small></button>`:''}<button id="fshdone" class="${left?'sub':'big'}">${left?'えさ・釣り場を かえる':'もどる'}</button></div>`;
   if($('fshag'))$('fshag').onclick=()=>{sf('tap');open();setTimeout(()=>{const b=$('fshcast');if(b)b.click()},60)};
-  $('fshdone').onclick=()=>{sf('step');open()}}
+  $('fshdone').onclick=()=>{sf('step');open()};pinAg()}
+/* 「もう いちど」も 絵の 中の 釣り人の 足もとへ（スクロールしなくても つづけられる） */
+function pinAg(){try{const sea=H.panel.querySelector('.fshsea.fsc');['fshag','fshres'].forEach(id=>{const b=$(id);if(b&&sea){b.classList.add('fshin');b.style.top=FSCENE.castTop(R().spot)+'%';sea.appendChild(b)}})}catch(e){}}
 const dj=(t,v)=>{try{FDIARY.add(t,v)}catch(e){}};
 const fq=e=>{try{const L=FQUEST.hit(e);if(L.length)dj('q',L.length);return FQUEST.note(L)}catch(er){return ''}};
 function escape(F){try{FSCENE.set('escape')}catch(e){}const I=F.miss[F.miss.length-1];try{FTAIKAI.add(null,0)}catch(e){}dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
