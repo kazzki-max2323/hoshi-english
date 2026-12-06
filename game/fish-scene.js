@@ -28,6 +28,50 @@ function blob(x,cx,cy,len,dir,a,col){x.save();x.translate(cx,cy);x.scale(dir,1);
   x.beginPath();x.ellipse(0,0,len*.42,len*.17,0,0,Math.PI*2);x.fill();
   x.beginPath();x.moveTo(len*.36,0);x.lineTo(len*.56,-len*.15);x.lineTo(len*.56,len*.15);x.closePath();x.fill();x.restore()}
 
+
+/* ---------------------------------------------------------------- 時間帯・季節・天気（12/6 ユーザー「早朝・昼・夕方・夜、季節、天候」）
+   時間は 浜辺の 時計（SCENE.dbg().gh）、季節は 月、天気は 浜辺と 同じ 本当の 天気（WX.code）。
+   window.FSC_TEST={tod:'dawn'|'day'|'eve'|'night',wx:'clear'|'cloud'|'fog'|'rain'|'storm'|'snow',ss:'spring'|'summer'|'autumn'|'winter'} で ためせる */
+function envNow(){const T=window.FSC_TEST||{};let h=12;try{h=SCENE.dbg().gh}catch(e){}
+  const tod=T.tod||(h>=19||h<4.5?'night':h<7.5?'dawn':h>=16?'eve':'day');
+  const m=new Date().getMonth()+1,ss=T.ss||(m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter');
+  let wx=T.wx;if(!wx){let c=null;try{c=window.WX_TEST!=null?window.WX_TEST:WX.code}catch(e){}
+    wx=c==null?'clear':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c===3?'cloud':'clear'}
+  return {tod,ss,wx}}
+const ENV_LABEL=e=>({dawn:'🌅 早朝',day:'☀️ 昼',eve:'🌇 夕方',night:'🌙 夜'}[e.tod])+'・'+({spring:'🌸 春',summer:'🌻 夏',autumn:'🍁 秋',winter:'⛄ 冬'}[e.ss])+({clear:'',cloud:'・☁️ くもり',fog:'・🌫️ きり',rain:'・☔ 雨',storm:'・⛈️ あらし',snow:'・❄️ 雪'}[e.wx]);
+function grad(x,y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function glow(x,cx,cy,r,c){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore()}
+/* 絵の すぐ上に 色を かさねる */
+function envBack(x,s,t,WL){const E=s.E,P=s.P,top=-ET-OFF-10,bot=H+EB+10;if(P.dark)return;
+  if(E.tod==='dawn'){x.fillStyle=grad(x,top,WL,[[0,'rgba(110,90,170,.38)'],[.55,'rgba(255,150,140,.30)'],[1,'rgba(255,205,150,.38)']]);x.fillRect(-10,top,VW+20,WL-top);
+    x.fillStyle='rgba(120,110,170,.16)';x.fillRect(-10,WL,VW+20,bot-WL);if(E.wx==='clear'||E.wx==='fog')glow(x,VW*.82,WL-4,150,'rgba(255,215,160,.55)')}
+  else if(E.tod==='eve'){x.fillStyle=grad(x,top,WL,[[0,'rgba(80,50,130,.36)'],[.5,'rgba(255,110,60,.34)'],[1,'rgba(255,165,70,.46)']]);x.fillRect(-10,top,VW+20,WL-top);
+    x.fillStyle='rgba(150,70,60,.20)';x.fillRect(-10,WL,VW+20,bot-WL);
+    if(E.wx==='clear'||E.wx==='cloud'){glow(x,VW*.8,WL-8,170,'rgba(255,170,80,.6)');x.fillStyle='rgba(255,190,110,.45)';for(let i=0;i<9;i++){const w=60-i*5+Math.sin(t/300+i)*6;x.fillRect(VW*.8-w/2,WL+3+i*4,w,2)}}}
+  else if(E.tod==='night'){if(E.wx==='clear'){const mx=VW*.8,my=top+ (WL-top)*.32+20;glow(x,mx,my,60,'rgba(220,230,255,.35)');x.fillStyle='#f4f1d8';x.beginPath();x.arc(mx,my,12,0,7);x.fill();x.fillStyle='rgba(200,196,170,.6)';x.fillRect(mx-5,my-3,4,3);x.fillRect(mx+3,my+3,3,3)}}
+  /* 季節の 色 */
+  const sc={spring:'rgba(255,190,220,.10)',summer:'rgba(255,240,170,.08)',autumn:'rgba(230,130,50,.12)',winter:'rgba(170,200,255,.16)'}[E.ss];if(sc){x.fillStyle=sc;x.fillRect(-10,top,VW+20,bot-top)}
+  /* 天気 */
+  if(E.wx==='cloud'||E.wx==='rain'||E.wx==='storm'||E.wx==='snow'){const k={cloud:.26,rain:.36,storm:.5,snow:.22}[E.wx],c=E.wx==='snow'?'205,215,230':'90,100,115';
+    x.fillStyle=`rgba(${c},${k})`;x.fillRect(-10,top,VW+20,bot-top);
+    x.fillStyle=E.wx==='snow'?'rgba(240,244,250,.55)':`rgba(${E.tod==='night'?'40,45,60':'150,155,165'},.55)`;
+    for(let i=0;i<6;i++){const cx=((i*137+t*.006*(1+i%3))%(VW+240))-120,cy=top+18+(i%3)*22+ET*.3;x.beginPath();x.ellipse(cx,cy,70+i%2*30,16,0,0,7);x.ellipse(cx+40,cy-8,40,14,0,0,7);x.fill()}}
+  if(E.wx==='fog'){x.fillStyle=grad(x,WL-90,WL+60,[[0,'rgba(235,238,242,0)'],[.5,'rgba(235,238,242,.6)'],[1,'rgba(235,238,242,0)']]);x.fillRect(-10,WL-90,VW+20,150)}}
+/* いちばん 前に ふるもの（雨・雪・花びら・葉・ほたる） */
+function envFront(x,s,t,dt,WL){const E=s.E,top=-ET-OFF;s.wp=s.wp||[];
+  const kind=E.wx==='rain'||E.wx==='storm'?'rain':E.wx==='snow'?'snow':s.P.dark?'':E.ss==='spring'?'petal':E.ss==='autumn'?'leaf':E.ss==='summer'&&E.tod==='night'?'fly':'';
+  const want={rain:E.wx==='storm'?120:70,snow:70,petal:14,leaf:11,fly:12,'':0}[kind];
+  while(s.wp.length<want){const k=kind,y0=s.wp.length<want*.7&&!s.wpInit?rnd(top,H):top-10;
+    s.wp.push(k==='fly'?{k,x:rnd(0,VW*.45),y:rnd(top+40,WL-10),ph:rnd(0,6)}:{k,x:rnd(-40,VW),y:y0,vx:k==='rain'?-60:rnd(-20,20),vy:k==='rain'?rnd(520,700):k==='snow'?rnd(25,50):rnd(28,50),r:rnd(0,6),c:k==='leaf'?['#d9541e','#e8902a','#c23b22','#e6b032'][Math.random()*4|0]:'#ffc4dc'})}
+  s.wpInit=1;if(s.wp.length>want)s.wp.length=want;
+  s.wp.forEach(p=>{if(p.k==='fly'){const a=.4+.6*Math.max(0,Math.sin(t/400+p.ph));glow(x,p.x+Math.sin(t/900+p.ph)*14,p.y+Math.cos(t/700+p.ph)*8,9,`rgba(200,255,120,${a*.7})`);return}
+    p.x+=(p.vx+(p.k==='rain'?0:Math.sin(t/700+p.r)*18))*dt;p.y+=p.vy*dt;p.r+=dt*2;
+    const floor=p.k==='rain'||p.k==='snow'?WL+rnd(0,4):WL;
+    if(p.y>floor||p.x<-50){if(p.k==='rain'&&Math.random()<.35&&p.x>0&&p.x<VW)s.rings.push({x:p.x,t:.55});p.x=rnd(-20,VW+40);p.y=top-10}
+    if(p.k==='rain'){x.strokeStyle='rgba(210,225,245,.55)';x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-2,p.y+12);x.stroke()}
+    else if(p.k==='snow'){x.fillStyle='rgba(255,255,255,.9)';x.fillRect(p.x|0,p.y|0,3,3)}
+    else{x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-3,-2,6,4);x.restore()}});
+  if(E.wx==='storm'){if(!s.ln||t>s.ln){s.ln=t+rnd(5000,11000);s.lf=1}if(s.lf>0){x.fillStyle=`rgba(235,240,255,${s.lf*.55})`;x.fillRect(-10,top-10,VW+20,CH+20);s.lf=Math.max(0,s.lf-dt*3)}}}
 function mount(sea,spot,night,ready){
   if(!sea)return;const bg=img('assets/fishspot/'+(SP[spot]?spot:'rock')+'.png');img('assets/fishspot/angler.png');
   let cv=sea.querySelector('canvas.fscv');
@@ -41,6 +85,7 @@ function mount(sea,spot,night,ready){
   S={cv,x:cv.getContext('2d'),sea,spot,P,night:!!night||!!P.dark,bg,st:'idle',t0:now(),p:0,tense:false,amb,parts:[],rings:[],fish:null,
     fx:0,fy:0,shake:0,flash:0,hit:0,kick:0,bubbles:[],last:now(),stars:Array.from({length:22},()=>[Math.random()*VW,Math.random()*P.wl*H*.8-OFF,Math.random()*6])};
   S.x.imageSmoothingEnabled=false;
+  S.E=envNow();try{let lb=sea.querySelector('.fshenv');if(!lb){lb=document.createElement('span');lb.className='fshenv';sea.appendChild(lb)}lb.textContent=ENV_LABEL(S.E)}catch(e){}
   const loop=()=>{if(!S||S.cv!==cv)return;if(!cv.isConnected){S=null;return}S.raf=requestAnimationFrame(loop);draw()};loop()}
 
 /* ---------------------------------------------------------------- 状態 */
@@ -68,9 +113,11 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   x.translate(0,ET+OFF);
   if(s.shake>0){x.translate(rnd(-5,5)*s.shake,rnd(-3,3)*s.shake);s.shake=Math.max(0,s.shake-dt*2.6)}
   if(ok(s.bg)){x.drawImage(s.bg,0,0,W,H);if(EB>0)x.drawImage(s.bg,0,H-2,W,2,0,H-1,W,EB+2)}else{x.fillStyle='#3b8fc4';x.fillRect(0,0,VW,H+EB)}
+  if(!s.Et||t-s.Et>5000){s.Et=t;const e=envNow();if(s.E&&e.wx!==s.E.wx)s.wp=[];s.E=e}
   /* 夜 */
   if(s.night&&!P.dark){x.fillStyle='rgba(10,16,48,.58)';x.fillRect(-10,-ET-OFF-10,VW+20,CH+ET+OFF+40);
-    x.fillStyle='#fff';s.stars.forEach(([a,b,ph])=>{x.globalAlpha=.4+.4*Math.sin(t/600+ph);x.fillRect(a|0,b|0,2,2)});x.globalAlpha=1}
+    if(s.E.wx==='clear'||s.E.wx==='fog')s.stars.forEach(([a,b,ph])=>{x.fillStyle='#fff';x.globalAlpha=.4+.4*Math.sin(t/600+ph);x.fillRect(a|0,b|0,2,2)});x.globalAlpha=1}
+  envBack(x,s,t,WL);
   /* 水面の きらめき */
   x.fillStyle=s.night?'rgba(190,210,255,.35)':'rgba(255,255,255,.55)';
   for(let i=0;i<12;i++){const px=((i*53+t*.012*(i%2?1:-1))%(VW+60)+VW+60)%(VW+60)-30,w=8+(i*7%14);x.fillRect(px|0,(WL-2+(i%3)*3)|0,w,2)}
@@ -165,6 +212,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.5;
   s.rings=s.rings.filter(r=>{r.t+=dt;if(r.t<0)return true;if(r.t>1)return false;x.globalAlpha=1-r.t;x.beginPath();x.ellipse(r.x,WL,6+r.t*38,2+r.t*7,0,0,7);x.stroke();x.globalAlpha=1;return true});
 
+  envFront(x,s,t,dt,WL);
   /* HIT！ */
   if(s.hit&&t-s.hit<1100){const k=(t-s.hit)/1100,z=k<.15?lerp(2.2,1,k/.15):1;x.save();x.globalAlpha=k>.75?(1-k)/.25:1;x.translate(VW/2,H*.28);x.scale(z,z);
     x.font='900 64px "Arial Black",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#5a1408';x.strokeText('HIT!',0,0);x.fillStyle='#ffd23c';x.fillText('HIT!',0,0);x.restore()}
@@ -183,5 +231,5 @@ const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((ET+OFF-CT+P.fy
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
   let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
   VW=w;CH=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;S.x.imageSmoothingEnabled=false}}
-window.FSCENE={mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
+window.FSCENE={env:envNow,envLabel:ENV_LABEL,mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
 })();

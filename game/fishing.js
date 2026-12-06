@@ -27,6 +27,8 @@ const gday=()=>ST.gday||0;
 const GHr=()=>{try{return SCENE.dbg().gh}catch(e){return 12}};
 const night=()=>{const h=GHr();return h>=19||h<5};
 const month=()=>new Date().getMonth()+1;
+const envKey=()=>{try{const e=FSCENE.env();if(e.wx==='snow')return 'fs_wxSnow';if(e.wx==='storm')return 'fs_wxStorm';if(e.wx==='fog')return 'fs_wxFog';if(Math.random()<.5)return null;if(e.wx==='rain')return 'fs_wxRain';if(e.tod==='dawn'||e.tod==='eve')return 'fs_mazume';return 'fs_ss_'+e.ss}catch(x){return null}};
+const mazume=()=>{try{const t=FSCENE.env().tod;return t==='dawn'||t==='eve'}catch(e){return false}};
 const raining=()=>{try{return typeof rainKind==='function'&&rainKind()>0}catch(e){return false}};
 /* ---------- えさ ---------- */
 function freeLeft(){const r=R();if(r.day!==gday()){r.day=gday();r.used=0}return Math.max(0,BAIT.worm.free-(r.used||0))}
@@ -43,7 +45,7 @@ const eatable=()=>LIST.filter(x=>!x.no);
 function weightOf(x,spot,bait){if(!x.sp.includes(spot))return 0;let w=x.w;
   if(x.mo&&!x.mo.includes(month()))w*=x.ev?0:.15;
   const n=night();if(x.t==='n'&&!n)w*=.25;if(x.t==='d'&&n)w*=.3;
-  if(x.rain&&raining())w*=2.2;if(x.bt&&x.bt===bait)w*=2.5;if(bait==='kira'&&x.r>=3)w*=1.6;return w}
+  if(x.rain&&raining())w*=2.2;if(x.c==='b'&&mazume())w*=1.4;if(x.bt&&x.bt===bait)w*=2.5;if(bait==='kira'&&x.r>=3)w*=1.6;return w}
 function pickCatch(spot,bait){const ws=LIST.map(x=>weightOf(x,spot,bait)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
   for(let i=0;i<LIST.length;i++){r-=ws[i];if(r<=0)return LIST[i]}return BY.goby}
 /* いま この 釣り場で つれそうな 魚（図鑑の ヒントに つかう） */
@@ -106,7 +108,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();const r=R(),L=rawList();
     ${!needBoat&&left&&nushi?`<button id="fshnushi" class="big">👑 ヌシの けはい…！ <small>いどむ（25問）</small></button>`:''}
     ${tk?(tk.left>0?`<button id="fshcast" class="big">🎣 なげる <small>大会 のこり ${tk.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`):needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
-    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:night()?'fs_night':'fs_open',{b:BAIT[sel].ja,g:BAIT[sel].g})}
+    ${minaBox(!r.n?'fs_first':!any?'fs_out':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:envKey()||(night()?'fs_night':'fs_open'),{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea())}catch(e){}
   /* 「なげる」は 釣り場の 絵の 中・釣り人の 足もとに（スクロールしなくても おせる） */
@@ -288,6 +290,15 @@ Object.assign(MINA_LINES,{
  fs_seaNew:[['wow','沖は 大物の 海！ かつおや しいら、 まぼろしの かじきも いるんだって'],['point','沖では メタルジグが 大活躍。 まなびの ことば（learn）が 出るよ']],
  fs_streamOpen:[['happy','60ぴき！ 山の 渓流（mountain stream）でも つれるように なったよ。 stream は「小川・ながれ」だよ']],
  fs_streamNew:[['smile','渓流の 水は つめたくて すんでるね。 いわな（char）や やまめ（masu trout）が かくれてるよ'],['wow','渓流には まぼろしの いとう（taimen）も いるんだって…！']],
+ fs_mazume:[['point','朝と 夕方は「まずめ」って いって、 大物が えさを 追いやすい 時間なの'],['smile','空の 色が きれいだね。 dawn は「夜明け」、 dusk は「夕ぐれ」']],
+ fs_wxRain:[['smile','雨の 日は くろだいや なまずが 元気に なるよ。 「It\'s raining.」'],['think','rain の 音、 すきだな。 水面の わっかを 見てね']],
+ fs_wxStorm:[['wow','かみなり！ thunder は 音、 lightning は 光の ほうだよ'],['think','あらしの 日は 波が 高いから 気をつけてね']],
+ fs_wxSnow:[['wow','雪だ！ 「It\'s snowing.」 つめたい 水の 魚が 元気な 季節だよ'],['smile','snowflake は「雪の ひとひら」。 flake は 小さな かけら']],
+ fs_wxFog:[['think','きりが 出てるね。 fog は「きり」、 foggy で「きりの こい」']],
+ fs_ss_spring:[['smile','桜の 花びらが ふってくるね。 cherry blossom の 季節だよ'],['happy','春は 魚も 浅い 所に よってくるの。 spring は「春」と「ばね」と「いずみ」']],
+ fs_ss_summer:[['smile','夏の 夜は ほたる（firefly）が とぶよ。 fire＋fly で「火の 虫」'],['happy','夏は 南の 色の 魚が ふえるよ。 図鑑の 季節の 生きものも 見てね']],
+ fs_ss_autumn:[['smile','落ち葉が ひらひら…。 fall は「落ちる」で、 アメリカでは 秋も fall って 言うよ'],['happy','秋は さんまや さけの 季節。 図鑑の いちばん 上を 見てね']],
+ fs_ss_winter:[['smile','さむいね。 冬は 流氷の海や 湖の 魚が おいしい 季節だよ'],['think','winter の 水は すんでて、 そこまで よく 見えるね']],
  fs_xmasworm:[['wow','クリスマスツリーみたいな 生きもの！ 12月 だけの 季節イベントだよ'],['happy','「Merry Christmas!」 海の 中にも ツリーが あるんだね']],
  fs_pumpkinseed:[['happy','ハロウィンの 魚！ 10月 だけの 季節イベントだよ。 「Trick or treat!」']],
  fs_heartcockle:[['happy','ハートの 貝…！ 2月 だけ。 「Happy Valentine\'s Day!」']],
