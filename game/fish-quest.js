@@ -11,7 +11,7 @@ const minaBox=(k,v)=>{const [ex,tx]=ML(k,v);return tx?`<div class="kmina"><span 
 const sv=()=>{try{save()}catch(e){}};
 const F=()=>window.FISH;
 const gday=()=>ST.gday||0;
-const open_=id=>{const s=FISH_SPOTS.find(x=>x.id===id);return s&&(!s.need||(F().rec().n||0)>=s.need)};
+const open_=id=>{try{return F().spotOpen(id)}catch(e){return id==='rock'}};
 
 /* 依頼の 形。 mk() で 中身を きめる。 en/ja の {x} は 中身で うめる */
 const KINDS={

@@ -257,3 +257,4 @@ body .pnl.fshp:has(>.fshside){padding-bottom:12px!important}
 .pnl.fshp[data-stay]:has(>.fshside){grid-template-columns:var(--fsw,560px)}
 .pnl.fshp[data-stay]>.fshside{display:none}
 }
+.pnl .fshtab.fshlock{opacity:.6;border-style:dashed}

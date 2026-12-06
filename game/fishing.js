@@ -37,7 +37,16 @@ function baitLeft(){return FISH_BAITS.reduce((a,b)=>a+baitN(b.id),0)}
 function useBait(id){const r=R();if(id==='worm'&&freeLeft()>0){r.used=(r.used||0)+1;lastSrc='free';return true}if((r.bait[id]||0)>0){r.bait[id]--;lastSrc='bag';return true}return false}
 let lastSrc='';
 function addBait(id,n){const r=R();r.bait[id]=(r.bait[id]||0)+n;sv()}
-const spotOpen=id=>!SPOT[id].need||(R().n||0)>=SPOT[id].need;
+/* 釣り場は ⛏鉱山で 見つける 地図で ひらく（12/6）。 岩場だけ さいしょから */
+const MAPF={pier:1,sand:2,river:4,sea:6,cove:8,stream:11,deep:14,lake:17,ice:21,mangrove:25,cave:30};
+const maps=()=>{const r=R();if(!r.maps||typeof r.maps!=='object')r.maps={};return r.maps};
+const spotOpen=id=>id==='rock'||!!maps()[id];
+/* 地下 f階で 出る 地図（まだ もっていない・深いほど 先の 釣り場） */
+function mapFor(f){const L=FISH_SPOTS.filter(s=>MAPF[s.id]&&MAPF[s.id]<=f&&!spotOpen(s.id));if(!L.length)return null;
+  const none=!Object.keys(maps()).length;if(Math.random()>(none?.55:.22))return null;
+  let tot=0;const W=L.map(s=>{const w=MAPF[s.id]**1.5;tot+=w;return w});let x=Math.random()*tot;for(let i=0;i<L.length;i++){x-=W[i];if(x<=0)return L[i].id}return L[L.length-1].id}
+function giveMap(id){if(!SPOT[id])return false;if(spotOpen(id))return false;maps()[id]=gday()||1;sv();try{RECENT.add('fmap',{sp:id})}catch(e){}return true}
+const openLine=id=>ML('fs_'+id+'Open',{})
 /* ---------- バケツ（hunger.js も つかう） ---------- */
 const rawList=()=>{const r=R();return Object.keys(r.raw).filter(id=>r.raw[id]>0&&BY[id]&&!BY[id].no).map(id=>({...BY[id],n:r.raw[id],where:BY[id].c==='b'?'つった 大物！':(SPOT[BY[id].sp[0]]||{ja:'岩場'}).ja+'で つった'}))};
 function takeRaw(id){const r=R();if(!r.raw[id])return false;r.raw[id]--;if(r.raw[id]<=0)delete r.raw[id];sv();return true}
@@ -101,7 +110,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();inFight=false;const r=R()
   H.show('fish',`<section class="pnl fshp">
     <div class="qtop"><button class="x" id="fshx" aria-label="もどる">←</button><b>🎣 つり</b><span class="qn">${BAIT[sel].ico}${left}</span></div>
     ${tk?FTAIKAI.banner():''}
-    <div class="fshtabs" ${tk?'hidden':''}>${FISH_SPOTS.filter((s,i)=>spotOpen(s.id)||i===0||spotOpen(FISH_SPOTS[i-1].id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}" ${spotOpen(s.id)?'':'disabled'}>${s.ico} ${esc(s.ja)}${spotOpen(s.id)?'':` 🔒<small>${s.need}</small>`}</button>`).join('')}</div>
+    <div class="fshtabs" ${tk?'hidden':''}>${FISH_SPOTS.filter(s=>spotOpen(s.id)).map(s=>`<button class="fshtab ${s.id===r.spot?'on':''}" data-sp="${s.id}">${s.ico} ${esc(s.ja)}</button>`).join('')}${FISH_SPOTS.some(s=>!spotOpen(s.id))?'<button class="fshtab fshlock" data-sp="">🗺️ ？？？</button>':''}</div>
     <div class="fshsea sp-${r.spot} ${night()?'nt':''}"><span class="fshrod">🎣</span><span class="fshline"></span><span class="fshflt">🔴</span><span class="fshshadow"></span></div>
     <div class="fshbaits">${FISH_BAITS.filter(b=>b.id==='worm'||b.id===sel||baitN(b.id)>0).map(b=>{const n=baitN(b.id);return `<button class="fshbait ${b.id===sel?'on':''}" data-b="${b.id}" ${n?'':'disabled'}><span>${b.ico}</span><b>${esc(b.ja)}</b><small>${esc(b.g)}</small><i>${n}</i></button>`}).join('')}</div>
     ${tk||!window.FBUDDY?'':FBUDDY.row()}
@@ -109,7 +118,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();inFight=false;const r=R()
     ${!needBoat&&left&&nushi?`<button id="fshnushi" class="big">👑 ヌシの けはい…！ <small>いどむ（25問）</small></button>`:''}
     ${tk?(tk.left>0?`<button id="fshcast" class="big">🎣 なげる <small>大会 のこり ${tk.left}回</small></button>`:`<button id="fshres" class="big">🏆 けっか 発表へ</button>`):needBoat?`<button id="fshboat" class="big">⛵ ゲンじいの 小舟を かりる <small>🪙${BOAT_P}・きょう 1日</small></button>`:left?'<button id="fshcast" class="big">🎣 なげる</button>':''}
     <div class="row fshsub"><button id="fshshop" class="sub">🏪 釣具屋</button><button id="fshzk" class="sub">📖 図鑑</button><button id="fshdj" class="sub">📔 日記</button>${L.length?'<button id="fshfire" class="sub">🔥 焼く</button>':''}</div>
-    ${minaBox(!r.n?'fs_first':!any?'fs_out':!tk&&stock(r.spot)<.3&&Math.random()<.6?'fs_fewFish':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:envKey()||(night()?'fs_night':'fs_open'),{b:BAIT[sel].ja,g:BAIT[sel].g})}
+    ${minaBox(!r.n?'fs_first':!tk&&!r.mapHint&&(r.n||0)>=3&&!Object.keys(maps()).length&&(r.mapHint=1)?'fs_mapHint':!any?'fs_out':!tk&&stock(r.spot)<.3&&Math.random()<.6?'fs_fewFish':newSpot?'fs_'+r.spot+'New':!tk&&!r.budSeen&&(r.n||0)>=5&&(r.budSeen=1)?'fs_buddy':needBoat?'fs_boat':nushi&&left?'fs_nushiNear':sel==='kira'?'fs_kira':['spoon','egi','jig'].includes(sel)&&Math.random()<.5?'fs_'+sel:envKey()||(night()?'fs_night':'fs_open'),{b:BAIT[sel].ja,g:BAIT[sel].g})}
     <button id="fshbk" class="sub">🏖️ 浜辺へ もどる</button></section>`);
   if(WIDE())try{const sec=H.panel.querySelector('.fshp'),sea=sec.querySelector('.fshsea'),sd=document.createElement('div');sd.className='fshside';[...sec.children].filter(e=>e!==sea&&!e.classList.contains('qtop')).forEach(e=>sd.appendChild(e));sec.appendChild(sd)}catch(e){}
   try{FSCENE.mount(H.panel.querySelector('.fshsea'),r.spot,night(),()=>fitSea())}catch(e){}
@@ -118,7 +127,7 @@ function open(bk){back=bk||back||(()=>H.home());stop();inFight=false;const r=R()
   try{const sea=H.panel.querySelector('.fshsea');['fshcast','fshres'].forEach(id=>{const b=$(id);if(b&&sea){b.classList.add('fshin');b.style.top=FSCENE.castTop(r.spot)+'%';sea.appendChild(b)}})}catch(e){}
   if(newSpot){if(r.spot==='pier')r.pierSeen=1;else (r.seen=r.seen||{})[r.spot]=1;sv()}
   $('fshx').onclick=$('fshbk').onclick=()=>{sf('back');stop();H.home()};
-  H.panel.querySelectorAll('.fshtab').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().spot=b.dataset.sp;sv();open()});
+  H.panel.querySelectorAll('.fshtab').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(!b.dataset.sp){sf('tap');H.toast('🗺️ まだ 知らない 釣り場 <small>⛏️鉱山の 中で 釣り場の 地図を 見つけると 行けるよ。 深く もぐるほど 遠くの 釣り場</small>',3600);return}sf('tap');R().spot=b.dataset.sp;sv();open()});
   H.panel.querySelectorAll('.fshbait').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');R().sel=b.dataset.b;sv();open()});
   $('fshshop').onclick=()=>{sf('tap');stop();try{FSHOP.open(()=>open())}catch(e){}};
   $('fshdj').onclick=()=>{sf('tap');stop();try{FDIARY.open(()=>open())}catch(e){}};
@@ -252,7 +261,7 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();if(!TK(
   if(x.gold){try{H.addCoins(x.gold);SFX.buy&&SFX.buy()}catch(e){}}
   if(x.c==='x'){(r.nushi=r.nushi||{})[x.id]=(r.nushi[x.id]||0)+1;if(r.nushi[x.id]===1&&x.rw){H.addCoins(x.rw);try{F_addKira()}catch(e){}}sv()}
   const key=x.gold?'fs_treasure':x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
-  const unlock=FISH_SPOTS.find(s=>s.need&&r.n===s.need);
+  const unlock=null;
   dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});try{FTAIKAI.add(x,cm)}catch(e){}
   const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'||x.c==='x'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
@@ -285,7 +294,8 @@ Object.assign(MINA_LINES,{
  fs_night:[['smile','夜は なまず（catfish）や しゃこ（mantis shrimp）も 出てくるよ。 夜の 生きものは 目が いいんだって'],['smile','夜づり だね。 いか（squid）や あなご（conger eel）が 上がって きやすいよ'],['wow','夜の 桟橋には 長い 銀色の 魚が 来るんだって。 なんだろうね']],
  fs_out:[['smile','えさが なくなっちゃった。 🏪 釣具屋さんで 買えるよ。 ゴカイは あした また もらえるからね'],['point','つった 魚は 🔥たき火で 焼くか、 釣具屋さんで 売れるよ']],
  fs_pierNew:[['wow','桟橋は むれで 泳ぐ 魚と 大物の 場所。 pier は 「桟橋」 って いみだよ'],['happy','桟橋に 来たね！ 夜には 長い 魚、 夏には 大きな まるい 魚も 来るんだって']],
- fs_pierOpen:[['happy','3びき つれたね！ 桟橋（pier）でも 釣れるように なったよ。 上の タブから えらんでね']],
+ fs_mapHint:[['point','新しい 釣り場へは ⛏鉱山の 中で 🗺️釣り場の 地図を 見つけると 行けるよ。 深く もぐるほど 遠くの 釣り場の 地図が 出るの'],['smile','map は 地図。 fishing spot で 釣り場。 鉱山で 見つけたら 上の タブに ふえるよ']],
+ fs_pierOpen:[['happy','釣り場の 地図だ！ 桟橋（pier）でも 釣れるように なったよ。 上の タブから えらんでね']],
  fs_bigShadow:[['wow','大きな 影！ 引きが 強いよ。 あわてず 読んでね'],['point','大物は 問題が 多いよ。 最後は ラッシュ！']],
  fs_glow:[['wow','影が 光ってる…！ めずらしい 魚かも！'],['happy','光る 影！ これは 図鑑に のる チャンスだよ']],
  fs_new:[['wow','はじめての {w}！ {m}'],['happy','🆕 {w}！ {m}']],
@@ -303,8 +313,8 @@ Object.assign(MINA_LINES,{
  fs_seahorse:[['wow','たつのおとしご！ seahorse ＝ 海の 馬。 かわいい！']],
  fs_sunfish:[['wow','まんぼう！ ocean sunfish だよ。 大きすぎて びっくり！']],
  fs_oarfish:[['wow','りゅうぐうのつかい…！ oarfish だよ。 まぼろしの 魚だ！']],
- fs_sandOpen:[['happy','8ひき つれたね！ 砂浜（the beach）でも つれるように なったよ。 なげづりで 砂の 中の 魚を ねらおう']],
- fs_riverOpen:[['wow','15ひき！ 河口（the river mouth）が ひらいたよ。 mouth は「口」。 川の 口で 河口なの']],
+ fs_sandOpen:[['happy','釣り場の 地図だ！ 砂浜（the beach）でも つれるように なったよ。 なげづりで 砂の 中の 魚を ねらおう']],
+ fs_riverOpen:[['wow','地図の おかげで 河口（the river mouth）が ひらいたよ。 mouth は「口」。 川の 口で 河口なの']],
  fs_sandNew:[['smile','砂浜は なげづり。 きす（sand whiting）や 平たい 魚が 多いよ'],['point','砂浜には 夜に 走る かにや、 しっぽに はりの ある えいも いるんだって。 気をつけてね']],
  fs_riverNew:[['wow','河口は 川と 海の 水が まざる ところ。 川の 魚も 海の 魚も 来るよ'],['smile','秋には さけ（salmon）が 川を のぼって くるんだって。 salmon の l は 読まないよ']],
  fs_buddy:[['happy','👫 リクや ミオと いっしょに つりも できるよ。 リクには 魚の 英語の 名前を 教えて あげてね'],['smile','ミオと 行くと 英語で おうえん して くれるよ']],
@@ -312,10 +322,10 @@ Object.assign(MINA_LINES,{
  fs_nushiFight:[['wow','ヌシだ…！ 25問の 長い ファイト。 最後の 8問は ラッシュだよ！'],['happy','あわてないで。 まちがえても 1問 ふえるだけ。 5回 つづけて まちがえなければ だいじょうぶ']],
  fs_nushiWin:[['wow','ヌシを つりあげた…！！ {w}！ これは 浜辺の 伝説に なるよ！'],['happy','すごすぎる！ 「legend」は 伝説。 今日から きみが 浜辺の legend だね']],
  fs_nushiAgain:[['happy','また ヌシに 会えたね。 {w}も きみの ことを 覚えてるかも']],
- fs_seaOpen:[['wow','30ぴき！ ゲンじいが 小舟を かして くれるって。 沖（the open sea）へ 出られるよ！']],
- fs_coveOpen:[['wow','45ひき！ 小舟で 火山島の 入り江（cove）まで 行けるように なったよ。 cove は「小さな 入り江」だよ']],
+ fs_seaOpen:[['wow','地図の おかげで ゲンじいが 小舟を かして くれるって。 沖（the open sea）へ 出られるよ！']],
+ fs_coveOpen:[['wow','地図の おかげで 小舟で 火山島の 入り江（cove）まで 行けるように なったよ。 cove は「小さな 入り江」だよ']],
  fs_seaNew:[['wow','沖は 大物の 海！ かつおや しいら、 まぼろしの かじきも いるんだって'],['point','沖では メタルジグが 大活躍。 まなびの ことば（learn）が 出るよ']],
- fs_streamOpen:[['happy','60ぴき！ 山の 渓流（mountain stream）でも つれるように なったよ。 stream は「小川・ながれ」だよ']],
+ fs_streamOpen:[['happy','地図の おかげで 山の 渓流（mountain stream）でも つれるように なったよ。 stream は「小川・ながれ」だよ']],
  fs_streamNew:[['smile','渓流の 水は つめたくて すんでるね。 いわな（char）や やまめ（masu trout）が かくれてるよ'],['wow','渓流には まぼろしの いとう（taimen）も いるんだって…！']],
  fs_mazume:[['point','朝と 夕方は「まずめ」って いって、 大物が えさを 追いやすい 時間なの'],['smile','空の 色が きれいだね。 dawn は「夜明け」、 dusk は「夕ぐれ」']],
  fs_wxRain:[['smile','雨の 日は くろだいや なまずが 元気に なるよ。 「It\'s raining.」'],['think','rain の 音、 すきだな。 水面の わっかを 見てね']],
@@ -329,18 +339,18 @@ Object.assign(MINA_LINES,{
  fs_xmasworm:[['wow','クリスマスツリーみたいな 生きもの！ 12月 だけの 季節イベントだよ'],['happy','「Merry Christmas!」 海の 中にも ツリーが あるんだね']],
  fs_pumpkinseed:[['happy','ハロウィンの 魚！ 10月 だけの 季節イベントだよ。 「Trick or treat!」']],
  fs_heartcockle:[['happy','ハートの 貝…！ 2月 だけ。 「Happy Valentine\'s Day!」']],
- fs_mangroveOpen:[['wow','140ぴき！ 小舟で 南の 島の マングローブ（mangrove）まで 行けるよ'],['happy','マングローブは 海水でも そだつ 木。 根っこが 魚の おうちに なるの']],
+ fs_mangroveOpen:[['wow','地図の おかげで 小舟で 南の 島の マングローブ（mangrove）まで 行けるよ'],['happy','マングローブは 海水でも そだつ 木。 根っこが 魚の おうちに なるの']],
  fs_mangroveNew:[['smile','根っこの あいだに 魚が いっぱい！ テッポウウオは 水鉄砲で 虫を おとすんだって'],['point','ヌシは 夕方に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
- fs_caveOpen:[['wow','160ぴき！ 洞くつの おくの 地底湖（cave lake）が 見つかったよ'],['happy','cave は「洞くつ」。 光の ない 所で くらす ふしぎな 生きものが いるの']],
+ fs_caveOpen:[['wow','地図の おかげで 洞くつの おくの 地底湖（cave lake）が 見つかったよ'],['happy','cave は「洞くつ」。 光の ない 所で くらす ふしぎな 生きものが いるの']],
  fs_caveNew:[['wow','つららいしが きらきら…。 ここの 魚は 目が ない子も 多いんだよ'],['think','光が ないと 目を つかわないから だんだん 消えたんだって。 blind は「目の 見えない」']],
  fs_treasure:[['wow','お宝！ treasure は「たから」。 ea は「エ」で「トレジャー」'],['happy','「What a lucky day!」＝ なんて ラッキーな 日！']],
  fs_waiting:[['smile','待ってる あいだ ラジオも 聞けるよ。 浜辺の 答えを タップしてね（聞きながすだけでも だいじょうぶ）'],['smile','のんびり まとうね。 wait は「まつ」、 patience は「がまん づよさ」'],['think','魚は いま えさを 見てるのかも。 「Be patient.」＝ あせらないで'],['smile','同じ 場所で たくさん つると 魚が へって くるよ。 ほかの 釣り場も ためしてね'],['happy','待つ 時間も 釣りの 楽しみ。 波の 音を 聞いてみて']],
  fs_fewFish:[['think','ここは 魚が 少なく なってきたみたい。 少し 時間を おくか、 ほかの 釣り場へ 行くと いいよ']],
- fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
+ fs_lakeOpen:[['wow','地図の おかげで 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
  fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
- fs_iceOpen:[['wow','120ぴき！ 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],
+ fs_iceOpen:[['wow','地図の おかげで 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],
  fs_iceNew:[['smile','さむ〜い！ 流氷の 上から つるんだね。 ほっけや けがに、 大きな みずだこも いるよ'],['think','冬は はたはたが 来るの。 季節イベントの 魚は その月 だけだから 見のがさないでね']],
- fs_deepOpen:[['wow','80ぴき！ ゲンじいの 小舟で 夜の 深海（deep sea）を ねらえるように なったよ'],['happy','deep は「深い」。 しずめる 糸の 先は どんな 生きものかな']],
+ fs_deepOpen:[['wow','地図の おかげで ゲンじいの 小舟で 夜の 深海（deep sea）を ねらえるように なったよ'],['happy','deep は「深い」。 しずめる 糸の 先は どんな 生きものかな']],
  fs_deepNew:[['wow','まっくらな 海の そこ…。 光る 魚や ふしぎな 形の 生きものが いるよ'],['think','深海の 生きものは 食べられない子も 多いの。 図鑑に のこして そっと かえそうね']],
  fs_coveNew:[['happy','火山島の 入り江は あたたかい 海。 南の 色の 魚が いっぱい！'],['smile','入り江には ぶだい（parrotfish）や かくれくまのみ（clownfish）が いるよ']],
  fs_boat:[['smile','沖と 入り江へは ゲンじいの 小舟で。 1回 かりると 浜辺の きょう 1日 つかえるよ'],['point','boat は 小舟、 ship は 大きな 船。 rent a boat で「ボートを かりる」だよ']],
@@ -363,5 +373,5 @@ if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
  ['x_fishNew',2,()=>{const r=R();return !r.n&&FOOD.hp()<60?{}:null},()=>['🎣 岩場へ',()=>open(()=>H.home())]]);
 Object.assign(MINA_LINES,{x_fishNew:[['point','浜辺の 左の 岩場で つりが できるよ。 つった 魚は たき火で 焼けるの'],['smile','おなかが すいたら 🎣つりも どうぞ。 魚の 英語の 名前も 覚えられるよ']]});
 
-window.FISH={radioOk,pic,open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
+window.FISH={radioOk,spotOpen,mapFor,giveMap,openLine,MAPF,pic,open,rawList,takeRaw,baitLeft,baitN,addBait,eatable,info:id=>BY[id],LIST,BY,BAIT,SPOT,rec:R,likely,weightOf,month,night,baseLv,accNow};
 })();
