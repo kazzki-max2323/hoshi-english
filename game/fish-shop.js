@@ -43,6 +43,7 @@ function open(bk){back=bk||back||(()=>H.home());const r=F().rec(),[en,ja]=hi(),L
       <button id="fspbait" class="big">🪱 えさを 買う</button>
       <button id="fspsell" ${L.length?'':'disabled'}>🪣 魚を 売る${sell?` <small>🪙${sell}</small>`:''}</button>
       <button id="fsplv">🎚️ ことばの むずかしさ <small>${LVN[r.lv]||'おまかせ'}</small></button>
+      ${window.FQUEST?FQUEST.btn():''}
       <button id="fspzk">📖 魚図鑑 <small>${Object.keys(r.got).length}/${F().LIST.length}</small></button>
       <button id="fspgo" class="big">🎣 つりへ</button></div>
     ${minaBox(!r.shopSeen?'fp_first':'fp_open',{})}
@@ -54,6 +55,7 @@ function open(bk){back=bk||back||(()=>H.home());const r=F().rec(),[en,ja]=hi(),L
   $('fspsell').onclick=()=>{if(!L.length)return;sf('tap');sellFish()};
   $('fsplv').onclick=()=>{sf('tap');level()};
   $('fspzk').onclick=()=>{sf('tap');zukan(()=>open())};
+  if(window.FQUEST)FQUEST.bind(()=>open());
   $('fspgo').onclick=()=>{sf('tap');F().open(()=>H.home())}}
 function baits(msg){const B=F().BAIT;
   H.show('fshop',`<section class="pnl fsp">
