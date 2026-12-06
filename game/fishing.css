@@ -242,7 +242,8 @@
 .fshsea.fin .fshwait .fwt small{font-size:.72rem;opacity:.85;margin-left:4px}
 .fshsea.fin .fshwait .fwc{font-size:.72rem;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
 .pnl .fshsea button.fshup{position:absolute;right:8px;bottom:8px;z-index:4;width:auto;min-width:0;margin:0;padding:5px 12px;font-size:.78rem;font-weight:700;border-radius:999px;background:rgba(14,24,44,.7);color:#fff!important;border:1px solid #fff6;text-shadow:none;box-shadow:none}
-.fshsea.fin .fshwait:has(+.fshup){margin-bottom:46px}
+.fshsea.fin .fshwait{position:absolute;left:8px;bottom:8px;z-index:4;margin:0;max-width:calc(100% - 190px);min-width:0;text-align:left;font-size:.9rem;line-height:1.3}
+.fshsea.fin .fshwait:not(:has(+.fshup)){max-width:calc(100% - 16px)}
 
 /* PC など 広い 画面: 下に 横長の 釣り パネル（12/6） */
 @media (min-width:760px) and (min-height:520px){
