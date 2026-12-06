@@ -182,4 +182,8 @@ const FISH_LIST=[
  {id:'boot',ico:'🥾',en:'old boot',ja:'古い 長ぐつ',sp:['rock','pier','sand','river'],c:'s',r:1,z:[25,30],w:2,no:'… だれの？ ごみは 持ちかえって すてよう',p:0,junk:1,
   d:'Someone lost this boot in the sea.',dj:'だれかが 海に なくした 長ぐつ。'},
  {id:'can',ico:'🥫',en:'empty can',ja:'あきかん',sp:['rock','pier','sand','river'],c:'s',r:1,z:[10,12],w:2,no:'ポイすては だめ。 ひろって すてておこう',p:0,junk:1,
-  d:'An empty can. Please do not throw trash in the sea.',dj:'からの かん。 海に ごみを すてないでね。'}];
+  d:'An empty can. Please do not throw trash in the sea.',dj:'からの かん。 海に ごみを すてないでね。'},
+ {id:'umbrella',ico:'☂️',en:'broken umbrella',ja:'こわれた かさ',sp:['river'],c:'s',r:1,z:[50,80],rain:1,w:1.5,no:'川から ながれてきたのかな。 持ちかえって すてよう',p:0,junk:1,
+  d:'A broken umbrella. It came down the river.',dj:'こわれた かさ。 川を ながれてきた。'},
+ {id:'bottle',ico:'🍾',en:'glass bottle',ja:'ガラスびん',sp:['sand'],c:'s',r:1,z:[20,30],w:1.5,no:'手紙は 入ってなかった… 持ちかえって すてよう',p:0,junk:1,
+  d:'An empty glass bottle. No letter inside this time.',dj:'からの ガラスびん。 今回は 手紙は 入っていない。'}];
