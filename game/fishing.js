@@ -302,6 +302,8 @@ Object.assign(MINA_LINES,{
  fs_xmasworm:[['wow','クリスマスツリーみたいな 生きもの！ 12月 だけの 季節イベントだよ'],['happy','「Merry Christmas!」 海の 中にも ツリーが あるんだね']],
  fs_pumpkinseed:[['happy','ハロウィンの 魚！ 10月 だけの 季節イベントだよ。 「Trick or treat!」']],
  fs_heartcockle:[['happy','ハートの 貝…！ 2月 だけ。 「Happy Valentine\'s Day!」']],
+ fs_mangroveOpen:[['wow','140ぴき！ 小舟で 南の 島の マングローブ（mangrove）まで 行けるよ'],['happy','マングローブは 海水でも そだつ 木。 根っこが 魚の おうちに なるの']],
+ fs_mangroveNew:[['smile','根っこの あいだに 魚が いっぱい！ テッポウウオは 水鉄砲で 虫を おとすんだって'],['point','ヌシは 夕方に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
  fs_lakeOpen:[['wow','100ぴき！ 山の 湖（lake）が 開いたよ。 世界の 湖の 魚が まってる'],['happy','lake は「湖」、 pond は「池」。 大きさで 言い分けるよ']],
  fs_lakeNew:[['smile','しずかな 湖…。 パイクや パーチ、 びわ湖の 魚も いるよ'],['point','湖の ヌシは 雨か 夜に 出るって うわさ。 6しゅるい つったら 気配が するかも']],
  fs_iceOpen:[['wow','120ぴき！ 小舟で 北の 流氷の海（drift ice）まで 行けるよ'],['happy','drift は「ただよう」。 ただよう 氷で drift ice ＝ 流氷']],
