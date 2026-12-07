@@ -7,7 +7,7 @@
    - localStorage hoshi_mioGif = 'off' で 前の ドット絵、 = '<服>_<髪>' で その 見た目に 固定 */
 (()=>{if(!window.MIO||MIO.gif0)return;
 const BASE='assets/mio/',prev=MIO.draw;MIO.gif0=prev;
-const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',spin:'stand',proud:'stand',hat:'stand',heart:'shy',shy:'stand',oops:'stand',happy:'wave'};
+const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',spin:'stand',proud:'stand',hat:'stand',heart:'shy',jump:'cheer',skip:'stand',shy:'stand',oops:'stand',happy:'wave'};
 let IDX=null,cur=null,curN=null,fail=false,t0=0;const LK={};   // LK[見た目][動き] = {m: json, im: Image, ok}
 function pref(){try{return localStorage.getItem('hoshi_mioGif')||''}catch(e){return ''}}
 function inSeason(k){const L=IDX&&IDX.looks[k];return !!L&&(!L.mon||L.mon.includes(new Date().getMonth()+1))}
@@ -46,15 +46,15 @@ function choices(){if(!IDX)return [];return Object.keys(IDX.looks).filter(k=>has
 if(window.MIOPX&&MIOPX.look){const lk=MIOPX.look;MIOPX.look=night=>{const id=night&&curN?curN:cur;if(id&&!fail){const L=IDX.looks[id],o=L.pix&&(MIOPX.OUT||[]).concat(MIOPX.SUMMER||[]).find(x=>x.id===L.pix);if(o)return o;
     if(L.en)return Object.assign({},lk(night),{id,n:L.name,en:L.en,ja:L.ja,w:L.w})}return lk(night)}}
 const ok=(M,k)=>M[k]&&M[k].ok===1;
-const ONCE={oops:1,cheer:1,crouch:1,stretch:1,spin:1,proud:1,hat:1,heart:1};let ps={k:'',t:0};const BIG={cheer:1,spin:1,stretch:1,oops:1};let bigT=-1e9;   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
+const ONCE={oops:1,cheer:1,crouch:1,stretch:1,spin:1,proud:1,hat:1,heart:1,jump:1,skip:1};let ps={k:'',t:0};const BIG={cheer:1,spin:1,stretch:1,oops:1,jump:1,skip:1};let bigT=-1e9;   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
 function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   if(fail||pref()==='off')return prev(c,x,y,pose,f,opt);
   let look=cur;if(opt.night&&curN){loadLook(curN);if(ok(LK[curN],'stand'))look=curN}   // パジャマが 読めるまでは ふだんの 服
   const M=LK[look]||{};
   if(!ok(M,'stand')){if(Date.now()-t0>4000)return prev(c,x,y,pose,f,opt);return}   // 読みこみ中は 描かない（ちがう 絵が 一瞬 出ないように）
   const now=performance.now();
-  /* calm:true の 見た目（12/7 サンタ服・ユーザー「あんまり 激しく 連続で 動かない ように」）: 大きな 動き（ジャンプ・回る・のび）は 50びょうに 1回まで。 それ いがいは おだやかな 動きに */
-  if(IDX.looks[look].calm&&BIG[pose]&&ps.k!==pose){if(now-bigT<50000)pose=pose==='cheer'?'heart':'stand';else bigT=now}
+  /* calm:true の 見た目（12/7 サンタ服・ユーザー「あんまり 激しく 連続で 動かない ように」）: 大きな 動き（ジャンプ・スキップ・回る・のび）は 50びょうに 1回まで。 それ いがいは おだやかな 動きに */
+  if(IDX.looks[look].calm&&BIG[pose]&&ps.k!==pose){if(now-bigT<50000)pose=pose==='cheer'||pose==='jump'?'heart':'stand';else bigT=now}
   let k=ok(M,pose)?pose:ALIAS[pose]&&ok(M,ALIAS[pose])?ALIAS[pose]:'stand';
   /* まばたき: 3びょうごとの くぎりで 4わりだけ（3〜15びょうに 1回、 平均 7〜8びょう）。 立ちの 絵に とじた目の コマは 入れない */
   let bph=0;

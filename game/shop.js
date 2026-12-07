@@ -529,6 +529,8 @@ const MIO_CLOSED=[["We're closed, but the workbench is always open for you.","�
 const MIO_OOPS=[["Oops! …You didn't see that, right?","おっと！ …いまの、 見てないよね？"],["Whoa— I tripped! I'm OK, I'm OK!","わっ— つまずいた！ だいじょうぶ、 だいじょうぶ！"],["Oopsie. The floor attacked me.","おっとっと。 床に こうげき された。"]];
 const MIO_SPIN=[["Ta-da! How do I look today?","じゃーん！ きょうの わたし、 どう？"],["I just wanted to spin. Hehe.","なんとなく 回りたく なっちゃった。 えへへ。"],["One more turn… whoa, I'm dizzy!","もう 1回… わっ、 目が まわる！"]];
 const MIO_PROUD=[["Alright! The shop is spotless today!","よし！ きょうも お店は ぴかぴか！"],["Hands on hips… I'm the boss of this shelf!","こしに 手… この たなの 主は わたしです！"],["Hmm, everything looks perfect. Good job, me!","うん、 かんぺき。 よく やった、 わたし！"]];
+const MIO_JUMP=[["Yay! Christmas is almost here!","やったー！ もうすぐ クリスマス！"],["I'm so excited I can't stand still!","わくわくして じっと して いられない！"]];
+const MIO_SKIP=[["La-la-la♪ Jingle bells, jingle bells…","ららら♪ ジングルベル、 ジングルベル…"],["Skip, skip! The shop feels like a party today.","スキップ、 スキップ！ きょうの お店は パーティー みたい。"]];
 const MIO_HAT=[["My Santa hat keeps slipping. There, fixed!","サンタの ぼうし、 すぐ ずれちゃう。 よし、 なおった！"],["Is my hat straight? …OK, good.","ぼうし、 まっすぐ？ …うん、 だいじょうぶ。"],["This hat is so warm. I might wear it all winter.","この ぼうし、 あったかい。 冬じゅう かぶっちゃおうかな。"]];
 const MIO_HEART=[["Merry Christmas, boss! Here's a heart for you.","メリークリスマス、 店長！ ハート、 どうぞ。"],["Thank you for coming! …Was that too much? Hehe.","来てくれて ありがとう！ …ちょっと やりすぎ？ えへへ。"],["A little Christmas magic for the shop!","お店に ちょっとだけ クリスマスの まほう！"]];
 const MIO_STRETCH_W=[["Mmm— a good stretch! It's cold, so I have to move.","んー、 のびのび！ さむいから うごかなきゃ。"],["Christmas is coming… OK, back to work!","もうすぐ クリスマス… よし、 おしごと もどろう！"]];
@@ -570,6 +572,8 @@ function mioIdle0(T){const m=T.mio,now=Date.now();if(T.talk&&!T.talk.done){m.pos
   if(r>.915&&r<=.935&&window.MIOGIF&&MIOGIF.has('proud')){m.pose='proud';m.until=now+2800;mut(T,'m',pickL(MIO_PROUD),3800,1);return}   // こしに 手を あてて えっへん
   if(r>.895&&r<=.915&&window.MIOGIF&&MIOGIF.has('hat')){m.pose='hat';m.until=now+3200;mut(T,'m',pickL(MIO_HAT),3800,1);return}   // 12/7 サンタ服: ぼうしを なおす
   if(r>.875&&r<=.895&&window.MIOGIF&&MIOGIF.has('heart')){m.pose='heart';m.until=now+3200;mut(T,'m',pickL(MIO_HEART),3800,1);return}   // 手で ハート
+  if(r>.865&&r<=.875&&window.MIOGIF&&MIOGIF.has('jump')){m.pose='jump';m.until=now+3200;mut(T,'m',pickL(MIO_JUMP),3800,1);return}   // 大ジャンプ（たまーに）
+  if(r>.855&&r<=.865&&window.MIOGIF&&MIOGIF.has('skip')){m.pose='skip';m.until=now+3200;mut(T,'m',pickL(MIO_SKIP),3800,1);return}   // その場で スキップ
   if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('stretch')){m.pose='stretch';m.until=now+3400;mut(T,'m',pickL(window.MIOGIF&&MIOGIF.look==='santacoat_bob'?MIO_STRETCH_W:MIO_STRETCH),3800,1);return}   // 12/1 夏の 服: ときどき のびを する
   if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('crouch')){m.pose='crouch';m.until=now+3400;mut(T,'m',pickL(MIO_CROUCH),3800,1);return}   // 12/1 しゃがんで 下の たなを ととのえる・おちた ものを ひろう
   if(r<.1&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose='stand';m.until=now+9000+Math.random()*6000}
