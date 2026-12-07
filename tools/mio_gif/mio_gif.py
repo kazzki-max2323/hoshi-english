@@ -22,7 +22,7 @@ from seg import seg, comps, tmask
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'mio')
 ID = re.compile(r'^[a-z0-9]+_[a-z0-9]+$')
-MOTIONS = ('stand', 'blink', 'wave', 'walk', 'cheer', 'sweep', 'doze', 'hold', 'shy', 'oops', 'happy', 'act', 'crouch', 'stretch', 'spin', 'proud')
+MOTIONS = ('stand', 'blink', 'wave', 'walk', 'cheer', 'sweep', 'doze', 'hold', 'shy', 'oops', 'happy', 'act', 'crouch', 'stretch', 'spin', 'proud', 'hat', 'heart', 'jump', 'skip')
 
 
 def load(f, key=False):

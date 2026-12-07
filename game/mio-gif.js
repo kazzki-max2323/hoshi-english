@@ -7,7 +7,7 @@
    - localStorage hoshi_mioGif = 'off' で 前の ドット絵、 = '<服>_<髪>' で その 見た目に 固定 */
 (()=>{if(!window.MIO||MIO.gif0)return;
 const BASE='assets/mio/',prev=MIO.draw;MIO.gif0=prev;
-const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',spin:'stand',proud:'stand',shy:'stand',oops:'stand',happy:'wave'};
+const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',spin:'stand',proud:'stand',hat:'stand',heart:'shy',jump:'cheer',skip:'stand',shy:'stand',oops:'stand',happy:'wave'};
 let IDX=null,cur=null,curN=null,fail=false,t0=0;const LK={};   // LK[見た目][動き] = {m: json, im: Image, ok}
 function pref(){try{return localStorage.getItem('hoshi_mioGif')||''}catch(e){return ''}}
 function inSeason(k){const L=IDX&&IDX.looks[k];return !!L&&(!L.mon||L.mon.includes(new Date().getMonth()+1))}
@@ -17,7 +17,8 @@ function pickLook(){if(!IDX)return null;const ks=Object.keys(IDX.looks||{}).filt
   const p=pref();if(p==='off')return null;if(ks.includes(p)&&inSeason(p))return p;   // 👗 えらんだ 服（季節の 服は その 時期だけ）
   /* 日がわり: 歩きも そろった 見た目だけ（立ち姿のまま すべって 歩かない ように）。 rot:false＝ためしの 見た目は 出さない。 still:true＝立ちだけの 見た目も 出す（その日は お店で 歩かない。 MIOGIF.still）。 base（いつもの）は 半分くらいの 日 */
   const mon=new Date().getMonth()+1,dt=new Date().getDate(),inMon=k=>!IDX.looks[k].mon||IDX.looks[k].mon.includes(mon);
-  /* mon:[6,7,8,9]＝その月だけ（夏服） */
+  /* mon:[6,7,8,9]＝その月だけ（夏服）。 xmas:true は 12/24・25 は かならず（12/7 長そでの サンタ服） */
+  if(mon===12&&(dt===24||dt===25)){const x=ks.find(k=>IDX.looks[k].xmas);if(x)return x}
   /* rate:0.4＝その見た目が 出る 日の わりあい（エプロン姿は よく 出す。 12/1 ユーザー「エプロン姿が よく 出る ように」） */
   {const d0=dayN();for(const k of ks){const r=IDX.looks[k].rate;if(r&&IDX.looks[k].rot!==false&&inMon(k)&&((d0*104729+k.length*17)%100)<r*100)return k}}
   const full=ks.filter(k=>(has(k,'walk')||IDX.looks[k].still)&&IDX.looks[k].rot!==false&&inMon(k)&&!IDX.looks[k].rate),base=IDX.base&&full.includes(IDX.base)?IDX.base:null,oth=full.filter(k=>k!==base),d=dayN();
@@ -45,14 +46,16 @@ function choices(){if(!IDX)return [];return Object.keys(IDX.looks).filter(k=>has
 if(window.MIOPX&&MIOPX.look){const lk=MIOPX.look;MIOPX.look=night=>{const id=night&&curN?curN:cur;if(id&&!fail){const L=IDX.looks[id],o=L.pix&&(MIOPX.OUT||[]).concat(MIOPX.SUMMER||[]).find(x=>x.id===L.pix);if(o)return o;
     if(L.en)return Object.assign({},lk(night),{id,n:L.name,en:L.en,ja:L.ja,w:L.w})}return lk(night)}}
 const ok=(M,k)=>M[k]&&M[k].ok===1;
-const ONCE={oops:1,cheer:1,crouch:1,stretch:1,spin:1,proud:1};let ps={k:'',t:0};   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
+const ONCE={oops:1,cheer:1,crouch:1,stretch:1,spin:1,proud:1,hat:1,heart:1,jump:1,skip:1};let ps={k:'',t:0};const BIG={cheer:1,spin:1,stretch:1,oops:1,jump:1,skip:1};let bigT=-1e9;   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
 function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   if(fail||pref()==='off')return prev(c,x,y,pose,f,opt);
   let look=cur;if(opt.night&&curN){loadLook(curN);if(ok(LK[curN],'stand'))look=curN}   // パジャマが 読めるまでは ふだんの 服
   const M=LK[look]||{};
   if(!ok(M,'stand')){if(Date.now()-t0>4000)return prev(c,x,y,pose,f,opt);return}   // 読みこみ中は 描かない（ちがう 絵が 一瞬 出ないように）
-  let k=ok(M,pose)?pose:ALIAS[pose]&&ok(M,ALIAS[pose])?ALIAS[pose]:'stand';
   const now=performance.now();
+  /* calm:true の 見た目（12/7 サンタ服・ユーザー「あんまり 激しく 連続で 動かない ように」）: 大きな 動き（ジャンプ・スキップ・回る・のび）は 50びょうに 1回まで。 それ いがいは おだやかな 動きに */
+  if(IDX.looks[look].calm&&BIG[pose]&&ps.k!==pose){if(now-bigT<50000)pose=pose==='cheer'||pose==='jump'?'heart':'stand';else bigT=now}
+  let k=ok(M,pose)?pose:ALIAS[pose]&&ok(M,ALIAS[pose])?ALIAS[pose]:'stand';
   /* まばたき: 3びょうごとの くぎりで 4わりだけ（3〜15びょうに 1回、 平均 7〜8びょう）。 立ちの 絵に とじた目の コマは 入れない */
   let bph=0;
   if(k==='stand'&&ok(M,'blink')){const b=M.blink.m,q=now+x*37,sg=Math.floor(q/3000),h=((sg*2654435761)>>>0)%100;bph=q%3000;if(h<40&&bph<b.n*b.ms)k='blink'}
@@ -66,7 +69,7 @@ function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   c.restore();
   if(pose==='doze'){c.fillStyle='#cfe3ff';c.font='5px monospace';c.fillText(f%2?'z':'Z',x+16,y-12-(f%2)*2)}}
 MIO.draw=draw;
-window.MIOGIF={start,set,choices,get pick(){const p=pref();return p&&p!=='off'&&IDX&&IDX.looks[p]&&inSeason(p)?p:''},has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get still(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&!has(cur,'walk'))},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
+window.MIOGIF={start,set,choices,get pick(){const p=pref();return p&&p!=='off'&&IDX&&IDX.looks[p]&&inSeason(p)?p:''},has:mo=>!!(cur&&IDX&&!fail&&pref()!=='off'&&has(cur,mo)),get look(){return cur},get calm(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&IDX.looks[cur].calm)},get still(){return !!(cur&&IDX&&!fail&&pref()!=='off'&&!has(cur,'walk'))},get night(){return curN},get ready(){return !!(cur&&ok(LK[cur]||{},'stand'))},get index(){return IDX}};
 })();
 /* ミナ先生の ひとこと（お店で 動く ミオを 見た あと） */
 (()=>{if(!window.MINA_LINES)return;
@@ -115,3 +118,11 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','こしに 手を あてて 「えっへん」の ポーズは hands on hips。 「She stood with her hands on her hips.」で 「こしに 手を あてて 立った」。 hips と 複数形に なるのが ポイント'],
   ['smile','かたが 出る 服は off-the-shoulder。 「an off-the-shoulder top」で 「肩出しの トップス」。 ハイフンで つないで 1つの ことばに するんだ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioPony',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='flowerapron_pony'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+/* 12/7 長そでの サンタ服（ユーザーが Dreamina で 作った GIF・12月だけ・12/24 25 は かならず・calm＝ゆったり） */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioSanta:[['happy','きょうの ミオさん、 サンタの ワンピース だね！ 「You look great in that Santa dress!」で 「サンタの 服、 にあってるね」。 服が にあうは look great in だよ'],
+  ['smile','ミオさんの 服、 長そで だったよ。 長そでは long sleeves、 半そでは short sleeves。 「a dress with long sleeves」で 「長そでの ワンピース」'],
+  ['wink','ミオさんの むねの 葉っぱと 赤い 実、 見た？ あれは ひいらぎ、 英語で holly。 クリスマスの かざりの 定番 なんだ'],
+  ['think','サンタの ぼうしは Santa hat。 「メリークリスマス」は Merry Christmas! だけど、 いろんな 人に 言う ときは Happy holidays! も よく 使うよ'],
+  ['smile','ミオさん、 ぼうしを なおしてた？ 「ぼうしを なおす」は fix my hat。 「Is my hat straight?」で 「ぼうし、 まっすぐ？」って 聞けるよ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioSanta',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='santacoat_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);

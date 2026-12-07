@@ -137,6 +137,31 @@
    "en": "A flower apron and a ponytail. Do you like it?",
    "ja": "花の ししゅうの エプロンと ポニーテール。 にあう？",
    "w": "ponytail"
+  },
+  "santacoat_bob": {
+   "name": "長そでの サンタ服・ボブ",
+   "motions": [
+    "stand",
+    "wave",
+    "walk",
+    "cheer",
+    "sweep",
+    "shy",
+    "stretch",
+    "spin",
+    "hat",
+    "heart",
+    "jump",
+    "skip"
+   ],
+   "en": "A Santa dress with long sleeves. Merry Christmas, boss!",
+   "ja": "長そでの サンタの ワンピース。 メリークリスマス、 店長！",
+   "w": "santa",
+   "mon": [
+    12
+   ],
+   "xmas": true,
+   "calm": true
   }
  },
  "base": "whiteskirt_bob"
