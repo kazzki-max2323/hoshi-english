@@ -527,6 +527,8 @@ const MIO_CLOSE=[["Closing time! Good work today, boss.","閉店の 時間！ �
 const MIO_PREP=[["Good morning! We open at nine. Any stones from the mine today?","おはようございます！ 9時に 開店です。 鉱山の 原石、 ありますか？"],["Getting ready… I'll wipe the counter. You can polish stones!","開店じゅんび… わたしは カウンターを ふきますね。 店長は 原石を どうぞ！"]];
 const MIO_CLOSED=[["We're closed, but the workbench is always open for you.","閉店中だけど、 作業台は いつでも あいてますよ。"],["It's quiet after closing. Perfect for polishing stones.","閉店後は しずか。 原石みがきに ぴったりですね。"]];
 const MIO_OOPS=[["Oops! …You didn't see that, right?","おっと！ …いまの、 見てないよね？"],["Whoa— I tripped! I'm OK, I'm OK!","わっ— つまずいた！ だいじょうぶ、 だいじょうぶ！"],["Oopsie. The floor attacked me.","おっとっと。 床に こうげき された。"]];
+const MIO_SPIN=[["Ta-da! How do I look today?","じゃーん！ きょうの わたし、 どう？"],["I just wanted to spin. Hehe.","なんとなく 回りたく なっちゃった。 えへへ。"],["One more turn… whoa, I'm dizzy!","もう 1回… わっ、 目が まわる！"]];
+const MIO_PROUD=[["Alright! The shop is spotless today!","よし！ きょうも お店は ぴかぴか！"],["Hands on hips… I'm the boss of this shelf!","こしに 手… この たなの 主は わたしです！"],["Hmm, everything looks perfect. Good job, me!","うん、 かんぺき。 よく やった、 わたし！"]];
 const MIO_CROUCH=[["Let me fix the bottom shelf… There. Neat!","下の たなを ととのえて… よし、 きれい！"],["Oh, a card fell on the floor. Got it!","あ、 カードが 床に おちてた。 ひろった！"],["The bottom shelf is my secret favorite spot.","下の たなは、 わたしの ひみつの お気に入り。"],["Dust bunny, found you! …OK, clean again.","ほこり、 みーつけた！ …はい、 きれいに なった。"]];
 const MIO_STRETCH=[["Mmm— a good stretch! OK, back to work.","んー、 のびのび！ よし、 おしごと もどろう。"],["The sea was so nice this morning.","けさの 海、 すっごく 気持ち よかった。"],["Sunshine, sea breeze… summer is the best!","お日さまに 海風… 夏って さいこう！"]];
 const ORE_MIO_OK=[["A new card! Nice work, boss!","新しい カード！ おつかれさま、 店長！"],["Wow, shiny! I'll make room on the shelf.","わあ、 ぴかぴか！ 売り場、 あけておきますね。"],["You did it! That one looks great.","やったね！ その カード、 すてき。"]];
@@ -557,6 +559,8 @@ function mioIdle(T){const m=T.mio,now=Date.now();if(now<m.until||m.walk)return;i
   /* 11/30 ゆったり: ほとんど 立って いる。 歩く・ほうき・手をふる は ときどき、 1つの ポーズを 長めに */
   if(d>.6&&r<.5){m.pose='doze';m.until=now+12000+Math.random()*8000;return}
   if(r>.985&&window.MIOGIF&&MIOGIF.has('oops')){m.pose='oops';m.until=now+3200;mut(T,'m',pickL(MIO_OOPS),3800,1);return}   // ときどき つまずく
+  if(r>.935&&r<=.955&&window.MIOGIF&&MIOGIF.has('spin')){m.pose='spin';m.until=now+3200;mut(T,'m',pickL(MIO_SPIN),3800,1);return}   // 12/7 花の エプロン: ときどき くるっと 回る
+  if(r>.915&&r<=.935&&window.MIOGIF&&MIOGIF.has('proud')){m.pose='proud';m.until=now+2800;mut(T,'m',pickL(MIO_PROUD),3800,1);return}   // こしに 手を あてて えっへん
   if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('stretch')){m.pose='stretch';m.until=now+3400;mut(T,'m',pickL(MIO_STRETCH),3800,1);return}   // 12/1 夏の 服: ときどき のびを する
   if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('crouch')){m.pose='crouch';m.until=now+3400;mut(T,'m',pickL(MIO_CROUCH),3800,1);return}   // 12/1 しゃがんで 下の たなを ととのえる・おちた ものを ひろう
   if(r<.1&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose='stand';m.until=now+9000+Math.random()*6000}

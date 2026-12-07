@@ -159,6 +159,25 @@
     8,
     9
    ]
+  },
+  "flowerapron_pony": {
+   "name": "花の ししゅうの エプロン・ポニーテール",
+   "motions": [
+    "stand",
+    "blink",
+    "wave",
+    "walk",
+    "cheer",
+    "doze",
+    "shy",
+    "oops",
+    "stretch",
+    "spin",
+    "proud"
+   ],
+   "en": "A flower apron and a ponytail. Do you like it?",
+   "ja": "花の ししゅうの エプロンと ポニーテール。 にあう？",
+   "w": "ponytail"
   }
  },
  "base": "whiteskirt_bob"

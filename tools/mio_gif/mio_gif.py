@@ -22,7 +22,7 @@ from seg import seg, comps, tmask
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'mio')
 ID = re.compile(r'^[a-z0-9]+_[a-z0-9]+$')
-MOTIONS = ('stand', 'blink', 'wave', 'walk', 'cheer', 'sweep', 'doze', 'hold', 'shy', 'oops', 'happy', 'act', 'crouch', 'stretch')
+MOTIONS = ('stand', 'blink', 'wave', 'walk', 'cheer', 'sweep', 'doze', 'hold', 'shy', 'oops', 'happy', 'act', 'crouch', 'stretch', 'spin', 'proud')
 
 
 def load(f, key=False):
@@ -117,6 +117,7 @@ def main():
     p.add_argument('--holes', action='store_true', help='正面でも 足の あいだに のこった 背景を ぬく（白い 服でも 使える）')
     p.add_argument('--base', action='store_true', help='この 見た目を いつもの ミオ（index.json の base）に する')
     p.add_argument('--align-y', default='ground', choices=['ground', 'frame'], help='たての そろえ方（ground: GIF の 地面の まま・ジャンプも 出る／frame: コマごとに 足の 裏を 下に）')
+    p.add_argument('--scale-from', type=int, default=-1, help='大きさを この コマの 立った 高さで きめる（ころぶ・カメラが よる 動きで 大きく なりすぎる とき。 例 0）')
     p.add_argument('--name', default='', help='見た目の 日本語名（index.json 用）')
     p.add_argument('--format', default='png', choices=['png', 'webp'], help='png（色を へらす・いちばん かるい）か webp（色そのまま・3倍 重い）')
     p.add_argument('--pix', default='', help='服の 名前・ひとことに 使う game/mio-pix.js の 服の id（例 tank）')
@@ -140,7 +141,7 @@ def main():
     box = tuple(map(int, A.box.split(','))) if A.box else autobox(F)
     walk = A.face != 'front'
     print(f'{len(F)}コマ {ms}ms  はんい x={box}')
-    used = sorted({i for _, ix in parts for i in ix})
+    used = sorted({i for _, ix in parts for i in ix} | ({A.scale_from} if A.scale_from >= 0 else set()))
     if A.bg == 'time' or (A.bg == 'auto' and walk):
         # 歩きは コマで 背景が 見えたり かくれたり する ので、 全コマの 中央値を 背景に して 下半分を ぬく
         B = np.median(np.stack(F), 0)
@@ -148,7 +149,7 @@ def main():
     else:
         cuts = {i: cut(F[i], seg(F[i], box, thr=A.thr, legs=walk, holes=A.holes)) for i in used}
     # 大きさ: 立った 高さの 中央値を --height に
-    hs = [anchor(cuts[i])[1] - anchor(cuts[i])[2] + 1 for i in used]
+    hs = [anchor(cuts[i])[1] - anchor(cuts[i])[2] + 1 for i in ([A.scale_from] if A.scale_from >= 0 else used)]
     sc = A.height / float(np.median(hs))
     print(f'高さ {int(np.median(hs))} → {A.height}（x{sc:.3f}）')
     small = {i: scale(cuts[i], sc) for i in used}

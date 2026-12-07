@@ -7,7 +7,7 @@
    - localStorage hoshi_mioGif = 'off' で 前の ドット絵、 = '<服>_<髪>' で その 見た目に 固定 */
 (()=>{if(!window.MIO||MIO.gif0)return;
 const BASE='assets/mio/',prev=MIO.draw;MIO.gif0=prev;
-const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',shy:'stand',oops:'stand',happy:'wave'};
+const ALIAS={cheer:'wave',sweep:'stand',doze:'stand',hold:'shy',crouch:'stand',stretch:'stand',spin:'stand',proud:'stand',shy:'stand',oops:'stand',happy:'wave'};
 let IDX=null,cur=null,curN=null,fail=false,t0=0;const LK={};   // LK[見た目][動き] = {m: json, im: Image, ok}
 function pref(){try{return localStorage.getItem('hoshi_mioGif')||''}catch(e){return ''}}
 function inSeason(k){const L=IDX&&IDX.looks[k];return !!L&&(!L.mon||L.mon.includes(new Date().getMonth()+1))}
@@ -46,7 +46,7 @@ function choices(){if(!IDX)return [];return Object.keys(IDX.looks).filter(k=>has
 if(window.MIOPX&&MIOPX.look){const lk=MIOPX.look;MIOPX.look=night=>{const id=night&&curN?curN:cur;if(id&&!fail){const L=IDX.looks[id],o=L.pix&&(MIOPX.OUT||[]).concat(MIOPX.SUMMER||[]).find(x=>x.id===L.pix);if(o)return o;
     if(L.en)return Object.assign({},lk(night),{id,n:L.name,en:L.en,ja:L.ja,w:L.w})}return lk(night)}}
 const ok=(M,k)=>M[k]&&M[k].ok===1;
-const ONCE={oops:1,cheer:1,crouch:1,stretch:1};let ps={k:'',t:0};   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
+const ONCE={oops:1,cheer:1,crouch:1,stretch:1,spin:1,proud:1};let ps={k:'',t:0};   // つまずく などは 1回だけ（はじめの コマから・さいごの コマで 止まる）
 function draw(c,x,y,pose,f,opt){opt=opt||{};start();
   if(fail||pref()==='off')return prev(c,x,y,pose,f,opt);
   let look=cur;if(opt.night&&curN){loadLook(curN);if(ok(LK[curN],'stand'))look=curN}   // パジャマが 読めるまでは ふだんの 服
@@ -122,3 +122,11 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','上から下まで そろえた 服の くみあわせは outfit。 cloth（布）・clothes（服）・outfit（コーデ）、 にてるけど ちがうんだ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioDress',1,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.pick?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 (window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).mioDress={act:e=>['x_mioDress',{}],desc:e=>`ミオの 服を えらんだ（${e.ja||''}）`};
+/* 12/7 花の ししゅうの エプロン＋ポニーテール（ユーザーが Dreamina で 作った GIF）: くるっと 回る spin・こしに 手を あてる proud も ある */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioPony:[['smile','きょうの ミオさん、 ポニーテール だね。 英語でも ponytail。 ポニー（子馬）の しっぽ みたいだから なんだって'],
+  ['happy','ミオさんの エプロン、 小さな 花の ししゅうが あるんだよ。 ししゅうは embroidery。 「an apron with embroidered flowers」で 「花の ししゅうの エプロン」'],
+  ['wink','ミオさん、 お店で くるっと 回ってた？ くるっと 回るは spin around、 または twirl。 「She twirled in her apron.」で 「エプロンで くるりと 回った」だよ'],
+  ['think','こしに 手を あてて 「えっへん」の ポーズは hands on hips。 「She stood with her hands on her hips.」で 「こしに 手を あてて 立った」。 hips と 複数形に なるのが ポイント'],
+  ['smile','かたが 出る 服は off-the-shoulder。 「an off-the-shoulder top」で 「肩出しの トップス」。 ハイフンで つないで 1つの ことばに するんだ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioPony',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='flowerapron_pony'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
