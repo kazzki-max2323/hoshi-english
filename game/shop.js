@@ -529,6 +529,9 @@ const MIO_CLOSED=[["We're closed, but the workbench is always open for you.","�
 const MIO_OOPS=[["Oops! …You didn't see that, right?","おっと！ …いまの、 見てないよね？"],["Whoa— I tripped! I'm OK, I'm OK!","わっ— つまずいた！ だいじょうぶ、 だいじょうぶ！"],["Oopsie. The floor attacked me.","おっとっと。 床に こうげき された。"]];
 const MIO_SPIN=[["Ta-da! How do I look today?","じゃーん！ きょうの わたし、 どう？"],["I just wanted to spin. Hehe.","なんとなく 回りたく なっちゃった。 えへへ。"],["One more turn… whoa, I'm dizzy!","もう 1回… わっ、 目が まわる！"]];
 const MIO_PROUD=[["Alright! The shop is spotless today!","よし！ きょうも お店は ぴかぴか！"],["Hands on hips… I'm the boss of this shelf!","こしに 手… この たなの 主は わたしです！"],["Hmm, everything looks perfect. Good job, me!","うん、 かんぺき。 よく やった、 わたし！"]];
+const MIO_HAT=[["My Santa hat keeps slipping. There, fixed!","サンタの ぼうし、 すぐ ずれちゃう。 よし、 なおった！"],["Is my hat straight? …OK, good.","ぼうし、 まっすぐ？ …うん、 だいじょうぶ。"],["This hat is so warm. I might wear it all winter.","この ぼうし、 あったかい。 冬じゅう かぶっちゃおうかな。"]];
+const MIO_HEART=[["Merry Christmas, boss! Here's a heart for you.","メリークリスマス、 店長！ ハート、 どうぞ。"],["Thank you for coming! …Was that too much? Hehe.","来てくれて ありがとう！ …ちょっと やりすぎ？ えへへ。"],["A little Christmas magic for the shop!","お店に ちょっとだけ クリスマスの まほう！"]];
+const MIO_STRETCH_W=[["Mmm— a good stretch! It's cold, so I have to move.","んー、 のびのび！ さむいから うごかなきゃ。"],["Christmas is coming… OK, back to work!","もうすぐ クリスマス… よし、 おしごと もどろう！"]];
 const MIO_CROUCH=[["Let me fix the bottom shelf… There. Neat!","下の たなを ととのえて… よし、 きれい！"],["Oh, a card fell on the floor. Got it!","あ、 カードが 床に おちてた。 ひろった！"],["The bottom shelf is my secret favorite spot.","下の たなは、 わたしの ひみつの お気に入り。"],["Dust bunny, found you! …OK, clean again.","ほこり、 みーつけた！ …はい、 きれいに なった。"]];
 const MIO_STRETCH=[["Mmm— a good stretch! OK, back to work.","んー、 のびのび！ よし、 おしごと もどろう。"],["The sea was so nice this morning.","けさの 海、 すっごく 気持ち よかった。"],["Sunshine, sea breeze… summer is the best!","お日さまに 海風… 夏って さいこう！"]];
 const ORE_MIO_OK=[["A new card! Nice work, boss!","新しい カード！ おつかれさま、 店長！"],["Wow, shiny! I'll make room on the shelf.","わあ、 ぴかぴか！ 売り場、 あけておきますね。"],["You did it! That one looks great.","やったね！ その カード、 すてき。"]];
@@ -554,14 +557,20 @@ function mioSell(T){const g=T.g,S=SH();g.st=2;g.hold=1;g.pose='stand';const id=g
 /* お客さんが カウンターに 来たら、 おわった ミオとの 会話（もっと 話す／とじる）は とじる */
 function endTalk(T){const k=T.talk;if(!k)return;if(k.close)k.close();k.alive=false;T.talk=null}
 /* Mio's little life between guests */
-function mioIdle(T){const m=T.mio,now=Date.now();if(now<m.until||m.walk)return;if(T.talk&&!T.talk.done){m.pose='stand';m.until=now+2000;return}const d=night();
+/* 12/7 calm:true の 見た目（長そでの サンタ服）: 動いた あとは 40〜60びょう 立って いる（つづけて 動かない） */
+function mioIdle(T){const m=T.mio,now=Date.now();if(now<m.until||m.walk)return;
+  const calm=window.MIOGIF&&MIOGIF.calm;if(calm&&now-(m.actT||0)<40000+(m.actW||0)&&!(T.talk&&!T.talk.done)&&night()<=.6){m.pose='stand';m.until=now+12000+Math.random()*10000;return}
+  mioIdle0(T);if(m.walk||m.pose!=='stand'){m.actT=now;m.actW=Math.random()*20000}}
+function mioIdle0(T){const m=T.mio,now=Date.now();if(T.talk&&!T.talk.done){m.pose='stand';m.until=now+2000;return}const d=night();
   const r=Math.random();
   /* 11/30 ゆったり: ほとんど 立って いる。 歩く・ほうき・手をふる は ときどき、 1つの ポーズを 長めに */
   if(d>.6&&r<.5){m.pose='doze';m.until=now+12000+Math.random()*8000;return}
   if(r>.985&&window.MIOGIF&&MIOGIF.has('oops')){m.pose='oops';m.until=now+3200;mut(T,'m',pickL(MIO_OOPS),3800,1);return}   // ときどき つまずく
   if(r>.935&&r<=.955&&window.MIOGIF&&MIOGIF.has('spin')){m.pose='spin';m.until=now+3200;mut(T,'m',pickL(MIO_SPIN),3800,1);return}   // 12/7 花の エプロン: ときどき くるっと 回る
   if(r>.915&&r<=.935&&window.MIOGIF&&MIOGIF.has('proud')){m.pose='proud';m.until=now+2800;mut(T,'m',pickL(MIO_PROUD),3800,1);return}   // こしに 手を あてて えっへん
-  if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('stretch')){m.pose='stretch';m.until=now+3400;mut(T,'m',pickL(MIO_STRETCH),3800,1);return}   // 12/1 夏の 服: ときどき のびを する
+  if(r>.895&&r<=.915&&window.MIOGIF&&MIOGIF.has('hat')){m.pose='hat';m.until=now+3200;mut(T,'m',pickL(MIO_HAT),3800,1);return}   // 12/7 サンタ服: ぼうしを なおす
+  if(r>.875&&r<=.895&&window.MIOGIF&&MIOGIF.has('heart')){m.pose='heart';m.until=now+3200;mut(T,'m',pickL(MIO_HEART),3800,1);return}   // 手で ハート
+  if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('stretch')){m.pose='stretch';m.until=now+3400;mut(T,'m',pickL(window.MIOGIF&&MIOGIF.look==='santacoat_bob'?MIO_STRETCH_W:MIO_STRETCH),3800,1);return}   // 12/1 夏の 服: ときどき のびを する
   if(r>.955&&r<=.985&&window.MIOGIF&&MIOGIF.has('crouch')){m.pose='crouch';m.until=now+3400;mut(T,'m',pickL(MIO_CROUCH),3800,1);return}   // 12/1 しゃがんで 下の たなを ととのえる・おちた ものを ひろう
   if(r<.1&&!(window.MIOGIF&&MIOGIF.still)){m.walk=pickL([142,152,164,172]);m.pose='stand';m.until=now+9000+Math.random()*6000}
   else{m.pose=r<.2?'sweep':r<.24?'wave':'stand';m.until=now+(m.pose==='stand'?12000+Math.random()*12000:6000+Math.random()*4000)}}
