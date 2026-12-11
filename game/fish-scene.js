@@ -9,7 +9,7 @@ const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64,mx:0.2,ge:0.27},pier:{wl:.50,fx:.3
   river:{wl:.557,fx:.11,fy:.44,tx:.6,ge:0.24},sea:{wl:.557,fx:.085,fy:.43,tx:.6,mx:0.15,ge:0.19},cove:{wl:.50,fx:.12,fy:.395,tx:.64,mx:0.205,ge:0.27},
   stream:{wl:.555,fx:.1,fy:.31,tx:.62,mx:0.2,ge:0.27},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1,mx:0.15,ge:0.19},lake:{wl:.56,fx:.1,fy:.35,tx:.62,mx:0.215,ge:0.28},ice:{wl:.50,fx:.2,fy:.37,tx:.64,mx:0.245,ge:0.28},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62,mx:0.215,ge:0.28},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1,mx:0.2,ge:0.27}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る）。 mx=ミオの 足もと（ない ときは fx+.12）・ge=足場の 右はし（ミオが 休む ときに はみ出さない） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
-const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.8;
+const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.93;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const SIZE={s:60,m:90,b:130,x:190};
