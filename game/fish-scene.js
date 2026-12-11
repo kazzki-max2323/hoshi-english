@@ -241,7 +241,7 @@ const MD='assets/mio/fishcap_pony/',MJ={},MS=.55;let MJL=0;
 function mioLoad(){if(MJL||!mioOn())return;MJL=1;['stand','act','happy'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
 const mioOn=()=>{try{return !!(window.FBUDDY&&FBUDDY.cur()==='mio')}catch(e){return false}};
 const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["A little one!","ちっちゃいの！"],["Hey, I caught one too!","わたしも つれたよ！"]];
-function mioSay(s,en,ja){try{const m=document.createElement('div');m.className='fmina fbcheer fbmio';m.innerHTML=`<span class="fbico">👩</span><p><span class="en">${en}</span><small>${ja}</small></p>`;s.sea.appendChild(m);setTimeout(()=>m.remove(),3600)}catch(e){}}
+function mioSay(s,en,ja){try{const m=document.createElement('div');m.className='fmina fbcheer fbmio';m.innerHTML=`<p><span class="en">${en}</span><small>${ja}</small></p>`;s.sea.appendChild(m);setTimeout(()=>m.remove(),3600)}catch(e){}}
 function mioPick(s){const L=(typeof FISH_LIST!=='undefined'?FISH_LIST:[]).filter(f=>!f.junk&&f.c==='s'&&(!f.sp||f.sp.includes(s.spot)));return L.length?L[Math.random()*L.length|0]:null}
 function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   /* つぎの 動き */
