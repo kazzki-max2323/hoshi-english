@@ -53,6 +53,8 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
  x_fishMio:[['smile','ミオさんと 釣りに 行ったんだね。 「つれた！」は I caught one! か、 くだけて Got one!。 one は 「魚 1ぴき」の かわりだよ'],
   ['happy','ミオさんも つってたの？ 「いっしょに 釣りに 行こう」は Let\'s go fishing together!。 go のあとは to を つけずに fishing、 shopping と 同じ 形だよ'],
   ['wink','ミオさんの 白い ぼうしは cap。 つばが 前だけの ぼうしが cap、 ぐるっと つばが あるのは hat なんだ'],
+  ['smile','ミオさん、 つりの 合間に ストレッチ してた？ 体を のばすは stretch。 ヨガの 「下向きの 犬」は downward dog、 「木の ポーズ」は tree pose って いうよ'],
+  ['happy','ひと休みは take a break。 「Let\'s take a little break.」で 「ちょっと 休けい しよう」。 ミオさん、 よく 言ってるよね'],
   ['think','リールを まくは reel in。 「Reel it in slowly!」で 「ゆっくり まいて！」。 魚が かかるは bite。 「Something is biting!」']]});
 (window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.ja?`（ミオは ${e.ja}を つった）`:''}`};
 
