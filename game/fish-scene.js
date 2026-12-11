@@ -237,7 +237,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
 /* ---------------------------------------------------------------- 👩 ミオと いっしょに つる（12/11 ユーザーの GIF 3本）
    assets/mio/fishcap_pony/ の stand（まつ）・act（リールを まく）・happy（つりあげる）。 FBUDDY で ミオを えらんだ 日だけ 出る。
    釣り人の 右（せまい 所は SP の mx）に 立つ。 ゆったり: まつ あいだ 45〜100びょうに 1回だけ 自分でも 小さな 魚を つる */
-const MD='assets/mio/fishcap_pony/',MJ={},MS=.55;let MJL=0;
+const MD='assets/mio/fishcap_pony/',MJ={},MS=.6;let MJL=0;
 function mioLoad(){if(MJL||!mioOn())return;MJL=1;['stand','act','happy'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
 const mioOn=()=>{try{return !!(window.FBUDDY&&FBUDDY.cur()==='mio')}catch(e){return false}};
 const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["A little one!","ちっちゃいの！"],["Hey, I caught one too!","わたしも つれたよ！"]];
@@ -253,7 +253,7 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
       try{RECENT.add('fishMio',{ja:f?f.ja:''})}catch(e){}}
     else{M.m='stand';M.t0=t;M.fish=null;M.next=t+rnd(45000,100000)}}
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my||0);
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my!=null?P.my:14);
   x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
   const tp=J.tip&&J.tip[fi]||[J.w,0],tx_=mx+(tp[0]-J.fx)*MS,ty_=my+(tp[1]-J.fy)*MS;
   /* ミオの 浮き: 竿の 先の 少し 右（釣り人の 浮きより 手前） */
