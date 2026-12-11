@@ -48,5 +48,13 @@ function bind(){const q=$('fbq');if(!q||!Q)return;const x=Q.x;
     const p=document.createElement('p');p.className='fbans';p.innerHTML=ok?`<span class="en">"${esc(x.en)}! Cool! Thanks, teacher!"</span><small>${esc(x.ja)}か！ かっこいい！ ありがとう、 先生！（🪙20）</small>`
       :`<span class="en">"Hmm… Gen says it's a ${esc(x.en)}!"</span><small>うーん… ゲンじいは ${esc(x.ja)}（${esc(x.en)}）だって！</small>`;q.querySelector('div').appendChild(p);Q=null})}
 
+/* 12/11 釣り場で ミオも となりで つる（fish-scene.js の drawMio が RECENT 'fishMio' を のこす）→ ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_fishMio:[['smile','ミオさんと 釣りに 行ったんだね。 「つれた！」は I caught one! か、 くだけて Got one!。 one は 「魚 1ぴき」の かわりだよ'],
+  ['happy','ミオさんも つってたの？ 「いっしょに 釣りに 行こう」は Let\'s go fishing together!。 go のあとは to を つけずに fishing、 shopping と 同じ 形だよ'],
+  ['wink','ミオさんの 白い ぼうしは cap。 つばが 前だけの ぼうしが cap、 ぐるっと つばが あるのは hat なんだ'],
+  ['think','リールを まくは reel in。 「Reel it in slowly!」で 「ゆっくり まいて！」。 魚が かかるは bite。 「Something is biting!」']]});
+(window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.ja?`（ミオは ${e.ja}を つった）`:''}`};
+
 window.FBUDDY={row,bindRow,cheer,land,esc:esc_,bind,cur};
 })();
