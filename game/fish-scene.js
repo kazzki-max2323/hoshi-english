@@ -5,9 +5,9 @@
 (function(){
 const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長の わくで 上（空）と 下（海の底）を のばす 量 */ /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
-const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68,mx:.455},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
-  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6,mx:.17},cove:{wl:.50,fx:.12,fy:.395,tx:.64},
-  stream:{wl:.555,fx:.1,fy:.31,tx:.62},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1,mx:.17},lake:{wl:.56,fx:.1,fy:.35,tx:.62},ice:{wl:.50,fx:.2,fy:.37,tx:.64,mx:.27},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る）。 mx=ミオの 足もと（ない ときは fx+.12） */
+const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64,mx:0.2},pier:{wl:.50,fx:.38,fy:.335,tx:.68,mx:0.43},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
+  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6,mx:0.15},cove:{wl:.50,fx:.12,fy:.395,tx:.64,mx:0.205},
+  stream:{wl:.555,fx:.1,fy:.31,tx:.62,mx:0.2},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1,mx:0.15},lake:{wl:.56,fx:.1,fy:.35,tx:.62,mx:0.215},ice:{wl:.50,fx:.2,fy:.37,tx:.64,mx:0.245},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62,mx:0.215},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1,mx:0.2}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る）。 mx=ミオの 足もと（ない ときは fx+.12） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.8;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
@@ -253,7 +253,7 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
       try{RECENT.add('fishMio',{ja:f?f.ja:''})}catch(e){}}
     else{M.m='stand';M.t0=t;M.fish=null;M.next=t+rnd(45000,100000)}}
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my!=null?P.my:14);
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my!=null?P.my:8);
   x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
   const tp=J.tip&&J.tip[fi]||[J.w,0],tx_=mx+(tp[0]-J.fx)*MS,ty_=my+(tp[1]-J.fy)*MS;
   /* ミオの 浮き: 竿の 先の 少し 右（釣り人の 浮きより 手前） */
