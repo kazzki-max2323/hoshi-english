@@ -1,5 +1,6 @@
 /* 👫 いっしょに つり（12/6 釣り 第4弾）
-   - つり画面で「ひとりで／🧒リク／👩ミオ」を えらぶ（浜辺の 日ごと）。 リクは 昼（8〜18時）、 ミオは 0〜5時 いがい
+   - 12/11〜 ミオボタン 1つ（来る・帰る・勝手にも）。 リクの ボタンは 外した（下の リクの しくみは つかわれない）
+   - もとは つり画面で「ひとりで／🧒リク／👩ミオ」を えらぶ（浜辺の 日ごと）。 リクは 昼（8〜18時）、 ミオは 0〜5時 いがい
    - リク: つれたら「What's this fish called?」→ 英語の 名前を 3つから 教える（あってたら リクの お礼 🪙20）。 まちがえても へらない
    - ミオ: ファイトの はじめに 英語の おうえん、 つれたら 英語の ひとこと（和訳つき）
    - fishing.js の open/fight/land/escape から よぶ */
@@ -13,12 +14,14 @@ const gday=()=>ST.gday||0;
 const GH=()=>{try{return SCENE.dbg().gh}catch(e){return 12}};
 const BUD={riku:{ico:'🧒',ja:'リク',ok:()=>{const h=GH();return h>=8&&h<18},no:'リクは 昼（8〜18時）だけ'},
   mio:{ico:'👩',ja:'ミオ',ok:()=>{const h=GH();return !(h>=0&&h<5)},no:'ミオは 夜中（0〜5時）は ねてるよ'}};
-const cur=()=>{const r=F().rec();if(!r.bud||r.bud.d!==gday())return null;const b=r.bud.id;return BUD[b]&&BUD[b].ok()?b:null};
-function row(){const c=cur();return `<div class="fbrow"><span>👫</span>${['','riku','mio'].map(id=>{const B=BUD[id];const ok=!B||B.ok();
-  return `<button class="fbch ${(c||'')===id?'on':''}" data-bd="${id}" ${ok?'':'disabled'} title="${B&&!ok?esc(B.no):''}">${B?B.ico+' '+B.ja:'ひとりで'}</button>`}).join('')}</div>`}
-function bindRow(re){document.querySelectorAll('.fbch').forEach(b=>b.onclick=()=>{if(b.disabled)return;sf('tap');const r=F().rec();r.bud={d:gday(),id:b.dataset.bd};sv();
-  if(b.dataset.bd){const L=b.dataset.bd==='riku'?HI_R:HI_M;const [en,ja]=pickL(L);H.toast(`${BUD[b.dataset.bd].ico} <span class="en">"${esc(en)}"</span> <small>${esc(ja)}</small>`)}re()})}
-
+/* 12/11 ミオボタン 1つ: おすと ミオが 歩いて 来る／帰る。 おさなくても 勝手に 来たり 帰ったり する（fish-scene.js）。 リクの ボタンは なし */
+const cur=()=>{const r=F().rec(),m=r.mio;return m&&m.on&&Date.now()-(m.t||0)<40*60000&&BUD.mio.ok()?'mio':null};
+function set(on){const r=F().rec();r.mio={on:!!on,t:Date.now()};delete r.bud;sv();sync()}
+function sync(){const b=$('fbmio');if(!b)return;const on=!!cur();b.classList.toggle('on',on);b.innerHTML=on?'👋 ミオ と いっしょ':'🎣 ミオを よぶ';b.disabled=!on&&!BUD.mio.ok();b.title=b.disabled?BUD.mio.no:''}
+function row(){return `<div class="fbrow"><button class="fbch" id="fbmio"></button></div>`}
+function bindRow(re){const b=$('fbmio');if(!b)return;sync();b.onclick=()=>{if(b.disabled)return;sf('tap');
+  let sc=false;try{sc=FSCENE.on()}catch(e){}
+  if(sc){if(cur()||FSCENE.mioHere())FSCENE.mioLeave();else FSCENE.mioCome();sync()}else{set(!cur());re()}}}
 const HI_R=[["Can I come too? I love fishing!","ぼくも 行って いい？ つり 大すき！"],["Teach me the fish names!","魚の 名前、 教えてね！"]];
 const HI_M=[["Fishing together? Sounds fun!","いっしょに つり？ たのしそう！"],["I brought snacks. Let's go!","おやつ もってきたよ。 行こう！"]];
 const CHEER={riku:[["Pull! Pull!","ひいて！ ひいて！"],["Wow, it's strong!","わあ、 つよい！"],["You can do it!","できるよ！"]],
@@ -58,5 +61,5 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','リールを まくは reel in。 「Reel it in slowly!」で 「ゆっくり まいて！」。 魚が かかるは bite。 「Something is biting!」']]});
 (window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.ja?`（ミオは ${e.ja}を つった）`:''}`};
 
-window.FBUDDY={row,bindRow,cheer,land,esc:esc_,bind,cur};
+window.FBUDDY={row,bindRow,cheer,land,esc:esc_,bind,cur,set,sync,ok:()=>BUD.mio.ok()};
 })();
