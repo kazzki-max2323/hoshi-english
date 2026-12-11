@@ -5,9 +5,9 @@
 (function(){
 const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長の わくで 上（空）と 下（海の底）を のばす 量 */ /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
 /* 釣り場ごと: 水面 wl・釣り人の 足もと fx,fy・浮きを 落とす 所 tx（W,H に たいする わりあい） */
-const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64},pier:{wl:.50,fx:.38,fy:.335,tx:.68},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
-  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6},cove:{wl:.50,fx:.12,fy:.395,tx:.64},
-  stream:{wl:.555,fx:.1,fy:.31,tx:.62},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1},lake:{wl:.56,fx:.1,fy:.35,tx:.62},ice:{wl:.50,fx:.2,fy:.37,tx:.64},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る） */
+const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64,mx:0.2},pier:{wl:.50,fx:.38,fy:.335,tx:.68,mx:0.43},sand:{wl:.557,fx:.11,fy:.455,tx:.6},
+  river:{wl:.557,fx:.11,fy:.44,tx:.6},sea:{wl:.557,fx:.085,fy:.43,tx:.6,mx:0.15},cove:{wl:.50,fx:.12,fy:.395,tx:.64,mx:0.205},
+  stream:{wl:.555,fx:.1,fy:.31,tx:.62,mx:0.2},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1,mx:0.15},lake:{wl:.56,fx:.1,fy:.35,tx:.62,mx:0.215},ice:{wl:.50,fx:.2,fy:.37,tx:.64,mx:0.245},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62,mx:0.215},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1,mx:0.2}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る）。 mx=ミオの 足もと（ない ときは fx+.12） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.8;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
@@ -83,8 +83,8 @@ function mount(sea,spot,night,ready){
   for(let i=0;i<3;i++)amb.push({id:ids[Math.floor(Math.random()*ids.length)]||'',x:rnd(.3,1)*VW,y:rnd(P.wl*H+40,H-30),v:rnd(10,22)*(Math.random()<.5?-1:1),len:rnd(26,44),ph:Math.random()*6});
   if(S&&S.raf)cancelAnimationFrame(S.raf);
   S={cv,x:cv.getContext('2d'),sea,spot,P,night:!!night||!!P.dark,bg,st:'idle',t0:now(),p:0,tense:false,amb,parts:[],rings:[],fish:null,
-    fx:0,fy:0,shake:0,flash:0,hit:0,kick:0,bubbles:[],last:now(),stars:Array.from({length:22},()=>[Math.random()*VW,Math.random()*P.wl*H*.8-OFF,Math.random()*6])};
-  S.x.imageSmoothingEnabled=false;
+    fx:0,fy:0,shake:0,flash:0,hit:0,kick:0,bubbles:[],last:now(),mio:{m:'stand',t0:now(),next:now()+rnd(25000,55000)},stars:Array.from({length:22},()=>[Math.random()*VW,Math.random()*P.wl*H*.8-OFF,Math.random()*6])};
+  S.x.imageSmoothingEnabled=false;mioLoad();
   S.E=envNow();try{let lb=sea.querySelector('.fshenv');if(!lb){lb=document.createElement('span');lb.className='fshenv';sea.appendChild(lb)}lb.textContent=P.in?'🕳️ 洞くつの 中':ENV_LABEL(S.E)}catch(e){}
   const loop=()=>{if(!S||S.cv!==cv)return;if(!cv.isConnected){S=null;return}S.raf=requestAnimationFrame(loop);draw()};loop()}
 
@@ -153,6 +153,8 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   x.quadraticCurveTo(gx+Math.cos(ang)*L*.6,gy+Math.sin(ang)*L*.6,tipx,tipy);x.stroke();
   x.strokeStyle='#c9a46a';x.lineWidth=2;x.stroke();
   x.fillStyle='#d23c2c';x.fillRect(gx+Math.cos(ang)*12-2,gy+Math.sin(ang)*12-2,5,5);
+  /* ミオは 釣り人の 竿より 手前（竿が 顔に かからない） */
+  if(mioOn())drawMio(x,s,t,dt,WL);
 
   /* 糸・浮き */
   const TX=tx();if(s.bx==null)s.bx=TX;
@@ -232,6 +234,41 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   x.restore();
   if(s.flash>0){x.fillStyle=`rgba(255,255,255,${s.flash*.6})`;x.fillRect(0,0,VW,CH);s.flash=Math.max(0,s.flash-dt*4)}}
 
+/* ---------------------------------------------------------------- 👩 ミオと いっしょに つる（12/11 ユーザーの GIF 3本）
+   assets/mio/fishcap_pony/ の stand（まつ）・act（リールを まく）・happy（つりあげる）。 FBUDDY で ミオを えらんだ 日だけ 出る。
+   釣り人の 右（せまい 所は SP の mx）に 立つ。 ゆったり: まつ あいだ 45〜100びょうに 1回だけ 自分でも 小さな 魚を つる */
+const MD='assets/mio/fishcap_pony/',MJ={},MS=.6;let MJL=0;
+function mioLoad(){if(MJL||!mioOn())return;MJL=1;['stand','act','happy'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
+const mioOn=()=>{try{return !!(window.FBUDDY&&FBUDDY.cur()==='mio')}catch(e){return false}};
+const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["A little one!","ちっちゃいの！"],["Hey, I caught one too!","わたしも つれたよ！"]];
+function mioSay(s,en,ja){try{const m=document.createElement('div');m.className='fmina fbcheer fbmio';m.innerHTML=`<p><span class="en">${en}</span><small>${ja}</small></p>`;s.sea.appendChild(m);setTimeout(()=>m.remove(),3600)}catch(e){}}
+function mioPick(s){const L=(typeof FISH_LIST!=='undefined'?FISH_LIST:[]).filter(f=>!f.junk&&f.c==='s'&&(!f.sp||f.sp.includes(s.spot)));return L.length?L[Math.random()*L.length|0]:null}
+function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
+  /* つぎの 動き */
+  const busy=s.st==='bite'||s.st==='fight'||s.st==='land'||s.st==='escape';
+  if(M.m==='stand'&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){M.m='act';M.t0=t}}
+  const J0=MJ[M.m];if(J0&&M.m!=='stand'&&t-M.t0>J0.n*J0.ms){
+    if(M.m==='act'){M.m='happy';M.t0=t;M.fish=mioPick(s);if(M.fish)img('assets/fish/'+M.fish.id+'.png');splash(M.bx,WL,14,1.1);ring(M.bx,2);
+      const [en,ja]=MIO_GOT[Math.random()*MIO_GOT.length|0];const f=M.fish;mioSay(s,en+(f&&Math.random()<.5?` It's a ${f.en}!`:''),ja+(f?` ${f.ja}だ！`:''));
+      try{RECENT.add('fishMio',{ja:f?f.ja:''})}catch(e){}}
+    else{M.m='stand';M.t0=t;M.fish=null;M.next=t+rnd(45000,100000)}}
+  const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my!=null?P.my:8);
+  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
+  const tp=J.tip&&J.tip[fi]||[J.w,0],tx_=mx+(tp[0]-J.fx)*MS,ty_=my+(tp[1]-J.fy)*MS;
+  /* ミオの 浮き: 竿の 先の 少し 右（釣り人の 浮きより 手前） */
+  const bx=M.bx=Math.min(tx_+(P.mb||70),tx()-50);
+  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.beginPath();
+  if(M.m==='stand'){const by=WL-2+Math.sin(t/470+1.7)*2;x.moveTo(tx_,ty_);x.quadraticCurveTo((tx_+bx)/2,Math.max(ty_,by)+18,bx,by-5);x.stroke();float(x,bx,by,s.night,t,true)}
+  else if(M.m==='act'){/* ぴんと はった 糸が 水の 中へ */const k=(t-M.t0)/(J.n*J.ms),ex=lerp(bx,bx-30,k),ey=WL+22-k*14+Math.sin(t/60)*2;
+    x.moveTo(tx_,ty_);x.lineTo(ex,WL);x.stroke();x.strokeStyle='rgba(255,255,255,.45)';x.beginPath();x.moveTo(ex,WL);x.lineTo(ex,ey);x.stroke();
+    if(Math.random()<dt*5)splash(ex,WL,2,.5);if(Math.random()<dt*1.5)ring(ex,1)}
+  else{/* 魚が 水から 上がって 竿の 先に ぶらさがる */const k=Math.min(1,(t-M.t0)/1200),f=M.fish,len=30,fy0=WL,fy1=ty_+len*.9;
+    const lx=lerp(bx-30,tx_+4,k),ly=lerp(fy0,fy1,k)-Math.sin(k*Math.PI)*40+(k>=1?Math.sin(t/240)*2:0);
+    x.moveTo(tx_,ty_);x.lineTo(lx,ly-len*.3);x.stroke();
+    const im=f&&img('assets/fish/'+f.id+'.png');x.save();x.translate(lx,ly);x.rotate(-1.35+Math.sin(t/200)*.2);
+    if(ok(im)){const h=len*im.naturalHeight/im.naturalWidth;x.drawImage(im,-len/2,-h/2,len,h)}else blob(x,0,0,len,1,1,'#7aa6c8');x.restore()}}
+
 function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 夜は 光る */
   if(night){x.save();x.globalAlpha=.45+.2*Math.sin(t/300);x.fillStyle='#b8ff7a';x.beginPath();x.arc(bx,by-4,9,0,7);x.fill();x.restore()}
   x.fillStyle=night?'#d9ff9c':'#e23a2a';x.fillRect(bx-3,by-11,6,7);x.fillStyle='#fff';x.fillRect(bx-3,by-4,6,inWater?3:6);
@@ -243,5 +280,5 @@ const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((ET+OFF-CT+P.fy
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
   let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
   VW=w;CH=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;S.x.imageSmoothingEnabled=false}}
-window.FSCENE={env:envNow,envLabel:ENV_LABEL,mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S};
+window.FSCENE={env:envNow,envLabel:ENV_LABEL,mount,set,castTop,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S,mioGo:()=>{if(S)S.mio.next=0}};
 })();

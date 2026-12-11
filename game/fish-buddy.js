@@ -24,14 +24,14 @@ const HI_M=[["Fishing together? Sounds fun!","いっしょに つり？ たの�
 const CHEER={riku:[["Pull! Pull!","ひいて！ ひいて！"],["Wow, it's strong!","わあ、 つよい！"],["You can do it!","できるよ！"]],
   mio:[["You can do it!","がんばって！"],["Easy, easy… take your time.","ゆっくり、 ゆっくり…"],["Ooh, I think it's a big one!","おっ、 大きいかも！"],["Read carefully. You've got this!","よく 読んで。 だいじょうぶ！"]]};
 function cheer(sea){const b=cur();if(!b||!sea||Math.random()<.4)return;const [en,ja]=pickL(CHEER[b]);
-  const m=document.createElement('div');m.className='fmina fbcheer';m.innerHTML=`<span class="fbico">${BUD[b].ico}</span><p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p>`;
+  const m=document.createElement('div');m.className='fmina fbcheer';m.innerHTML=`${b==="mio"?"":`<span class="fbico">${BUD[b].ico}</span>`}<p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p>`;
   setTimeout(()=>{sea.appendChild(m);setTimeout(()=>m.remove(),2600)},2700)}
 
 const M_GOT=[["Nice {en}! I'm jealous!","いい {ja}！ うらやましい！"],["Look at that! Let's take a picture.","見て！ 写真 とろう。"],["Wow, {cm} centimeters? Amazing!","わあ、 {cm}cm？ すごい！"],["We could ask Marco to cook it!","マルコさんに 料理して もらおうよ！"]];
 const M_ESC=[["Don't worry. Try again!","気に しないで。 もう いっかい！"],["So close! Next time.","おしい！ つぎは いけるよ。"]];
 const R_ESC=[["Aww, it got away!","あ〜、 にげちゃった！"],["Next time, for sure!","つぎは ぜったい！"]];
 const fill=(s,x,cm)=>s.replace('{en}',x?x.en:'').replace('{ja}',x?x.ja:'').replace('{cm}',cm||'');
-const line=(b,en,ja)=>`<div class="fbline"><span class="fbico">${BUD[b].ico}</span><p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p></div>`;
+const line=(b,en,ja)=>`<div class="fbline">${b==="mio"?"":`<span class="fbico">${BUD[b].ico}</span>`}<p><span class="en">${esc(en)}</span><small>${esc(ja)}</small></p></div>`;
 let Q=null;
 function land(x,cm){const b=cur();if(!b||!x)return '';
   if(x.gold)return line(b,b==='mio'?"Wow, treasure! You're so lucky!":"Treasure! Can I touch it?",b==='mio'?'すごい、 お宝！ ラッキーだね！':'お宝だ！ さわっても いい？');
@@ -47,6 +47,14 @@ function bind(){const q=$('fbq');if(!q||!Q)return;const x=Q.x;
     if(ok){btn.classList.add('ok');sf('correct');H.addCoins(20);try{RECENT.add('fbRiku',{id:x.id})}catch(e){}}else{btn.classList.add('ng');sf('wrong')}
     const p=document.createElement('p');p.className='fbans';p.innerHTML=ok?`<span class="en">"${esc(x.en)}! Cool! Thanks, teacher!"</span><small>${esc(x.ja)}か！ かっこいい！ ありがとう、 先生！（🪙20）</small>`
       :`<span class="en">"Hmm… Gen says it's a ${esc(x.en)}!"</span><small>うーん… ゲンじいは ${esc(x.ja)}（${esc(x.en)}）だって！</small>`;q.querySelector('div').appendChild(p);Q=null})}
+
+/* 12/11 釣り場で ミオも となりで つる（fish-scene.js の drawMio が RECENT 'fishMio' を のこす）→ ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_fishMio:[['smile','ミオさんと 釣りに 行ったんだね。 「つれた！」は I caught one! か、 くだけて Got one!。 one は 「魚 1ぴき」の かわりだよ'],
+  ['happy','ミオさんも つってたの？ 「いっしょに 釣りに 行こう」は Let\'s go fishing together!。 go のあとは to を つけずに fishing、 shopping と 同じ 形だよ'],
+  ['wink','ミオさんの 白い ぼうしは cap。 つばが 前だけの ぼうしが cap、 ぐるっと つばが あるのは hat なんだ'],
+  ['think','リールを まくは reel in。 「Reel it in slowly!」で 「ゆっくり まいて！」。 魚が かかるは bite。 「Something is biting!」']]});
+(window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.ja?`（ミオは ${e.ja}を つった）`:''}`};
 
 window.FBUDDY={row,bindRow,cheer,land,esc:esc_,bind,cur};
 })();
