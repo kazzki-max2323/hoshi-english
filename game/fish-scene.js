@@ -275,15 +275,16 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
 /* 12/11 つりの 合間に ミオが 近くで 休む・ストレッチ（ユーザーの GIF 10本）。 竿は 置き竿に して 浮きは そのまま。
    ゆったり: 50〜160びょうに 1回・1回に 1つだけ（すわる・ねころぶ・うでのばし・前屈・木/戦士/犬の ポーズ・たまに ジャンプ）。
    足場の 右はし ge と 釣り人の 足もと の あいだに 入る ものだけ えらぶ（入らなければ 少し 歩いて よける） */
-const BRK=[['hug',3,3],['rest',3,3],['arm',2,2],['sitstr',2,2],['tree',1.5,2],['dog',1,2],['warrior',1,2],['jump',.4,1]];
+const BRK=[['hug',3,3,.88],['rest',3,3,.88],['arm',2,2],['sitstr',2,2],['tree',1.5,2],['dog',1,2],['warrior',1,2],['jump',.4,1]];
 const BSAY={hug:[["Nice breeze…","風が 気持ちいい…"],["Let's take a little break.","ちょっと 休けい しよう。"]],rest:[["Ahh, I'm a little tired.","ふう、 ちょっと つかれた。"],["Look at the sky!","空、 見て！"]],
   arm:[["Stretch time!","ストレッチ タイム！"]],sitstr:[["Touch your toes!","つま先に タッチ！"]],tree:[["Tree pose! Can you do it?","木の ポーズ！ できる？"]],
   dog:[["Downward dog… feels good!","下向きの 犬の ポーズ… 気持ちいい〜"]],warrior:[["Warrior pose!","戦士の ポーズ！"]],jump:[["What a nice day!","いい 天気だね！"]]};
-const bw=J=>(J.r-J.l)/2*MS;
-function brkStart(s,m0){const P=s.P,lo=P.fx*W+10,hi=(P.ge||P.fx+.17)*W;if(!MJ.front||!MJ.walk)return null;
-  const L=BRK.filter(b=>{if(window.FSC_MIO_POSE&&b[0]!==window.FSC_MIO_POSE)return false;const J=MJ[b[0]];return J&&ok(J.im)&&hi-lo>=bw(J)*2});if(!L.length)return null;
+const BK=n=>{const b=BRK.find(z=>z[0]===n);return MS*(b&&b[3]||1)};
+const bw=(J,n)=>(J.r-J.l)/2*BK(n);
+function brkStart(s,m0){const P=s.P,lo=P.fx*W+30,hi=(P.ge||P.fx+.17)*W;if(!MJ.front||!MJ.walk)return null;
+  const L=BRK.filter(b=>{if(window.FSC_MIO_POSE&&b[0]!==window.FSC_MIO_POSE)return false;const J=MJ[b[0]];return J&&ok(J.im)&&hi-lo>=bw(J,b[0])*2});if(!L.length)return null;
   let r=Math.random()*L.reduce((a,b)=>a+b[1],0),b=L[0];for(const z of L){r-=z[1];if(r<=0){b=z;break}}
-  const J=MJ[b[0]],hw=bw(J),bx=Math.max(lo+hw,Math.min(hi-hw,m0));
+  const J=MJ[b[0]],hw=bw(J,b[0]),bx=Math.max(lo+hw,Math.min(hi-hw,m0));
   return {q:[['walk',bx],['front',1],[b[0],b[2]],['front',1],['walk',m0]],i:-1,x:m0,dir:1,a:b[0]}}
 function brkNext(s,M,t,m0){const B=M.B;for(;;){B.i++;const q=B.q[B.i];if(!q){M.mode='fish';M.m='stand';M.t0=t;M.next=Math.max(M.next,t+rnd(20000,50000));M.bk=t+rnd(50000,160000);return}
     if(q[0]==='walk'&&Math.abs(q[1]-B.x)<3)continue;B.t0=t;
@@ -300,9 +301,9 @@ function drawBrk(x,s,t,dt,WL,m0,my){const M=s.mio,B=M.B;
   let flip=false,ax;
   if(nm==='walk'){const d=q[1]-B.x,st=24*dt;B.dir=d<0?-1:1;flip=d<0;if(Math.abs(d)<=st){B.x=q[1];brkNext(s,M,t,m0)}else B.x+=Math.sign(d)*st}
   else if(t-B.t0>q[1]*J.n*J.ms){brkNext(s,M,t,m0)}
-  const fi=Math.floor((t-B.t0)/J.ms)%J.n,cx=nm==='front'||nm==='walk'?J.fx:(J.l+J.r)/2,dw=Math.round(J.w*MS),dh=Math.round(J.h*MS);
-  ax=B.x;x.save();x.translate(Math.round(ax),Math.round(my-J.g*MS));if(flip){x.scale(-1,1)}
-  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(-cx*MS),0,dw,dh);x.restore()}
+  const fi=Math.floor((t-B.t0)/J.ms)%J.n,cx=nm==='front'||nm==='walk'?J.fx:(J.l+J.r)/2,K=BK(nm),dw=Math.round(J.w*K),dh=Math.round(J.h*K);
+  ax=B.x;x.save();x.translate(Math.round(ax),Math.round(my-J.g*K));if(flip){x.scale(-1,1)}
+  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(-cx*K),0,dw,dh);x.restore()}
 
 function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 夜は 光る */
   if(night){x.save();x.globalAlpha=.45+.2*Math.sin(t/300);x.fillStyle='#b8ff7a';x.beginPath();x.arc(bx,by-4,9,0,7);x.fill();x.restore()}
