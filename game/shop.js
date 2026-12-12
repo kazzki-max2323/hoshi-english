@@ -216,7 +216,7 @@ function floor(){cleanFloor();const S=SH();
   H.show('cg',`<section class="pnl cgp shp">${top('🏷️ 売り場',`${S.floor.length}/${FLOOR_N}`)}
     <p class="note">ならべた カードを お客さんが 買っていくよ（るすの あいだは ミオが 売る）。 カードを タップで くわしく・下げる</p>
     <div class="shfloor">${Array.from({length:FLOOR_N},(_,i)=>{const id=S.floor[i];return id?`<div class="shslot" data-i="${i}">${C.face(id,{mini:1,marks:false})}<span>🪙${price(id)}</span>${C.count(id)-onFloor(id)<=0&&C.count(id)<=1?'<em>さいごの 1まい</em>':''}</div>`:`<div class="shslot empty" data-i="${i}"><b>＋</b></div>`}).join('')}</div>
-    <div class="row"><button id="shauto">🃏 ダブりで おまかせ</button><button id="shclr" class="sub">ぜんぶ 下げる</button></div>
+    <div class="row"><button id="shauto">🃏 おまかせ</button><button id="shclr" class="sub">ぜんぶ 下げる</button></div>
     <button id="shtoc" class="shtoc">🧑‍💼 カウンターへ</button></section>`);
   $('shb').onclick=()=>{sf('back');open()};
   /* 🧑‍💼 カウンターへ: カウンターから 来たときは さっきの つづき（お客さん・ミオの 会話）から */
@@ -225,8 +225,14 @@ function floor(){cleanFloor();const S=SH();
   H.panel.querySelectorAll('.shslot').forEach(s=>s.onclick=()=>{const i=+s.dataset.i,id=S.floor[i];if(!id)return pick();
     const off=()=>{const j=S.floor.indexOf(id);if(j>=0)S.floor.splice(j,1);save()};
     sf('card');C.detail(id,null,{from:'floor',btns:[['🏷️ 売り場から 下げる',()=>{off();sf('back');floor()},'sub'],['🔁 ほかの カードに かえる',()=>{off();floor();pick()},'sub']]})});
-  $('shauto').onclick=()=>{const dup=allCards().filter(id=>free(id)>=(inCase(id)?1:2)).sort((a,b)=>C.count(b)-C.count(a));let n=0;
-    for(const id of dup){if(S.floor.length>=FLOOR_N)break;S.floor.push(id);n++}save();if(n){sf('card');H.toast(`🏷️ ${n}まい ならべたよ`)}else H.toast('ダブった カードが ないよ。 ＋から えらんでね');floor()};
+  /* 12/12 🃏 おまかせ: あいている ところに 倉庫の カードを ならべる。 ダブり（1まいは 手もとに 残す）が 先 → たりなければ ほかの カード（レアは あと・まぜて）。 ブック・ケースの きまりは free() の まま */
+  $('shauto').onclick=()=>{const all=allCards();let n=0,nd=0;
+    const add=id=>{if(S.floor.length>=FLOOR_N)return;S.floor.push(id);n++};
+    all.filter(id=>free(id)>=(inCase(id)?1:2)).sort((a,b)=>C.count(b)-C.count(a)||Math.random()-.5).forEach(id=>{if(S.floor.length<FLOOR_N){add(id);nd++}});
+    all.filter(id=>free(id)>0).map(id=>[id,(rare(id)?100:0)+rank(id)+Math.random()*3]).sort((a,b)=>a[1]-b[1]).forEach(([id])=>add(id));
+    save();if(n){sf('card');H.toast(`🏷️ ${n}まい ならべたよ${n>nd?'<small>ダブりが たりない ぶんは ほかの カードで</small>':''}`,2200);
+      try{if(n>nd&&!S.auto1){S.auto1=1;save();if(window.MINA&&MINA.canAnnounce&&MINA.canAnnounce()){const [ex,tx]=ML('sh_autoMix');if(tx)setTimeout(()=>MINA.say('m',ex,tx,6000),900)}}}catch(e){}}
+    else H.toast(S.floor.length>=FLOOR_N?`売り場は もう いっぱい（${FLOOR_N}まい）`:'ならべられる カードが ないよ');floor()};
   $('shclr').onclick=()=>{S.floor=[];save();sf('back');floor()}}
 /* choose a card to put out */
 function pick(){const S=SH();const ids=allCards().filter(id=>free(id)>0).sort((a,b)=>C.count(b)-C.count(a)||price(b)-price(a)).slice(0,120);
