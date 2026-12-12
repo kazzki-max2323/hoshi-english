@@ -12,7 +12,7 @@ const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64,mx:0.2,ge:0.27},pier:{wl:.50,fx:.3
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.93;
 /* 12/12 釣り人を ミオと 同じ 絵柄の Gemini GIF に（assets/fishspot/angler/<動き>.png/json・竿も 絵の 中・tip=竿の 先）。
    wait（まつ）・cast（なげる）・fight（格闘）・lift（つれた）・sad（にげられた）。 5つ そろうまでは 前の angler.png と 竿の 線 */
-const AD='assets/fishspot/angler/',AJ={},AS=.68,AMS=['wait','cast','fight','lift','sad'];let AJL=0;
+const AD='assets/fishspot/angler/',AJ={},AS=.58,AMS=['wait','cast','fight','lift','sad'];let AJL=0;
 function angLoad(){if(AJL)return;AJL=1;AMS.forEach(m=>{fetch(AD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(AD+m+'.png');
   if(m==='cast'){/* 竿が 前へ もどった コマ＝浮きが とびだす */const x0=j.tip[0][0];let k=6;while(k<j.n-1&&j.tip[k][0]<x0*.85)k++;j.rel=k}AJ[m]=j}).catch(()=>{AJL=0})})}
 const angOk=()=>!window.FSC_OLDANG&&AMS.every(m=>AJ[m]&&ok(AJ[m].im));
