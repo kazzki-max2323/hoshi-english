@@ -163,7 +163,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
     else if(s.st==='bite'||s.st==='fight')m='fight';
     else if(s.st==='land')m='lift';
     else if(s.st==='escape'){const J=AJ.sad;m='sad';fi=Math.min(J.n-1,Math.floor(tt/J.ms))}
-    const J=AJ[m];if(fi==null)fi=Math.floor(t/J.ms)%J.n;
+    const J=AJ[m];if(fi==null)fi=m==='wait'?0:Math.floor(t/J.ms)%J.n; /* まつ 間は 1コマで じっと（GIF の 竿が コマごとに ぷるぷる ゆれて 見えた 12/12） */
     const jx=(s.st==='fight'||s.st==='bite')&&s.kick>0?(s.kdir<0?-3:2)*s.kick:0;
     const dx=Math.round(ax-J.fx*AS+jx),dy=Math.round(ay+4-J.fy*AS);
     x.drawImage(J.im,fi*J.w,0,J.w,J.h,dx,dy,Math.round(J.w*AS),Math.round(J.h*AS));
