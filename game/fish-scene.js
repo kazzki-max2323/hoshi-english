@@ -261,7 +261,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
    12/12 ユーザーの GIF 13本: wait（立って まつ）・sit/sit2（すわって まつ）・reel（まく）・fight（格闘）・lift/lift2（からぶり）・bait（えさ）・stretch/sitstretch（その場で のび）・yay/yay2/fist（よろこぶ）。
    つれるのは 図鑑に 記録した 生きもの だけ（mioPick）。 つった 魚は 見せて 英語で ひとこと → ときどき バケツへ くれる・ほかは にがす。 図鑑は うめない */
 const MD='assets/mio/fishcap_pony/',MJ={},MS=.6;let MJL=0;
-function mioLoad(){if(MJL)return;MJL=1;['stand','act','happy','wait','sit','sit2','bait','reel','fight','lift','lift2','stretch','sitstretch','yay','yay2','fist','front','walk','hug','rest','arm','sitstr','tree','dog','warrior','jump','zen','snack','cat','cobra','pose','spin','hop','cheer'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
+function mioLoad(){if(MJL)return;MJL=1;['stand','act','happy','wait','sit','sit2','bait','reel','fight','lift','lift2','stretch','sitstretch','yay','yay2','fist','front','walk','hug','rest','arm','sitstr','tree','dog','warrior','jump','zen','snack','cat','cobra','pose','spin','hop','cheer'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');if(j.tip){const md=k=>{const v=j.tip.map(q=>q[k]).sort((a,b)=>a-b);return v[v.length>>1]},X=md(0),Y=md(1);let b=0,bd=1e9;j.tip.forEach((q,i)=>{const d=Math.abs(q[0]-X)+Math.abs(q[1]-Y);if(d<bd){bd=d;b=i}});j.hold=b}MJ[m]=j}).catch(()=>{MJL=0})})}
 const mioOn=()=>{try{return !!(window.FBUDDY&&FBUDDY.cur()==='mio')}catch(e){return false}};
 const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["Hey, I caught one too!","わたしも つれたよ！"]];
 const MIO_BIG=[["Whoa, it's pulling hard!","わっ、 すごい 引き！"],["Help! It's a big one!","たすけて！ 大きいよ！"],["Don't let go… don't let go!","はなさない… はなさない！"]];
@@ -331,7 +331,8 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   if(IDLE[M.m]&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){if(Math.random()<.3)M.pose=M.pose==='sit'||!sitOk(s)?'up':'sit';mioSeq(s,t)}}
   const J0=MJ[M.m];if(J0&&!IDLE[M.m]&&t-M.t0>J0.n*J0.ms*(M.rep||1))mioStep(s,t);
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0+(SINK[M.m]||0)*MS,rod=ROD[M.m];
+  /* 12/12 まつ 間は 1コマで 止める（GIFの コマごとに 竿の 形が ちがって ぷるぷる 見えた。 竿の 先が まん中に いちばん 近い コマ） */
+  const fi=IDLE[M.m]&&J.hold!=null?J.hold:Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0+(SINK[M.m]||0)*MS,rod=ROD[M.m];
   if(BIGM[M.m])drawRest(x,s,t,WL,m0,my,M.bx);
   else if(!rod){/* 竿を 置いて いる あいだも 浮きは そのまま */const bx=M.bx||tx()-60;float(x,bx,WL-2+Math.sin(t/470+1.7)*2,s.night,t,true)}
   x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
