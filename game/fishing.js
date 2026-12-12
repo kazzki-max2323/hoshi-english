@@ -185,6 +185,7 @@ function cast(force){const r=R(),bait=r.sel,spot=r.spot;if(TK()){if(TK().left<=0
   const sea=H.panel.querySelector('.fshsea'),q=$('fshq');sea.classList.add('cast');try{FSCENE.set('cast')}catch(e){}
   q.innerHTML='<p class="note fshwait">… しーん …</p>';
   if(sea.classList.contains('fsc')){sea.classList.add('fin');sea.appendChild(q)}
+  floatStart(sea);
   /* まつ（しーん… → ちょん？ → 影が よってくる） */
   const d2=1300+Math.random()*1200,WT=waitMs(spot,force),t0=Date.now();let ph=-1,nextNib=t0+15000+Math.random()*25000,talked=0;
   q.innerHTML='<p class="note fshwait"><span class="fwt">… しーん …</span> <small class="fwc">0:00</small></p>'+(TK()||force?'':'<button id="fshup" class="fshup" data-notap>🎣 しかけを あげる</button>');
@@ -229,6 +230,7 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
       box.querySelectorAll('.fopt').forEach((b,j)=>{b.disabled=true;if(j===Q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
       if(ok){F.prog++;F.row=0;F.ok++;sf('correct');sea.classList.add('reel');try{FSCENE.set('reel')}catch(e){}setTimeout(()=>sea.classList.remove('reel'),250)}
       else{F.row++;F.ng++;F.miss.push(Q.I);sf('wrong');sea.classList.add('pull');try{FSCENE.set('pull')}catch(e){}setTimeout(()=>sea.classList.remove('pull'),400);
+        if(Q.I&&!fltPend.some(w=>w.en===Q.I.en))fltPend.push(Q.I);
         const an=document.createElement('p');an.className='fans';an.innerHTML=`<b class="en">${esc(Q.I.en)}</b> ＝ ${esc(Q.I.ja)}`;box.appendChild(an)}
       if(Q.t==='rev')play();
       upd();
@@ -241,6 +243,34 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
   const lose=()=>{if(F.over)return;F.over=true;stop();escape(F)};
   try{FBUDDY.cheer(sea)}catch(e){}
   upd();setTimeout(next,450);setTimeout(fitSea,520)}
+
+/* まちがえた ことばは、 格闘の あと つぎの えものを まって 糸を たらして いる あいだに、
+   釣り人の 頭から 「apple ＝ りんご」と ラジオの ことばみたいに ゆっくり ふわふわ 上がって 消える（ユーザー希望 12/12）。
+   声は 出さない（読み上げ中の 会話を 止めない）。 まちの あいだに 出しきれなかった ことばは つぎの まちへ */
+const fltPend=[];let fltT=0,fltFirst=0;
+const waiting=()=>H.screen==='fish'&&!!document.querySelector('#fshq .fwc');
+function floatStart(sea){clearTimeout(fltT);if(!fltPend.length)return;
+  const tick=()=>{if(!waiting()||!fltPend.length)return;
+    if(sea.querySelector('.fmina')){fltT=setTimeout(tick,1200);return}  /* ミナ先生・ミオの ふきだしと かさならない */
+    const I=fltPend[0];if(floatWord(sea,I))fltPend.shift();fltT=setTimeout(tick,5000)};
+  fltT=setTimeout(tick,2600)}
+/* 吹き出しは body 直下の 重ね（#fwLayer）に 出して、 釣りの わくを こえて 画面の 上まで 上がる */
+function fwLayer(){let l=$('fwLayer');if(!l){l=document.createElement('div');l.id='fwLayer';document.body.appendChild(l)}return l}
+function floatWord(sea,I){try{const hp=FSCENE.headPos();if(!sea||!sea.classList.contains('fsc')||!hp||!I)return false;
+  const R0=sea.getBoundingClientRect();if(!R0.width||!R0.height)return false;
+  const lay=fwLayer(),d=document.createElement('div');d.className='fwfloat';d.setAttribute('data-notap','');d.innerHTML=`<div class="in"><b class="en">${esc(I.en)}</b><i>＝</i><span>${esc(I.ja)}</span></div>`;
+  d.style.visibility='hidden';lay.appendChild(d);const dw=d.offsetWidth,dh=d.offsetHeight,VWp=innerWidth;
+  /* 頭の まうえ（しっぽの 先が 頭の てっぺん）。 横は 画面から はみ出さない・しっぽは 頭を さす */
+  const hx=R0.left+hp.x*R0.width,hy=R0.top+hp.y*R0.height-6;
+  const L=Math.max(4,Math.min(VWp-dw-4,hx-dw/2)),T=hy-dh;
+  d.style.left=L+'px';d.style.top=T+'px';d.style.setProperty('--tx',Math.max(14,Math.min(dw-14,hx-L))+'px');
+  d.style.setProperty('--rise',-Math.round(T+dh+10)+'px');d.style.setProperty('--dx',(Math.random()<.5?-1:1)*(6+Math.random()*12|0)+'px');
+  d.style.animationDuration=Math.round(Math.max(9,Math.min(15,(T+dh)/45)))+'s';d.style.visibility='';
+  d.addEventListener('animationend',e=>{if(e.animationName==='fwRise')d.remove()});setTimeout(()=>d.remove(),16000);
+  const r=R();if(!r.flt&&!fltFirst){fltFirst=1;r.flt=1;sv();setTimeout(()=>{if(!waiting())return;const [ex,tx]=ML('fs_floatFirst',{w:I.en,j:I.ja});if(tx){const m=document.createElement('div');m.className='fmina';m.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>`;sea.appendChild(m);setTimeout(()=>m.remove(),4200)}},2400)}
+  return true}catch(e){return false}}
+/* 釣りの 画面を はなれたら 消す */
+setInterval(()=>{if(H.screen!=='fish'){const l=$('fwLayer');if(l&&l.firstChild)l.innerHTML=''}},1000);
 
 /* ---------------------------------------------------------------- 結果 */
 function after(html){inFight=false;try{HE.rest(4000)}catch(e){}const q=$('fshq');if(!q)return;
@@ -273,7 +303,7 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();if(!TK(
   if(x.gold){try{H.addCoins(x.gold);SFX.buy&&SFX.buy()}catch(e){}}
   if(x.c==='x'){(r.nushi=r.nushi||{})[x.id]=(r.nushi[x.id]||0)+1;if(r.nushi[x.id]===1&&x.rw){H.addCoins(x.rw);try{F_addKira()}catch(e){}}sv()}
   const key=x.gold?'fs_treasure':x.c==='x'?(r.nushi[x.id]===1?'fs_nushiWin':'fs_nushiAgain'):first&&x.m?'fs_new':x.r>=4?'fs_rare':x.no?'fs_'+x.id:x.c==='b'?'fs_big':'fs_got';
-  const unlock=null;
+  const unlock=null;const mw=F&&F.miss&&F.miss.length?F.miss[F.miss.length-1]:null,useMw=mw&&key==='fs_got'&&Math.random()<.5;
   dj('catch',{id:x.id,cm:x.junk?0:cm,spot,first});try{FTAIKAI.add(x,cm)}catch(e){}
   const qn=fq({x,spot,bait:r.sel,cm,night:night(),first,ok:F?F.ok:0});
   after(`<p class="fshcatch ${x.c==='b'||x.c==='x'?'big':''} ${x.r>=4?'rare':''}">${pic(x)}</p>
@@ -284,7 +314,7 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();if(!TK(
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
     ${(()=>{try{return FBUDDY.land(x,cm)}catch(e){return ''}})()}${qn}${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
-    ${minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
+    ${useMw?minaBox('fs_gotFloat',{w:mw.en,j:mw.ja,f:x.en}):minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
 
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
 function spot(){let b=$('fshSpot');const w=$('window');if(!w)return;
@@ -316,6 +346,8 @@ Object.assign(MINA_LINES,{
  fs_got:[['happy','{w}！ {j}の ことだよ。 たき火で 焼いても 売っても いいね'],['smile','「{s}」 自分で つった ものは とくべつだよね']],
  fs_big:[['wow','{w}！ すごい 大物！ 「What a big one!」＝ なんて 大きいの！'],['happy','大物だ〜！ 「a big catch」で 大漁・大物 って いみ。 catch は 名詞にも なるの']],
  fs_rare:[['wow','{w}…！ めったに 見られない 生きものだよ！ 図鑑に しっかり のったね'],['happy','まぼろしの {w}！ 「I can\'t believe it!」＝ しんじられない！']],
+ fs_floatFirst:[['point','さっき まちがえた ことばが 頭の 上に ふわふわ うかんでるよ。 {w}＝{j}、 まつ あいだに ちらっと 見てね'],['smile','あ、 頭の 上を 見て！ {w}＝{j}。 まちがえた ことばは まつ あいだに ああやって うかぶの']],
+ fs_gotFloat:[['smile','つれたね！ さっき まちがえた {w}、 「{j}」 だったよね。 つぎに 糸を たらしたら 頭の 上に うかぶから 見てね'],['happy','{f}、 ゲット！ まちがえた {w}＝{j} は、 つぎ まつ あいだに ふわふわ うかぶよ'],['think','さっき まちがえた ことば、 1つ 言える？ {w}＝{j}。 つぎ 出たら きっと とれるよ']],
  fs_miss:[['smile','おしい！ {w} は 「{j}」。 つぎは きっと つれるよ'],['think','にげられちゃった。 でも {w}＝{j} は 覚えたよね。 それが いちばんの 大物だよ']],
  fs_puffer:[['worry','ふぐ（pufferfish）は どくが あるから 食べちゃ だめ！ puff は 「ぷっと ふくらむ」 って いみだよ']],
  fs_boot:[['think','old boot… 長ぐつ だね。 ハズレ だけど、 浜辺が きれいに なったね']],
