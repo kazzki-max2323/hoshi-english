@@ -76,6 +76,21 @@ const QA=[
  {id:'in_on_at',ico:'📍',q:'in / on / at の 使いわけ',go:['shikumi',9],cards:[
   {x:'smile',say:'イメージは 3つ。 <b>in は 中に すっぽり</b>、 <b>on は 上に くっつく</b>、 <b>at は 地図の 点</b>',f:tbl([['in','in the box・in July（長い 時間の 中）'],['on','on the wall・on Sunday（その 日に くっつく）'],['at','at the station・at six（点）']])},
   {x:'proud',say:'時間も 同じ イメージ。 月・年は 長いから in、 日・曜日は on、 時こくは 点だから at',ex:[['I get up at six.','6時に 起きる'],['See you on Sunday!','日曜日に ね']]}]},
+ {id:'chunk',ico:'🧱',q:'be going to・have been・would like to って、 決まった 形で 使う ことが 多いの？',drill:'chunk',cards:[
+  {x:'happy',say:'うん、 すごく 多いよ。 英語は <b>何語かの かたまりで 1つの 意味</b>に なる 言い方が たくさん あって、 ネイティブも いちいち 組み立てずに、 かたまりの まま 覚えて 使ってるの',
+   f:tbl([['be going to','〜する つもり（もう 決めてる 予定）'],['have been','ずっと 〜だった・〜した ことが ある'],['would like to','〜したいです（want to の ていねい版）']])},
+  {x:'think',say:'日本語は 「〜する <b>つもり</b>」「〜し<b>なきゃ</b>」と 文の おしりで 気もちを 足すよね。 英語は そこを かたまりで 言うの。 だから 1語ずつ 訳すと、 going を 「行く」、 have を 「もつ」と 読んで へんに なっちゃう',
+   f:two(['1語ずつ','I\'m going to study.<br>→ 勉強へ 行っている？','r'],['かたまり','I\'m going to study.<br>→ 勉強する つもり','g'])},
+  {x:'proud',say:'ほかにも 同じ 仲間が いっぱい。 かたまりの to の 後ろは <b>原形</b>、 How about の 後ろは <b>-ing</b> だよ',
+   f:tbl([['have to','〜しなきゃ'],["don't have to",'しなくて いい（must not ＝ しては いけない）'],['used to','昔は 〜だった'],['be able to','〜できる'],['had better','〜した ほうが いい'],['How about -ing?','〜は どう？']]),
+   ex:[["You don't have to come.",'来なくて いいよ'],['I used to live in Osaka.','前は 大阪に 住んでいた'],['How about going to the beach?','浜辺へ 行くのは どう？']]}]},
+ {id:'gonna',ico:'🗣',q:'gonna みたいに 縮める 言い方も いろいろ ある？',drill:'short',cards:[
+  {x:'happy',say:'いろいろ あるよ！ 会話や 歌・ 映画で よく 聞くのは このへん',
+   f:tbl([['wanna','want to（〜したい）'],['gotta','have got to（〜しなきゃ）'],['hafta','have to（〜しなきゃ）'],['gimme','give me（ちょうだい）'],['lemme','let me（〜させて）'],['kinda / sorta','kind of / sort of（なんか・ちょっと）'],['dunno',"don't know（わかんない）"],['ya','you（Love ya! など）'],["ain't","isn't・am not など（かなり くだけた 言い方）"]])},
+  {x:'think',say:'どれも <b>早く 言うと 音が くっついて こう 聞こえる</b> を 文字に した もの。 日本語の 「している → してる」と 同じなの。 going to → 「ゴナ」、 let me → 「レミ」',
+   f:row([B('going to','m'),B('→','o'),B('gonna','v')])+row([B('let me','m'),B('→','o'),B('lemme','v')]),ex:[["I'm gonna be late.",'おくれそう'],['Lemme see.','ええと']]},
+  {x:'smile',say:'だから <b>聞きとりには すごく 役立つ</b>けど、 テストや メールなど <b>書くときは 元の 形</b>が 安心。 I\'m・ don\'t みたいに \' で ちぢめる ふつうの 短縮形は 書いても OK だよ',
+   f:two(['会話・歌','I\'m gonna call you.','o'],['書くとき','I\'m going to call you.','g'])+note('should of は まちがい → should have（shoulda）')}]},
  {id:'ask_order',ico:'❓',q:'質問の 語順は なんで ひっくりかえるの？',go:['shikumi',10],cards:[
   {x:'think',say:'英語は 「だれが・する」の 順番が いのち。 質問の ときは その 頭に <b>旗（be や do）を 前に 出す</b>ことで 「いまから 聞くよ」と 合図するの',
    f:row([B('You','s'),B('are','v'),B('happy.')])+row([B('Are','m'),B('you','s'),B('happy?')],'o')},

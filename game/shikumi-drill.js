@@ -173,7 +173,7 @@ const DET={
   ok:['They are playing tennis.','She is cooking now.'],ng:['They playing tennis.','She is cook now.'],tip:'happy に 入れかえて みて: They are happy. ← 同じ 形'},
 };
 /* 🚦 動詞チェック（game/verb-check.js）を まぜる */
-[window.SKVC,window.SKJP].forEach(X=>{if(X){Object.assign(T,X.T);Object.assign(KN,X.KN);Object.assign(DET,X.DET)}});
+[window.SKVC,window.SKJP,window.SKCH].forEach(X=>{if(X){Object.assign(T,X.T);Object.assign(KN,X.KN);Object.assign(DET,X.DET)}});
 const KS=Object.keys(T);
 /* 📂 カテゴリー（11/22 ユーザー「特別練習の 中に、 全ての 練習、 動詞の チェック問題 など カテゴリー分けして」）
    all = 今までの 問題 ぜんぶ（動詞チェックも 入る）。 ほかは 型を しぼって 20問。 きろくは R.cat[id] = {n, best, t} */
@@ -190,7 +190,7 @@ const CATS=[
   les:{jp:['「わたし、 ねむい」で 文に なる','動詞の 席が 空いていたら be で うめる'],p:['🔍 <b>very</b> を つけて 言えたら 様子（very sick）→ <b>be が いる</b>','🏃 「何を する？」なら 動詞（eat・sleep）→ be は いらない','🌱 「〜に なる」の 「なる」は be（will be sick）'],ex:[['I am sick.','具合が わるい'],['I sleep.','ねむる'],['You will be sleepy.','ねむく なるよ']]}},
  {id:'form',ico:'✏️',t:'動詞の 形',sub:'-s ・ 過去形 ・ will / can の あと',ks:['s3','past','modV','willBe'],n:20,g:'v',hint:'前の ことばが 後ろの 形を きめる。 will・can の あとは 原形',
   les:{jp:['動詞は だれが しても 同じ。 「た」を 足せば 過去','he・she の 今は -s、 過去は 形を かえる、 will の あとは 原形'],p:['🐝 he・she の 今 → <b>-s</b>','⏪ 手伝い役が いない 過去 → 動詞が <b>過去形</b>','🔗 will・can の あと → <b>原形</b>（be も）'],ex:[['She plays tennis.','テニスを する'],['We played tennis yesterday.','きのう した'],['He can swim.','およげる']]}},
-].concat(window.SKJP?SKJP.CATS:[]).map(c=>Object.assign(c,{ks:c.ks.filter(k=>T[k])})).filter(c=>c.ks.length);
+].concat(window.SKJP?SKJP.CATS:[],window.SKCH?SKCH.CATS:[]).map(c=>Object.assign(c,{ks:c.ks.filter(k=>T[k])})).filter(c=>c.ks.length);
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
 /* 型 → カテゴリーの ヒント（ぜんぶの 練習でも つかう） */
 const HINT={};CATS.forEach(c=>{if(c.id!=='all'&&c.hint)c.ks.forEach(k=>{if(!HINT[k])HINT[k]=c.hint})});
@@ -223,11 +223,11 @@ const minaBox=(ex,tx)=>`<div class="mdsay"><span class="lface">${face(ex,tx)}</s
 /* 入口: カテゴリーを えらぶ（id を わたすと その カテゴリーの はじめへ） */
 function open(id){if(typeof id==='string'&&CATS.some(c=>c.id===id))return intro(id);menu()}
 function menu(){const box=shell();G=null;$('kdn').textContent='';$('kdbar').style.width='0';
-  const r=rec(),vcNew=!(R.cat.vc||{}).n&&CATS.some(c=>c.id==='vc'),ynNew=!(R.cat.yn||{}).n&&CATS.some(c=>c.id==='yn');
-  const [ex,tx]=!R.n?ML('kd_first0'):ynNew?ML('kd_menuJp'):vcNew?ML('kd_menuVc'):r?ML('kd_menuRec',{t:r.t}):ML('kd_menu');
+  const r=rec(),vcNew=!(R.cat.vc||{}).n&&CATS.some(c=>c.id==='vc'),ynNew=!(R.cat.yn||{}).n&&CATS.some(c=>c.id==='yn'),chNew=R.n&&!(R.cat.chunk||{}).n&&!(R.cat.short||{}).n&&CATS.some(c=>c.id==='chunk');
+  const [ex,tx]=!R.n?ML('kd_first0'):chNew?ML('kd_menuCh'):ynNew?ML('kd_menuJp'):vcNew?ML('kd_menuVc'):r?ML('kd_menuRec',{t:r.t}):ML('kd_menu');
   const row=c=>{const k=R.cat[c.id]||{};return `<button class="kdcat${c.id==='all'?' big':''}" data-c="${c.id}"><i>${c.ico}</i><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span>${c.nw&&!k.n?'<em class="kdnew">NEW</em>':r&&r.id===c.id?'<em class="kdrec">おすすめ</em>':k.best!=null?`<em class="kdbest">⭕${k.best}/${c.n}</em>`:''}</button>`};
   const grp=(g,h)=>{const L=CATS.filter(c=>c.g===g);return L.length?`<h4 class="kdgh">${h}</h4><div class="kdcats">${L.map(row).join('')}</div>`:''};
-  box.innerHTML=`${minaBox(ex,tx)}<div class="kdcats">${CATS.filter(c=>c.id==='all').map(row).join('')}</div>${grp('v','🧠 動詞の しくみ')}${grp('jp','🇯🇵 日本語と ちがう ところ')}`;
+  box.innerHTML=`${minaBox(ex,tx)}<div class="kdcats">${CATS.filter(c=>c.id==='all').map(row).join('')}</div>${grp('v','🧠 動詞の しくみ')}${grp('jp','🇯🇵 日本語と ちがう ところ')}${grp('ch','🧱 かたまりと 縮め言葉')}`;
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{snd('step');intro(b.dataset.c)})}
 function intro(id){const c=catOf(id),box=$('kdbox')||shell();G=null;$('kdn').textContent='';
   const first=!(R.cat[c.id]||{}).n,[ex,tx]=ML(c.id==='all'?(R.n?'kd_start':'kd_first'):'kd_c_'+c.id+(first?'1':''),{n:c.n});
@@ -247,13 +247,15 @@ function ask(){const g=G;if(!g||!$('kdbox'))return;if(g.i>=g.n)return finish();
   $('kdn').textContent=`${g.i+1}/${g.n}`;$('kdbar').style.width=(g.i/g.n*100)+'%';
   const [a,b]=q.s?q.s.split('___'):['',''],ord=Math.random()<.5?[0,1]:[1,0];
   $('kdbox').innerHTML=`<div class="kdq">
-      ${q.qen?`<p class="kdja kden2">${esc(q.qen)}<small class="kdgl">${esc(q.ja)}</small></p>`:q.sj?`<p class="kdja kden2">${sjHtml(q)}</p>`:`<p class="kdja">${esc(q.ja)}</p>`}
+      ${q.au?`<p class="kdja kden2 kdaup"><button class="kdau" id="kdau">🔊 もう一回 聞く</button><small class="kdgl">${esc(q.ja)}</small></p>`:q.qen?`<p class="kdja kden2">${esc(q.qen)}${q.ja?`<small class="kdgl">${esc(q.ja)}</small>`:''}</p>`:q.sj?`<p class="kdja kden2">${sjHtml(q)}</p>`:`<p class="kdja">${esc(q.ja)}</p>`}
       ${q.s?`<p class="kden">${esc(a)}<u>　？　</u>${esc(b)}</p>`:`<p class="kden kdpick">${esc(q.p||'正しい 文は？')}</p>`}
       <div class="kdopts${q.s?'':' full'}">${ord.map(i=>`<button data-o="${i}">${esc(q.o[i])}</button>`).join('')}</div>
       <div class="kdfb" id="kdfb">${g.streak>=3?`<span class="kdst">🔥 ${g.streak} れんぞく</span>`:''}</div>
       <button class="mddunno prteachb kdteach" id="kdtb">🤔 教えて</button></div>`;
   $('kdbox').querySelectorAll('[data-o]').forEach(bt=>bt.onclick=()=>answer(+bt.dataset.o,bt));
   $('kdtb').onclick=()=>{snd('book');q.tch=1;teach(q)};
+  /* 🔊 聞きとり（縮め言葉）: 文字は かくして 声だけ。 出たら すぐ 1回 読む */
+  if(q.au){const ab=$('kdau');ab.onclick=()=>{snd('pop');talk(q.au)};setTimeout(()=>{if(G===g&&g.L[g.i]===q)talk(q.au)},350)}
   /* 💭 まよっている（8びょう 答えない）→ ミナ先生が 見る ところを ひとこと（答えは 言わない） */
   clearTimeout(g.ht);const hn=q.hint||HINT[q.k];
   if(hn)g.ht=setTimeout(()=>{if(G!==g||g.lock||g.L[g.i]!==q||!$('kdfb'))return;q.tch=1;snd('pop');const [ex,tx]=ML('kd_think');
@@ -262,21 +264,21 @@ function ask(){const g=G;if(!g||!$('kdbox'))return;if(g.i>=g.n)return finish();
 function sjHtml(q){const rest=q.ja.slice(q.sj.length).trim(),m=q.w&&rest.indexOf(q.w)===0;
   return `<span class="kdsj">${esc(q.sj)}</span> ${m?`<u>${esc(q.w)}</u>${esc(rest.slice(q.w.length))}`:esc(rest)}`}
 const full=q=>q.s?q.s.replace('___',q.o[0]):q.o[0];
-const say=q=>{const f=full(q);if(/^[A-Za-z]/.test(f))talk(f);else if(q.qen)talk(q.qen.split(' — ').pop());else if(q.k==='which')talk(q.ja.split('（')[0]);else if(q.sj)talk(q.ja)};
+const say=q=>{if(q.sayEn)return talk(q.sayEn);const f=full(q);if(/^[A-Za-z]/.test(f))talk(f);else if(q.qen)talk(q.qen.split(' — ').pop());else if(q.k==='which')talk(q.ja.split('（')[0]);else if(q.sj)talk(q.ja)};
 function answer(k,bt){const g=G;if(!g||g.lock)return;g.lock=1;clearTimeout(g.ht);const q=g.L[g.i],dt=(performance.now()-g.t0)/1000;
   const tb=$('kdtb');if(tb)tb.remove();
   $('kdbox').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(+x.dataset.o===0)x.classList.add('right')});
-  if(k===0){g.ok++;g.streak++;g.best=Math.max(g.best,g.streak);const fast=!q.tch&&dt<=(q.ft||3);if(fast)g.fast++;snd('correct');
+  if(k===0){g.ok++;g.streak++;g.best=Math.max(g.best,g.streak);const fast=!q.tch&&dt<=(q.ft||(q.au?5:3));if(fast)g.fast++;snd('correct');
     const sp=g.streak>0&&g.streak%10===0?ML('kd_streak',{n:g.streak})[1]:'';
-    $('kdfb').innerHTML=`<span class="kdok">⭕ ${fast?'<b>はやい！</b>':''}</span>${sp?`<span class="kdsp">${esc(sp)}</span>`:''}`;
-    say(q);g.i++;setTimeout(()=>{if(G===g)ask()},sp?1500:fast?650:900);return}
+    $('kdfb').innerHTML=`<span class="kdok">⭕ ${fast?'<b>はやい！</b>':''}</span>${q.rv?`<span class="kdrv">${esc(q.rv)}</span>`:''}${sp?`<span class="kdsp">${esc(sp)}</span>`:''}`;
+    say(q);g.i++;setTimeout(()=>{if(G===g)ask()},q.rv?2000:sp?1500:fast?650:900);return}
   bt.classList.add('wrong');snd('wrong');g.streak=0;g.miss[q.k]=(g.miss[q.k]||0)+1;R.miss[q.k]=(R.miss[q.k]||0)+1;save();
   try{window.SENSEI&&SENSEI.gram(/^be|one|willBe|ing/.test(q.k)?'jh_be':q.k==='s3'?'jh_3s':'jh_do',0)}catch(e){}
   /* 4問あとに そのまま、 8問あとに 同じ 型の 言いかえ */
   g.L.splice(g.i+4,0,Object.assign({},q,{again:1}));const v=make(q.k);if(v)g.L.splice(g.i+9,0,v);
   /* 🧩 英語の 型（game/kata.js）: まちがえた 型の カードを さっと */
   const kt=window.KATA?KATA.of({k:q.k}):null;
-  $('kdfb').innerHTML=`<div class="kdfix"><p>⭕ <b>${esc(full(q))}</b></p>${q.mis?`<p class="kdmis">🔎 ${esc(q.mis)}</p>`:''}<button class="kdwhy" id="kdwhy">💡 ${esc(q.why)}<i>くわしく ▶</i></button>${kt?KATA.chip(kt,'sm'):''}</div><div class="mdnav"><button class="sub" id="kdte">🤔 教えて</button><button id="kdnx">つぎへ ▶</button></div>`;if(kt)KATA.bind($('kdfb'));
+  $('kdfb').innerHTML=`<div class="kdfix"><p>⭕ <b>${esc(full(q))}</b></p>${q.rv?`<p class="kdrv">${esc(q.rv)}</p>`:''}${q.mis?`<p class="kdmis">🔎 ${esc(q.mis)}</p>`:''}<button class="kdwhy" id="kdwhy">💡 ${esc(q.why)}<i>くわしく ▶</i></button>${kt?KATA.chip(kt,'sm'):''}</div><div class="mdnav"><button class="sub" id="kdte">🤔 教えて</button><button id="kdnx">つぎへ ▶</button></div>`;if(kt)KATA.bind($('kdfb'));
   say(q);g.i++;$('kdnx').onclick=()=>{snd('step');hush();ask()};$('kdte').onclick=()=>{snd('book');teach(q)};
   $('kdwhy').onclick=()=>{snd('book');detail(q.k,q)}}
 function finish(quit){const g=G;if(!g)return close();const n=g.i,ok=g.ok,c=g.c,N=g.n;G=null;hush();try{window.PRAC&&PRAC.closeTeach(1)}catch(e){}
@@ -333,11 +335,11 @@ const strip=h=>String(h||'').replace(/<[^>]+>/g,'');
 function teach(q){if(!window.PRAC)return detail(q.k,q);const d=DET[q.k]||{},U=window.SHIKUMI;
   const t=q.tq||{s:q.s,p:q.s?'':(q.p||'正しい 文は？'),ja:q.s?q.ja:'',o:q.o.slice(),h:q.why,e:strip(d.b)||q.why,w:{},c:d.ch};t.k=q.k;
   if(!q.tq){if(!q.s&&q.k!=='which')t.p=q.ja+(q.p?' '+q.p:'');if(q.k==='which')t.p=q.ja+' '+q.p;t.w[q.o[1]]=q.mis||(d.ng&&d.ng.length?'よくある まちがい。 ':'')+q.why;
-    if(q.qen){t.p=q.qen+'（'+q.ja+'） '+q.p;t.ja=''}if(q.hint||HINT[q.k])t.h=(q.hint||HINT[q.k])+(q.why?'　→ '+q.why:'')}
+    if(q.qen){t.p=q.qen+(q.ja?'（'+q.ja+'）':'')+' '+q.p;t.ja=''}if(q.au){t.p='🔊 '+q.au+'（'+q.ja+'） '+q.p;t.ja=''}if(q.hint||HINT[q.k])t.h=(q.hint||HINT[q.k])+(q.why?'　→ '+q.why:'')}
   PRAC.teach(t,U&&U.D?U:null,t.c)}
 /* ホームに もどった ときの ミナ先生の ひとこと（game/mina-react.js）。 まだ 聞いて なければ 「なんで？」の おしゃべりへ（☕ その 話を もっと） */
 window.MINA_REACT_EXT=window.MINA_REACT_EXT||{};
-MINA_REACT_EXT.skdrill={act:e=>e.n?[e.c==='動詞チェック'?'r_kd_vc':e.c==='はい・いいえ'?'r_kd_yn':whyNew()?'r_kd_why':'r_kd',{n:e.n|0,ok:e.ok|0},null]:null,desc:e=>`型の練習${e.c?'（'+e.c+'）':''}を した`};
+MINA_REACT_EXT.skdrill={act:e=>e.n?[e.c==='動詞チェック'?'r_kd_vc':e.c==='はい・いいえ'?'r_kd_yn':/かたまり|縮め言葉/.test(e.c||'')?'r_kd_ch':whyNew()?'r_kd_why':'r_kd',{n:e.n|0,ok:e.ok|0},null]:null,desc:e=>`型の練習${e.c?'（'+e.c+'）':''}を した`};
 window.SKDRILL={open,close,detail,teach,rec:()=>R,make,T,KN,DET,CATS};
 
 /* ================================================================ ミナ先生の セリフ */
@@ -374,6 +376,13 @@ Object.assign(MINA_LINES,{
  kd_vcMore:[['smile','{n}問で {ok}問。 has が 2つの 顔を もってたり、 ちょっと ずるい 問題も あったよね。 何回か やると 目が なれるよ'],['love','まよったら 「この ことば、 自分で 前に 出られる？」って 聞いてみて。 出られたら とくべつ']],
  r_kd_vc:[['proud','動詞チェック、 {n}問で {ok}問 正解！ 主語の すぐ後ろを 見る くせ、 ついてきたね'],['happy','🚦 動詞チェック おつかれさま。 とくべつか ふつうか、 1つ 見るだけで 楽に なったでしょ？']],
  x_kdVc:[['happy','🧩型の練習に 🚦動詞チェックが 入ったよ。 主語の すぐ後ろ だけ 見る 練習。 疲れにくく なるよ'],['think','英語で つかれる ときは、 主語の すぐ後ろ だけ 見て。 🚦動詞チェックで 練習できるよ']],
+ kd_menuCh:[['happy','🧱 決まった かたまり と 🗣 縮め言葉 を 入れたよ！ be going to や gonna、 映画や 歌で よく 聞く 形を 集めたの'],['love','この前 聞いてくれた 「決まった 形」と 「gonna みたいな 縮め言葉」、 練習に したよ。 いちばん 下に あるからね']],
+ kd_c_chunk1:[['happy','英語には 何語かで 1つの 意味に なる <b>かたまり</b>が たくさん あるの。 ネイティブも 組み立てずに、 かたまりの まま 口から 出してるんだよ'],['think','日本語の 「〜する つもり」「〜しなきゃ」を、 英語は be going to・have to の かたまりで 言うの。 1語ずつ 訳すと へんに なるから、 まるごと 覚えよう']],
+ kd_c_chunk:[['smile','決まった かたまり、 {n}問！ 1語ずつ 訳さないでね'],['happy','かたまりで 1つの 意味。 ぱっと 出るかな？'],['think',"don't have to と must not、 ひっかからないでね"]],
+ kd_c_short1:[['happy','gonna・wanna・lemme… 早く 言うと 音が くっつくの。 日本語の 「している → してる」と 同じだよ。 🔊 の 聞きとり問題も あるからね'],['think','縮め言葉は 聞きとりの 味方。 でも <b>書くときは 元の 形</b>。 I\'m や don\'t みたいな \' の 短縮形は 書いても OK だよ']],
+ kd_c_short:[['smile','縮め言葉、 {n}問！ くっついた 音を ほどいてね'],['happy','gonna は going to、 wanna は want to。 🔊 も よく 聞いてね']],
+ r_kd_ch:[['proud','{n}問で {ok}問 正解！ かたまりで 覚えると、 聞きとりも ぐっと 楽に なるよ'],['happy','gonna・wanna、 もう 映画で 聞いても わかるね。 書くときは 元の 形、 わすれないでね'],['smile','I\'m gonna… って 聞こえたら、 「going to だ」って わかるように なったね']],
+ x_kdCh:[['happy','🧩型の練習に 🧱決まった かたまり と 🗣縮め言葉 を 足したよ。 be going to・gonna・lemme… 聞きとりにも 効くよ'],['think','have to や would like to みたいな 決まった かたまり、 まとめて 練習 できるように したよ']],
  kd_menuJp:[['happy','「日本語と ちがう ところ」を 7つ 入れたよ。 いちばん まよう 🙆はい・いいえ から いこう！'],['love','英語が つかれるのは、 日本語で 気に しない ことを 毎回 きめるから。 1つずつ 「ここだけ 見る」で 練習しよう']],
  te_open0:[['love','聞いてくれて うれしい！ どこで まよったか、 いっしょに 見よう'],['smile','いい 質問。 ゆっくり 説明するね']],
  kd_think:[['think','まよってる？ 見る ところは ここ だけ'],['smile','ゆっくりで いいよ。 ヒント'],['think','ちょっと ひとこと']],
@@ -402,6 +411,7 @@ try{const RL=MINA_SENSE._rules,go=()=>['🧩 型の 練習',()=>open()];
   RL.push(['x_kdMw',3,()=>(R.miss.which||0)+(R.miss.willX||0)+(R.miss.willBe||0)>0?{}:null,go]);
   RL.push(['x_kdWhy',3,()=>R.tot&&whyNew()?{}:null,()=>['☕ なんで？の はなし',()=>MCHAT.open('why',()=>MINA.open())]]);
   RL.push(['x_kdVc',3,()=>R.n&&!(R.cat&&R.cat.vc&&R.cat.vc.n)?{}:null,()=>['🚦 動詞チェック',()=>open('vc')]]);
+  RL.push(['x_kdCh',3,()=>R.n&&!(R.cat&&((R.cat.chunk&&R.cat.chunk.n)||(R.cat.short&&R.cat.short.n)))?{}:null,()=>['🧱 決まった かたまり',()=>open('chunk')]]);
   RL.push(['x_kdYn',3,()=>R.n&&!(R.cat&&R.cat.yn&&R.cat.yn.n)?{}:null,()=>['🙆 はい・いいえ',()=>open('yn')]]);
   RL.push(['x_kdAgain',2,()=>R.n&&R.t&&Date.now()-R.t>864e5?{ok:R.best||0}:null,go]);
 }catch(e){}

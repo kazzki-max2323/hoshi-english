@@ -21,7 +21,7 @@ const P=t=>B(t,'o'); /* 「＋」など */
 
 /* g = まとまり、 t = 型の 名前、 f = 型の 図、 jp = 日本語との ちがい、 ex = 例文、 say = ミナ先生の ひとこと（[顔, ことば]）
    qa = 🙋 しつもんの id（くわしく）、 dr = ⚡特別練習の カテゴリー（ためす） */
-const G=[['set','🔗 前と 後ろの セット'],['verb','🚀 動詞の きまり'],['ans','💬 答え方・ 言い方'],['jp','🇯🇵 日本語と ちがう ところ']];
+const G=[['set','🔗 前と 後ろの セット'],['verb','🚀 動詞の きまり'],['ans','💬 答え方・ 言い方'],['jp','🇯🇵 日本語と ちがう ところ'],['ch','🧱 かたまりと 縮め言葉']];
 const K=[
  {id:'pair_gen',g:'set',ico:'🔗',t:'can・will・do・to の あとは 原形',qa:'been_be',dr:'form',
   f:row([B('can・will・do・to','m'),P('＋'),B('原形','v')])+row([B('He','s'),B('can','m'),B('swim.','v')],'o')+row([B('He','s'),B('can','m'),B('swims.','x')],'x'),
@@ -98,6 +98,16 @@ const K=[
   jp:'日本語の 「勉強している」は <b>今 している</b>にも <b>ふだん している</b>にも なる。 英語は 形を 分ける',
   ex:[["I'm studying now.",'今 勉強している'],['I study English every day.','毎日 英語を 勉強している'],['I live in Tokyo.','東京に 住んでいる']],
   say:['think','「〜している」を 見たら、 <b>今 この しゅんかん？</b>って 聞いてみて。 ちがったら -ing じゃ ないよ']},
+ {id:'chunk',g:'ch',ico:'🧱',t:'決まった かたまりは まるごと 1つの 意味',qa:'chunk',dr:'chunk',
+  f:row([B('be going to','m'),P('＋'),B('原形','v')])+row([B("I'm",'s'),B('going to','m'),B('visit','v'),P('Kyoto.')],'o')+tbl([['have to','〜しなきゃ'],["don't have to",'しなくて いい'],['used to','昔は 〜だった'],['would like to','〜したいです'],['have been to','行った ことが ある'],['How about -ing?','〜は どう？']]),
+  jp:'日本語は 「〜する <b>つもり</b>」「〜し<b>なきゃ</b>」と おしりで 気もちを 足す。 英語は <b>何語かの かたまり</b>で 言う。 1語ずつ 訳すと going（行く）・ have（もつ）と へんに なる',
+  ex:[["I'm going to visit Kyoto.",'京都に 行く つもり'],['I have to go now.','もう 行かなきゃ'],["I'd like to order, please.",'注文したいです'],['Have you ever been to Kyoto?','京都に 行った こと ある？']],
+  say:['smile','かたまりは 組み立てないで、 <b>まるごと 口から 出す</b>。 ネイティブも そう してるよ']},
+ {id:'short',g:'ch',ico:'🗣',t:'gonna ＝ going to（音が くっついた 形）',qa:'gonna',dr:'short',
+  f:tbl([['gonna','going to'],['wanna','want to'],['gotta','(have) got to'],['gimme','give me'],['lemme','let me'],['kinda','kind of'],['dunno',"don't know"]])+note('書くときは 元の 形。 I\'m・ don\'t は 書いても OK'),
+  jp:'日本語も 「している → <b>してる</b>」「では ない → <b>じゃ ない</b>」と 会話で ちぢめるよね。 英語も 早く 言うと <b>音が くっついて</b>、 それを そのまま 文字に したのが gonna・ wanna',
+  ex:[["I'm gonna be late.",'おくれそう（going to）'],['I wanna go home.','家に 帰りたい（want to）'],['Lemme see.','ええと（let me）'],['I dunno.',"わかんない（don't know）"]],
+  say:['happy','聞きとりの 強い 味方。 でも <b>テストや ていねいな メールでは 元の 形</b>で 書いてね']},
  {id:'order',g:'jp',ico:'🔀',t:'だれが → どうする が 先',dr:'order',
   f:row([B('I','s'),B('play','v'),P('tennis'),P('in the park'),P('on Sunday.')])+note('だれが → どうする → 何を → どこで → いつ'),
   jp:'日本語は 「日曜に 公園で テニスを <b>する</b>」と 動詞が さいご。 英語は <b>「だれが・ どうする」を 先に</b> 言って、 くわしい ことは 後ろへ',
@@ -110,14 +120,14 @@ const BY={};K.forEach(k=>BY[k.id]=k);
 /* ⚡特別練習の 型（game/shikumi-drill.js・ verb-check.js・ drill-jp.js の k） */
 const DR={s3:'s3',s3x:'s3',doQ:'do_help',doesV:'do_help',doNeg:'do_help',doesntV:'do_help',didV:'do_help',past:'do_help',
   beQ:'special_v',beNeg:'special_v',beQp:'special_v',beAdj:'be_yousu',one:'be_yousu',which:'be_yousu',willX:'be_yousu',willBe:'be_yousu',
-  modV:'pair_gen',ing:'pair_ing',art:'art',num:'num',subj:'subj',now:'now',order:'order'};
+  modV:'pair_gen',ing:'pair_ing',art:'art',num:'num',subj:'subj',now:'now',order:'order',chMean:'chunk',chFill:'chunk',shRead:'short',shHear:'short',shWrite:'short'};
 /* 単元の 時間（unit id:ci） */
 const UC={'modal:0':'pair_gen','modal:2':'special_v','modal:4':'polite','perfect:0':'pair_pp','perfect:1':'pair_pp','perfect:2':'pair_pp',
   'shikumi:0':'be_yousu','shikumi:1':'pair_pp','shikumi:2':'be_yousu','shikumi:3':'pair_ing','shikumi:4':'pair_gen','shikumi:5':'do_help','shikumi:6':'art','shikumi:7':'pair_pp','shikumi:10':'special_v'};
 /* 🙋 しつもん → 型 */
 const QA={will_be:'be_yousu',past_perf:'pair_pp'};K.forEach(k=>{if(k.qa&&!QA[k.qa])QA[k.qa]=k.id});QA.been_be='pair_pp';
 /* 💡 まめちしき → 型 */
-const MM={would:'polite',could:'polite',wanted:'polite',might:'polite',should:'polite',have:'have_aru'};
+const MM={would:'polite',could:'polite',wanted:'polite',might:'polite',should:'polite',have:'have_aru',gonna:'short'};
 function of(o){o=o||{};if(o.k){if(DR[o.k])return DR[o.k];if(/^vc/.test(o.k))return 'special_v';if(/^yn/.test(o.k))return 'yes_set'}
   if(o.qa&&QA[o.qa])return QA[o.qa];if(o.mame&&MM[o.mame])return MM[o.mame];
   if(o.u&&o.ci!=null&&UC[o.u+':'+o.ci])return UC[o.u+':'+o.ci];return null}

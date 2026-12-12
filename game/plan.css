@@ -147,3 +147,7 @@ body.fab-on #prteach .dpp{padding-bottom:74px}
 .kdles .kdjp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 6px!important}
 .kdjp span{border-radius:8px;padding:5px 8px;font-size:.8rem;line-height:1.45;color:#2a2340;text-shadow:none}
 .kdjp span:first-child{background:#fff4f2;border:1.5px solid #f4a3a3}.kdjp span:last-child{background:#eef7ff;border:1.5px solid #8fc9f2}
+/* 🗣 縮め言葉の 聞きとり（game/drill-chunk.js shHear）: 文字は かくして 🔊 だけ */
+.kdaup{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kdau{padding:10px 22px!important;border-radius:999px!important;font-size:1.1rem!important;font-weight:800;background:#5b4b8a!important;border-color:#5b4b8a!important;color:#fff!important;text-shadow:none!important}
+.kdrv{display:block;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#f7f3ff;color:#2a2340;text-shadow:none;font-family:Georgia,'Times New Roman',serif;font-size:1rem;font-weight:700;line-height:1.5}
