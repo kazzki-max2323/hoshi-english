@@ -51,7 +51,13 @@ const TIPS=[
   hook:'「{w}」の <b>have</b>、 完了形じゃ ないよ。 日本語なら 「〜が ある・いる」って 言う ところ。 なんで 「持っている」なんだと 思う？',
   say:'日本語は 「授業が ある」って <b>物を 主語</b>に するよね。 英語は <b>「だれが 持っているか」</b>で 言うのが 好きなの。 だから 「授業が ある」は We have class.（わたしたちは 授業を 持っている）。 have は ふつうの 動詞だから、 「ない」は <b>don\'t have</b> だよ',
   f:[['月曜は 授業が ある','We have class on Monday.'],['日曜は 授業が ない','We don\'t have class on Sunday.']],
-  ex:[['I have time today.','きょうは 時間が ある'],['I have a brother.','お兄さん（弟）が いる'],['Do you have any questions?','質問は ある？'],["Let's have lunch.",'お昼に しよう（have＝食べる も ある）']]}
+  ex:[['I have time today.','きょうは 時間が ある'],['I have a brother.','お兄さん（弟）が いる'],['Do you have any questions?','質問は ある？'],["Let's have lunch.",'お昼に しよう（have＝食べる も ある）']]},
+ /* 12/12: gonna・wanna など 縮め言葉（ユーザーが チャットで 「gonna みたいに 縮めるのも いろいろ ある？」。 🧩型の練習の 🗣縮め言葉 と 同じ 中身） */
+ {id:'gonna',re:/\b(gonna|wanna|gotta|kinda|lemme|gimme|dunno)\b/i,x:'smile',
+  hook:'「{w}」、 じつは <b>音が くっついた 形</b>なんだよ。 元の 形、 わかるかな？',
+  say:'早く 言うと 音と 音が くっついて、 going to が 「ゴナ」、 want to が 「ワナ」に 聞こえるの。 それを そのまま 文字に したのが gonna・wanna。 日本語の 「している → してる」と 同じ。 聞きとりの 味方だけど、 <b>書くときは 元の 形</b>が 安心だよ',
+  f:[['gonna','going to'],['wanna','want to'],['gotta','(have) got to'],['kinda','kind of'],['lemme / gimme','let me / give me'],['dunno',"don't know"]],
+  ex:[["I'm gonna be late.",'おくれそう（going to）'],['I wanna go home.','家に 帰りたい（want to）']]}
 ];
 
 /* 出さない ところ */
