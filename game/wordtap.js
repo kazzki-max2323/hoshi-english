@@ -112,7 +112,7 @@ function tip(x,y,tx){const old=document.querySelector('.wttip');if(old)old.remov
   const w=d.offsetWidth;d.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';d.style.top=Math.max(8,y-52)+'px';
   setTimeout(()=>d.classList.add('go'),1300);setTimeout(()=>d.remove(),1700)}
 function open(id,w){sf('card');
-  const bk0=/^(es|jh|hs):/.test(id)&&BASIC.has(id);const o=C.detail(id,null,{top:true,from:bk0&&Math.random()<.5?'basic':'wtap'});if(!o)return;o.classList.add('wtcard');
+  const bk0=/^(es|jh|hs):/.test(id)&&BASIC.has(id),k2=ADD2.get(id);const o=C.detail(id,null,{top:true,from:bk0&&Math.random()<.5?'basic':k2&&Math.random()<.5?k2:'wtap'});if(!o)return;o.classList.add('wtcard');
   const bk=document.querySelector('.cgdvback');if(bk)bk.classList.add('wtback');
   WT.n++;WT.last=(C.info(id)||{}).en||w;WT.at=Date.now();save();
   /* はじめての ときは ミナ先生が つかいかたを ひとこと */
@@ -165,6 +165,9 @@ document.addEventListener('contextmenu',e=>{if(performance.now()<eatUntil||lp)e.
 
 /* 11/21 に 足した 単語（基本の ことばの 本）: ミナ先生の ひとこと 用 */
 const BASIC=new Set();try{['es','jh','hs'].forEach(lv=>LEVELS[lv].books.filter(b=>/^きほんの ことば/.test(b.t)).forEach(b=>b.w.forEach(w=>BASIC.add(lv+':'+w[0]))))}catch(e){}
+/* 12/12 足した 単語（levels/word-add2.js）: 冊の 名前で 会話・映画や 歌・ゲーム・そのほかに 分けて、 ミナ先生の ひとことを かえる */
+const ADD2=new Map();try{const T=window.WORD_ADD2_T||[];['es','jh','hs','adv'].forEach(lv=>LEVELS[lv].books.filter(b=>T.includes(b.t)).forEach(b=>{
+  const k=/会話|あいづち/.test(b.t)?'add2talk':/映画|歌/.test(b.t)?'add2media':/ゲーム/.test(b.t)?'add2game':'add2';b.w.forEach(w=>{if(!ADD2.has(lv+':'+w[0]))ADD2.set(lv+':'+w[0],k)})}))}catch(e){}
 window.WTAP={lookup,cands,rec:()=>WT,open:w=>{const id=lookup(w,[],[]);if(id)open(id,w);return !!id}};
 
 /* ================================================================ ミナ先生の セリフ */
@@ -185,6 +188,13 @@ Object.assign(MINA_LINES,{
   ['think','「{w}」の 形が かわって いても、 もとの 形の カードが 出るよ。 くらべてみてね']],
  wt_newWords:[['wow','お知らせ！ the・you・is・can みたいな いちばん 基本の ことばと、 浜辺で よく 出てくる ことば、 ぜんぶで 240語の カードが ふえたよ。 単語帳の さいごにも 入ってるの'],
   ['happy','英文の 中の the や is も、 タップすると カードが 開くように なったよ。 使い方の 説明つきだから のぞいてみてね']],
+ wt_newWords2:[['wow','お知らせ！ カードが 520まい ふえたよ。 top や far みたいな よく 使う ことば、 gonna・no worries みたいな ふだんの 会話、 映画・歌・ゲームの ことばも 入ってるの。 単語帳の さいごに あるよ'],
+  ['happy','新しい カードが 520まい！ 映画や ドラマの セリフ、 歌詞、 ゲームで よく 見る 英語も しらべられるように なったよ']],
+ cg_lookFrom_add2talk:[['smile','「{w}」は 教科書より 会話で よく 聞く ことば。 映画の セリフでも きっと 出てくるよ'],['think','「{w}」みたいな くだけた 言い方は、 友だちどうしで 使うの。 先生や 目上の 人には ていねいな 言い方に してね'],
+  ['happy','「{w}」が わかると、 英語の 会話が ぐっと 聞きとりやすく なるよ']],
+ cg_lookFrom_add2media:[['wow','「{w}」、 映画や 歌で 見かけたら 「あっ」って なるよ。 すきな 作品で さがしてみて'],['smile','すきな 歌の 歌詞に 「{w}」が 出てきたら、 もう 意味が わかるね']],
+ cg_lookFrom_add2game:[['happy','「{w}」は ゲームで よく 出る 英語。 鉱山や 釣りの ぼうけんでも 思い出してね'],['think','ゲームの 英語って、 ふだんの 英語から 来て いる ものが 多いの。 「{w}」も もとの 意味を 見てみて']],
+ cg_lookFrom_add2:[['smile','「{w}」、 よく 使うのに いままで カードが なかった ことばなの。 例文ごと 覚えちゃおう']],
  cg_lookFrom_basic:[['smile','「{w}」みたいな 小さな ことばほど、 よく 使うんだよ。 例文ごと 声に 出してみよう'],['think','「{w}」は 意味より 使い方が だいじな ことば。 ワンポイントも 読んでみてね']],
  x_wtTry:[['smile','会話の 中の 英単語、 タップすると カードが 見られるよ。 試してみて'],['think','知らない 英単語は 飛ばさないで、 タップで しらべてみよう']],
  x_wtLast:[['happy','この前 タップで しらべた 「{w}」、 覚えてる？'],['smile','「{w}」、 しらべた ことばは 次に 出てきた とき 気づけると うれしいよね']]});
@@ -195,6 +205,9 @@ if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(
 /* 11/21 足した 単語（levels/basic-add.js）の お知らせも 1回だけ */
 setTimeout(function nw(){if(WT.toldWords)return;if(!WT.told)return setTimeout(nw,60000);const m=window.MINA;if(!m||!m.canAnnounce||!m.canAnnounce())return setTimeout(nw,30000);
   WT.toldWords=1;save();const [ex,tx]=ML('wt_newWords');m.say('m',ex,tx,10000)},240000);
+/* 12/12 足した 520語の お知らせも 1回だけ（前の お知らせの あと） */
+setTimeout(function nw2(){if(WT.toldWords2)return;if(!WT.toldWords)return setTimeout(nw2,60000);const m=window.MINA;if(!m||!m.canAnnounce||!m.canAnnounce())return setTimeout(nw2,30000);
+  WT.toldWords2=1;save();const [ex,tx]=ML('wt_newWords2');m.say('m',ex,tx,10000)},300000);
 /* カードの 中から 飛べるように なった お知らせも 1回だけ（前の お知らせの あと） */
 setTimeout(function cn(){if(WT.toldChain)return;if(WT.chain>0){WT.toldChain=1;save();return}if(!WT.told)return setTimeout(cn,60000);const m=window.MINA;if(!m||!m.canAnnounce||!m.canAnnounce())return setTimeout(cn,30000);
   WT.toldChain=1;save();const [ex,tx]=ML('wt_chainNew');m.say('m',ex,tx,10000)},150000);
