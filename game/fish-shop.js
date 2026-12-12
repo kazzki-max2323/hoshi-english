@@ -124,6 +124,7 @@ function detail(id){const x=F().info(id),r=F().rec(),got=r.got[id],tk=r.tk[id];
     <div class="fzinfo"><span>📍 ${where}</span>${when.map(w=>`<span>${w}</span>`).join('')}${got&&bt?`<span>${bt.ico} ${esc(bt.ja)}が すき</span>`:''}</div>
     ${got?`<div class="fzbox fzd"><b>📖 英語の せつめい</b><p class="en">${esc(x.d)}</p><p class="fzdj" hidden>${esc(x.dj)}</p><small class="fztap">タップで 和訳</small></div>`:''}
     ${got&&!x.junk?`<div class="fzbox"><b>🖼️ 魚拓</b>${tk?`<p class="en">"I caught ${/^[aeiou]/.test(x.en)?'an':'a'} ${tk.cm} cm ${esc(x.en)} at ${esc(F().SPOT[tk.sp].en)}!"</p><small>${esc(tk.d)}・${esc(F().SPOT[tk.sp].ja)}・📏 ${tk.cm} cm・つった数 ${r.cnt[id]||1}</small>`:'<small>まだ ない</small>'}</div>`:''}
+    ${got&&r.mioc&&r.mioc.c[id]?`<p class="note fzmio">🎣 ミオも ${r.mioc.c[id]}回 つった</p>`:''}
     ${got&&x.m?minaBox('fz_note',{m:x.m}):''}
     <button id="fzbk" class="sub" data-back>図鑑へ もどる</button></section>`);
   $('fzx').onclick=$('fzbk').onclick=()=>{sf('back');zukan()};

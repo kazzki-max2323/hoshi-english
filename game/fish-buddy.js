@@ -59,7 +59,18 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['smile','ミオさん、 つりの 合間に ストレッチ してた？ 体を のばすは stretch。 ヨガの 「下向きの 犬」は downward dog、 「木の ポーズ」は tree pose って いうよ'],
   ['happy','ひと休みは take a break。 「Let\'s take a little break.」で 「ちょっと 休けい しよう」。 ミオさん、 よく 言ってるよね'],
   ['think','リールを まくは reel in。 「Reel it in slowly!」で 「ゆっくり まいて！」。 魚が かかるは bite。 「Something is biting!」']]});
-(window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.ja?`（ミオは ${e.ja}を つった）`:''}`};
+/* 12/12 ミオも 図鑑に ある 生きものを つる → つった・にがした・もらった・にげられた に あわせて */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_fishMioGot:[['happy','ミオさん、 {ja}を つったんだって？ 英語で 「{en}」。 ミオさんが つれるのは あなたが 一度 つった 生きものだけ。 図鑑を ふやすと ミオさんの 釣りも にぎやかに なるよ'],
+  ['smile','ミオさんの 「It\'s a {en}!」、 聞こえた？ 名前を 言うときは a を つけて It\'s a 〜!。 母音で はじまる ことばなら an だよ'],
+  ['wink','ミオさんと ならんで つると たのしいね。 「わたしも つれた！」は I caught one too!。 too を さいごに つけるだけ']],
+ x_fishMioLet:[['smile','ミオさん、 つった 魚を にがして あげてたね。 「にがす」は let it go。 つって にがす 釣りは catch and release って いうんだ'],
+  ['think','Let\'s let it go. の let は 「〜させて あげる」。 let it go で 「行かせて あげる」＝にがす、 なんだよ']],
+ x_fishMioGive:[['happy','ミオさんから 魚を もらったの？ バケツを 見てみて。 「これ あげる」は This one\'s for you! や You can have it!。 やさしいね'],
+  ['smile','もらった 魚は たき火で 焼けるよ。 「ありがとう！」は Thanks, Mio! で じゅうぶん。 くだけた 言い方が 友だちっぽいね']],
+ x_fishMioMiss:[['smile','ミオさんも にげられてたね。 「にげられた」は It got away.。 get away で 「にげる」。 くやしい ときの 決まり文句だよ'],
+  ['think','「えさだけ 食べられた」は It ate my bait!。 ate は eat の 過去形。 つりでは よく ある ことだね']]});
+(window.MINA_REACT_EXT=window.MINA_REACT_EXT||{}).fishMio={act:e=>e.miss?['x_fishMioMiss',{},null]:e.gave?['x_fishMioGive',{},null]:e.en?(Math.random()<.4?['x_fishMioLet',{},null]:['x_fishMioGot',{ja:e.ja,en:e.en},null]):['x_fishMio',{},null],desc:e=>`釣り場で ミオと いっしょに つった${e.miss?'（ミオは にげられた）':e.ja?`（ミオは ${e.ja}を つって ${e.gave?'くれた':'にがした'}）`:''}`};
 
 window.FBUDDY={row,bindRow,cheer,land,esc:esc_,bind,cur,set,sync,ok:()=>BUD.mio.ok()};
 })();
