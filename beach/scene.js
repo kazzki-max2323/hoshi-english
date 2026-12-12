@@ -353,6 +353,12 @@ addEventListener('pointerdown',e=>{const B=window._bottle;if(!B||B.open||Date.no
 addEventListener('pointerdown',e=>{const C=window._crit;if(!C||Date.now()-C.t>500||!bg(e.target))return;const py=e.clientY+scrollY;if(Math.hypot(e.clientX-C.x,py-C.y)>C.r+10)return;e.stopImmediatePropagation();e.preventDefault();
   const N=(window.BEACH_ANI||{})[C.n]||['',''];let got='';if(!C.st.got){C.st.got=1;const c=5+(Math.random()*8|0);try{getCoin(c)}catch(err){}got=`<br><em>+${c} 🪙</em>`;try{S.aniSeen=S.aniSeen||{};S.aniSeen[C.n]=(S.aniSeen[C.n]||0)+1;save()}catch(err){}tsnd(()=>{tone(988,.08,'sine',.03);tone(1319,.12,'sine',.025,.08)})}
   tapFx(e.clientX,e.clientY-18,`<b>${N[0]}</b><br><small>${N[1]}</small>${got}`,'crit',2600);try{typeof speak==='function'&&speak(N[0])}catch(err){}},true);
+// 手がきの 生きもの（ウサギ・タヌキ・ペンギン…）も タップで 英語の 名前（1回目は コイン）
+window.BEACH_VIS_NAME={rabbit:['rabbit','ウサギ'],tanuki:['raccoon dog','タヌキ'],fox:['fox','キツネ'],penguin:['penguin','ペンギン'],seal:['seal','アザラシ'],hermit:['hermit crab','ヤドカリ'],deer:['deer','シカ'],ducks:['ducks','カモの 親子'],flamingo:['flamingo','フラミンゴ'],otter:['sea otter','ラッコ'],hatch:['baby sea turtles','ウミガメの 赤ちゃん'],pelican:['pelican','ペリカン'],ray:['ray','エイ'],orca:['orcas','シャチ'],crane:['crane','ツル'],owl:['owl','フクロウ'],shiba:['Shiba dog','柴犬'],horse:['horse','ウマ'],capy:['capybara','カピバラ'],whaleshark:['whale shark','ジンベエザメ'],butterfly:['butterfly','チョウチョ'],swan:['swan','ハクチョウ'],parrot:['parrot','オウム'],nekomaru:['cat','ネコ'],kanicard:['crab','カニ'],gullchase:['seagull','カモメ'],tanuki3:['raccoon dogs','タヌキたち'],azarashi:['seal','アザラシ'],pengline:['penguins','ペンギンの 行列'],kawauso:['otter','カワウソ'],hato:['pigeon','ハト'],koinu2:['puppies','子犬'],fukuro:['owl','フクロウ'],sleepcat:['cat','ネコ'],heron:['heron','サギ'],dogwalk:['dog','イヌ']};
+addEventListener('pointerdown',e=>{if(!bg(e.target))return;const px=e.clientX,py=e.clientY+scrollY,pad=14,now=Date.now();
+  const H=[window._visHit,window._ambHit].find(h=>h&&now-h.t<500&&window.BEACH_VIS_NAME[h.name]&&h.b.some(([a,b,c,d])=>px>a-pad&&px<c+pad&&py>b-pad&&py<d+pad));if(!H)return;e.stopImmediatePropagation();e.preventDefault();
+  const N=window.BEACH_VIS_NAME[H.name];let got='';if(!H.st.got){H.st.got=1;const c=5+(Math.random()*8|0);try{getCoin(c)}catch(err){}got=`<br><em>+${c} 🪙</em>`;try{S.visSeen=S.visSeen||{};S.visSeen[H.name]=(S.visSeen[H.name]||0)+1;save()}catch(err){}tsnd(()=>{tone(988,.08,'sine',.03);tone(1319,.12,'sine',.025,.08)})}
+  tapFx(e.clientX,e.clientY-18,`<b>${N[0]}</b><br><small>${N[1]}</small>${got}`,'crit',2600);try{typeof speak==='function'&&speak(N[0])}catch(err){}},true);
 addEventListener('pointerdown',e=>{const P=window._tidePts;if(!P||!P.length||!bg(e.target))return;const py=e.clientY+scrollY;const hit=P.find(([x,y,w])=>Math.abs(e.clientX-x)<w*1.2&&Math.abs(py-y)<w*.8);if(!hit)return;e.stopImmediatePropagation();
   tapFx(e.clientX,e.clientY-10,['🦀','🐟','🐚','⭐'][Math.random()*4|0],'pop',1100);tsnd(()=>{tone(1047,.1,'sine',.02);tone(1397,.14,'sine',.02,.08)});if(Math.random()<.6)say('tidePool',{delay:150})},true);
 {let shown=0;setInterval(()=>{try{const m=new Date().getMonth()+1;if(!(m===12||m<=2)||document.hidden)return;if(Date.now()-shown<40*60000)return;if(Math.random()<.04){shown=Date.now();SCENE.show('snowday',180);evToast('❄️ 浜辺に 雪が 降ってきた…');say('snowDay',{n:2,delay:1500,gap:1400});diaryNote('ev','snowday')}}catch(e){}},60000)}
@@ -1776,7 +1782,22 @@ const SCENE=(()=>{
   const visOk=n=>{const w=VIS[n].when,h=gameHour();if(!w)return true;if(w==='night')return dark>.6;if(w==='day')return dark<.35;if(w==='dusk')return h>=17||h<6;if(w==='morning')return h>=5&&h<11;return true};
   function startVisitor(name){if(!name){const c=VISN.filter(n=>n!==vlast&&visOk(n));name=c[Math.random()*c.length|0]}if(!name)return;vlast=name;vcur={name,et:0,st:{}};try{window.diaryNote&&diaryNote('an',name)}catch(e){}let g='';try{if(Math.random()<.1+.03*((S.up&&S.up.gift)||0))g=grantEvent('an_'+name);else say('ev_an_'+name,{n:1+(Math.random()*2|0),origin:'beach',delay:1600,gap:1300})}catch(e){}try{if(S.mapN>0){if(S.mapN>0)S.mapN--;const tr=giveTre(0);g=g?g+'<br>'+tr:tr}}catch(e){}
     if(g){const el=$('toast');el.innerHTML=`<b>${g}</b>`;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4200);try{sfx.chime()}catch(e){}}}
-  function runVisitor(layer,rdt){if(!vcur)return;const v=VIS[vcur.name];if((v.layer||'beach')!==layer)return;vcur.et+=rdt;const p=vcur.et/v.dur;if(p>=1){vcur=null;return}window._vrec=[];x.save();v.draw(p,vcur.st,vcur.et);x.restore();window._visPts={name:vcur.name,pts:window._vrec,t:Date.now()};window._vrec=null}
+  // 手がきの 生きものの タップ判定: 描いている間の 形の はこを 記録する（window._visHit）
+  const HITM=['beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','arc','arcTo','ellipse','rect','roundRect','fill','stroke','fillRect','strokeRect','drawImage','fillText'];
+  function hitRec(fn){const B=[],P=CanvasRenderingContext2D.prototype,inv=x.getTransform().inverse(),lim=Math.min(W,H)*.45;let pb=null;
+    const tp=(a,b)=>inv.multiply(x.getTransform()).transformPoint({x:a,y:b});
+    const grow=(bb,a,b,r)=>{r=r||0;for(const[u,v]of[[a-r,b-r],[a+r,b-r],[a-r,b+r],[a+r,b+r]]){const q=tp(u,v);if(!isFinite(q.x)||!isFinite(q.y))continue;bb[0]=Math.min(bb[0],q.x);bb[1]=Math.min(bb[1],q.y);bb[2]=Math.max(bb[2],q.x);bb[3]=Math.max(bb[3],q.y)}return bb};
+    const nb=()=>[1e9,1e9,-1e9,-1e9],push=bb=>{if(!bb||bb[2]<bb[0]||x.globalAlpha<.05)return;if(bb[2]-bb[0]>lim||bb[3]-bb[1]>lim)return;if(B.length<600)B.push(bb.slice())};
+    const pp=(a,b,r)=>{pb=grow(pb||nb(),a,b,r)};
+    const rec={beginPath(){pb=null},moveTo:pp,lineTo:pp,quadraticCurveTo(a,b,c,d){pp(a,b);pp(c,d)},bezierCurveTo(a,b,c,d,e,f){pp(a,b);pp(c,d);pp(e,f)},arc(a,b,r){pp(a,b,r)},arcTo(a,b,c,d){pp(a,b);pp(c,d)},ellipse(a,b,rx,ry){pp(a,b,Math.max(rx,ry))},rect(a,b,w,h){pp(a,b);pp(a+w,b+h)},roundRect(a,b,w,h){pp(a,b);pp(a+w,b+h)},
+      fill(){push(pb)},stroke(){push(pb)},fillRect(a,b,w,h){const bb=grow(nb(),a,b);push(grow(bb,a+w,b+h))},strokeRect(a,b,w,h){const bb=grow(nb(),a,b);push(grow(bb,a+w,b+h))},
+      drawImage(im,...a){let d=a.length>=8?a.slice(4,8):a.length>=4?a.slice(0,4):[a[0],a[1],im.width||0,im.height||0];const bb=grow(nb(),d[0],d[1]);push(grow(bb,d[0]+d[2],d[1]+d[3]))},
+      fillText(t,a,b){let w=10;try{w=P.measureText.call(x,t).width}catch(e){}const bb=grow(nb(),a-w,b-w);push(grow(bb,a+w,b+w*.4))}};
+    for(const n of HITM){if(!P[n])continue;const f=P[n],r=rec[n];x[n]=function(...a){try{r.apply(null,a)}catch(e){}return f.apply(this,a)}}
+    try{fn()}finally{for(const n of HITM)delete x[n]}return B}
+  const AMB_HIT={sleepcat:1,heron:1,dogwalk:1};
+  function runVisitor(layer,rdt){if(!vcur)return;const v=VIS[vcur.name];if((v.layer||'beach')!==layer)return;vcur.et+=rdt;const p=vcur.et/v.dur;if(p>=1){vcur=null;return}window._vrec=[];x.save();
+    if(/^animal/.test(vcur.name))v.draw(p,vcur.st,vcur.et);else{const vc=vcur,b=hitRec(()=>v.draw(p,vc.st,vc.et));window._visHit={name:vc.name,st:vc.st,b,t:Date.now()}}x.restore();window._visPts={name:vcur.name,pts:window._vrec,t:Date.now()};window._vrec=null}
 
   // ---- ambient scenes: no rewards, just life on the beach ----
   const sil=(c)=>dark>.5?mixc(c,'#1a1830',.55):c;
@@ -2134,7 +2155,7 @@ const SCENE=(()=>{
   delete AMB.moonrise;const AMBN=Object.keys(AMB);let acur=null,alast=null,ambAt=performance.now()+R(120000,200000);
   const ambOk=n=>{if(AMB[n].season&&AMB[n].season!==curSeason())return false;const w=AMB[n].when,h=gameHour();if(!w)return true;if(w==='night')return dark>.6;if(w==='day')return dark<.35;if(w==='dusk')return h>=16.5&&h<23;if(w==='eve')return h>=16&&h<20.5;if(w==='morning')return h>=5&&h<11;if(w==='noon')return h>=10&&h<16;return true};
   function startAmb(name){if(!name&&curSeason()&&Math.random()<.35){const sp=AMBN.filter(n=>AMB[n].season===curSeason()&&ambOk(n));if(sp.length)name=pick(sp)}try{if(Math.random()<.1+treB())setTimeout(()=>{if(S.phase!=='busy')treToast(giveTre(0))},7000)}catch(e){}if(!name){const c=AMBN.filter(n=>n!==alast&&ambOk(n));name=c[Math.random()*c.length|0]}if(!name)return;alast=name;acur={name,et:0,st:{}};try{say('am_'+name,{n:1+(Math.random()<.5),origin:'beach',delay:2500,gap:1600})}catch(e){}}
-  function runAmb(layer,rdt){if(!acur)return;const v=AMB[acur.name];if(v.layer!==layer)return;acur.et+=rdt;const p=acur.et/v.dur;if(p>=1){acur=null;return}x.save();v.draw(p,acur.st,acur.et);x.restore()}
+  function runAmb(layer,rdt){if(!acur)return;const v=AMB[acur.name];if(v.layer!==layer)return;acur.et+=rdt;const p=acur.et/v.dur;if(p>=1){acur=null;return}x.save();if(AMB_HIT[acur.name]){const ac2=acur,b=hitRec(()=>v.draw(p,ac2.st,ac2.et));window._ambHit={name:ac2.name,st:ac2.st,b,t:Date.now()}}else v.draw(p,acur.st,acur.et);x.restore()}
   function runEvents(layer,rdt){if(!cur)return;const e=EV[cur.name];if(e.layer!==layer)return;cur.et+=rdt;const p=cur.et/e.dur;if(p>=1){cur=null;return}x.save();e.draw(p,cur.st,cur.et);x.restore()}
   /* ---------- purchasable shows ---------- */
   let shows=[],notes=[];
