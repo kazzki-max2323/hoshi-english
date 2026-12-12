@@ -252,18 +252,25 @@ const waiting=()=>H.screen==='fish'&&!!document.querySelector('#fshq .fwc');
 function floatStart(sea){clearTimeout(fltT);if(!fltPend.length)return;
   const tick=()=>{if(!waiting()||!fltPend.length)return;
     if(sea.querySelector('.fmina')){fltT=setTimeout(tick,1200);return}  /* ミナ先生・ミオの ふきだしと かさならない */
-    const I=fltPend[0];if(floatWord(sea,I))fltPend.shift();fltT=setTimeout(tick,4200)};
+    const I=fltPend[0];if(floatWord(sea,I))fltPend.shift();fltT=setTimeout(tick,5000)};
   fltT=setTimeout(tick,2600)}
+/* 吹き出しは body 直下の 重ね（#fwLayer）に 出して、 釣りの わくを こえて 画面の 上まで 上がる */
+function fwLayer(){let l=$('fwLayer');if(!l){l=document.createElement('div');l.id='fwLayer';document.body.appendChild(l)}return l}
 function floatWord(sea,I){try{const hp=FSCENE.headPos();if(!sea||!sea.classList.contains('fsc')||!hp||!I)return false;
-  const w=sea.clientWidth,h=sea.clientHeight;if(!w||!h)return false;
-  const d=document.createElement('div');d.className='fwfloat';d.setAttribute('data-notap','');d.innerHTML=`<b class="en">${esc(I.en)}</b><i>＝</i><span>${esc(I.ja)}</span>`;
-  d.style.visibility='hidden';sea.appendChild(d);const dw=d.offsetWidth,dh=d.offsetHeight;
-  /* 頭の すぐ 右（空の ほう）から。 ミオが いる ときは ミオの 右から（顔に かからない） */
-  const x0=Math.max(hp.x,hp.mio||0)*w+16,L=Math.max(4,Math.min(w-dw-4,x0)),T=Math.max(dh+8,hp.y*h+14);
-  d.style.left=L+'px';d.style.top=T+'px';d.style.setProperty('--rise',-Math.round(Math.min(T-4,h*.45))+'px');d.style.setProperty('--dx',(Math.random()<.5?-1:1)*(6+Math.random()*10|0)+'px');d.style.visibility='';
-  setTimeout(()=>d.remove(),7200);
+  const R0=sea.getBoundingClientRect();if(!R0.width||!R0.height)return false;
+  const lay=fwLayer(),d=document.createElement('div');d.className='fwfloat';d.setAttribute('data-notap','');d.innerHTML=`<div class="in"><b class="en">${esc(I.en)}</b><i>＝</i><span>${esc(I.ja)}</span></div>`;
+  d.style.visibility='hidden';lay.appendChild(d);const dw=d.offsetWidth,dh=d.offsetHeight,VWp=innerWidth;
+  /* 頭の まうえ（しっぽの 先が 頭の てっぺん）。 横は 画面から はみ出さない・しっぽは 頭を さす */
+  const hx=R0.left+hp.x*R0.width,hy=R0.top+hp.y*R0.height-6;
+  const L=Math.max(4,Math.min(VWp-dw-4,hx-dw/2)),T=hy-dh;
+  d.style.left=L+'px';d.style.top=T+'px';d.style.setProperty('--tx',Math.max(14,Math.min(dw-14,hx-L))+'px');
+  d.style.setProperty('--rise',-Math.round(T+dh+10)+'px');d.style.setProperty('--dx',(Math.random()<.5?-1:1)*(6+Math.random()*12|0)+'px');
+  d.style.animationDuration=Math.round(Math.max(9,Math.min(15,(T+dh)/45)))+'s';d.style.visibility='';
+  d.addEventListener('animationend',e=>{if(e.animationName==='fwRise')d.remove()});setTimeout(()=>d.remove(),16000);
   const r=R();if(!r.flt&&!fltFirst){fltFirst=1;r.flt=1;sv();setTimeout(()=>{if(!waiting())return;const [ex,tx]=ML('fs_floatFirst',{w:I.en,j:I.ja});if(tx){const m=document.createElement('div');m.className='fmina';m.innerHTML=`<span class="lface">${MINA.face('m',ex)}</span><p>${tx}</p>`;sea.appendChild(m);setTimeout(()=>m.remove(),4200)}},2400)}
   return true}catch(e){return false}}
+/* 釣りの 画面を はなれたら 消す */
+setInterval(()=>{if(H.screen!=='fish'){const l=$('fwLayer');if(l&&l.firstChild)l.innerHTML=''}},1000);
 
 /* ---------------------------------------------------------------- 結果 */
 function after(html){inFight=false;try{HE.rest(4000)}catch(e){}const q=$('fshq');if(!q)return;
