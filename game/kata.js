@@ -117,7 +117,37 @@ const K=[
   f:row([B('I','s'),B('tired.','x')],'x')+row([B('I','s'),B('am','v'),P('tired.')],'o')+row([B('I','s'),B('am','x'),B('want','v'),P('it.')],'x')+row([B('I','s'),B('want','v'),P('it.')],'o'),
   jp:'日本語の 「つかれる・おどろく・わくわくする」は 動詞。 英語は <b>tired・surprised・excited</b> と 様子の ことばで <b>be が いる</b>。 逆に 「ほしい・好きだ・きらいだ」は 様子っぽいけど、 英語は <b>want・like・hate</b> と 動詞で <b>be は いらない</b>',
   ex:[["I'm tired.",'つかれた'],['I was surprised.','おどろいた'],['I want new shoes.','新しい くつが ほしい'],['I hate carrots.','にんじんが きらい']],
-  say:['proud','very を つけて 言えたら 様子 → be。 -ed の 気もちの ことば（tired・surprised）は ほぼ be だよ']}
+  say:['proud','very を つけて 言えたら 様子 → be。 -ed の 気もちの ことば（tired・surprised）は ほぼ be だよ']},
+ {id:'irr_v',g:'verb',ico:'🌀',t:'不規則動詞は 4つの グループ',dr:'irr',
+  f:tbl([['A-A-A','cut – cut – cut'],['A-B-B','buy – bought – bought'],['A-B-A','come – came – come'],['A-B-C','eat – ate – eaten']])+note('-en・-n で おわるのが 過去分詞'),
+  jp:'日本語も 「来る → 来た」「する → した」と よく 使う ことばほど 形が かわる。 英語も 同じで、 <b>形の パターンで 4グループ</b>に 分けると 覚えやすい',
+  ex:[['I bought a new bag.','新しい かばんを 買った'],['Have you seen my keys?','わたしの かぎ 見た？'],['Spring has come.','春が 来た']],
+  say:['happy','いちばん 多いのは A-B-B。 過去形を 覚えたら 過去分詞は おまけで 同じだよ']},
+ {id:'state_v',g:'verb',ico:'🧭',t:'状態の 動詞は 進行形に しない',qa:'state_v',dr:'state',
+  f:row([B('I','s'),B('know','v'),P('the answer.')],'o')+row([B("I'm",'s'),B('knowing','x'),P('the answer.')],'x')+tbl([['❤️ 気もち','like・want・need'],['🧠 頭','know・understand・remember'],['🎒 持つ','have（もつ）・belong']]),
+  jp:'日本語は 「知って<b>いる</b>・持って<b>いる</b>・似て<b>いる</b>」と 状態も 「〜ている」。 英語の 状態の 動詞は <b>そのままの 形</b>で 「〜ている」の 意味に なる',
+  ex:[['I know the answer.','答えを 知っている'],['She has two brothers.','彼女には 兄弟が 2人 いる'],["I'm having lunch.",'お昼を 食べている（動きの have）']],
+  say:['think','まよったら 「今 その 最中の 動き？」と 聞いて。 ずっと そうの 状態なら -ing に しないよ']},
+ {id:'tr_v',g:'verb',ico:'🎯',t:'前置詞が いる？ いらない？（自動詞・他動詞）',qa:'marry_with',dr:'tr',
+  f:row([B('She','s'),B('married','v'),P('Tom.')],'o')+row([B('She','s'),B('married','v'),B('with','x'),P('Tom.')],'x')+row([B('I','s'),B('listened','v'),B('to','m'),P('music.')],'o'),
+  jp:'日本語は 「彼<b>と</b> 結婚する」「音楽<b>を</b> 聞く」。 英語は <b>marry him</b>（前置詞なし）・ <b>listen to music</b>（前置詞が いる）。 「と・に・を」と 前置詞は 1対1じゃ ない',
+  ex:[['She married Tom.','彼女は トムと 結婚した'],['I listened to music.','音楽を 聞いた'],["Let's discuss the plan.",'計画に ついて 話し合おう']],
+  say:['smile','marry・enter・reach・discuss は 前置詞なし。 listen to・wait for・look at は 前置詞つき。 動詞と セットで 覚えてね']},
+ {id:'to_ing_v',g:'verb',ico:'🔗',t:'to ＝ これから、 -ing ＝ している こと',qa:'to_ing',dr:'after',
+  f:two(['to ＋ 原形','want・hope・decide・plan','g'],['-ing','enjoy・finish・mind・give up','o'])+note('remember・forget・stop・try は 意味が かわる'),
+  jp:'日本語は 「行き<b>たい</b>」「話すの<b>を</b> 楽しむ」と 動詞に くっつける。 英語は <b>前の 動詞</b>が to か -ing かを 決める',
+  ex:[['I want to go to Okinawa.','沖縄に 行きたい'],['I enjoyed talking with you.','話せて 楽しかった'],['Remember to call me.','わすれずに 電話してね']],
+  say:['happy','to は 未来へ 向かう 矢じるし、 -ing は もう している こと。 イメージで 分けよう']},
+ {id:'cause_v',g:'verb',ico:'🎭',t:'make・let・have ＋ 人 ＋ 原形',dr:'cause',
+  f:row([B('My mom','s'),B('made','v'),B('me','o'),B('clean','m'),P('my room.')],'o')+tbl([['make・let・have 人','原形（to なし）'],['want・tell・ask 人','to 原形'],['have 物','過去分詞（〜して もらう）']]),
+  jp:'日本語は 「そうじ<b>させる</b>」「来て<b>ほしい</b>」と おしりに つける。 英語は <b>前の 動詞 ＋ 人 ＋ 原形・ to</b> の 順',
+  ex:[['Let me help you.','手伝わせて'],['I want you to come.','あなたに 来て ほしい'],['I had my hair cut.','髪を 切って もらった']],
+  say:['proud','make・let・have は to なし。 want・tell・ask は to。 この 2つだけ 覚えよう']},
+ {id:'phr_v',g:'verb',ico:'🧩',t:'句動詞: it・them は 間に',dr:'phr',
+  f:row([B('Put','v'),B('it','o'),B('on.','m')],'o')+row([B('Put on','v'),B('it.','x')],'x')+tbl([['up','上へ・すっかり'],['out','外へ'],['off','はなれる'],['on','くっつく']]),
+  jp:'日本語は 「立ち<b>あがる</b>」「とり<b>だす</b>」と 動詞を 足す。 英語は かんたんな 動詞に <b>up・out・off・on</b> を 足す',
+  ex:[['I get up at six.','6時に 起きる'],['Put it on.','それを 着て'],["I'm looking for my key.",'かぎを さがしている']],
+  say:['smile','小さな ことばの イメージが わかると、 はじめて 見る 句動詞も だいたい わかるよ']}
 ];
 const BY={};K.forEach(k=>BY[k.id]=k);
 
@@ -125,10 +155,12 @@ const BY={};K.forEach(k=>BY[k.id]=k);
 /* ⚡特別練習の 型（game/shikumi-drill.js・ verb-check.js・ drill-jp.js の k） */
 const DR={s3:'s3',s3x:'s3',doQ:'do_help',doesV:'do_help',doNeg:'do_help',doesntV:'do_help',didV:'do_help',past:'do_help',
   beQ:'special_v',beNeg:'special_v',beQp:'special_v',beAdj:'be_yousu',one:'be_yousu',which:'be_yousu',trap:'pos_jp',pos:'pos_jp',willX:'be_yousu',willBe:'be_yousu',
-  modV:'pair_gen',ing:'pair_ing',art:'art',num:'num',subj:'subj',now:'now',order:'order',chMean:'chunk',chFill:'chunk',shRead:'short',shHear:'short',shWrite:'short'};
+  modV:'pair_gen',ing:'pair_ing',art:'art',num:'num',subj:'subj',now:'now',order:'order',chMean:'chunk',chFill:'chunk',shRead:'short',shHear:'short',shWrite:'short',
+  irrPast:'irr_v',irrPP:'irr_v',spell:'irr_v',stNo:'state_v',stYes:'state_v',trObj:'tr_v',trPrep:'tr_v',pair:'tr_v',svoo:'tr_v',aftOne:'to_ing_v',aftBoth:'to_ing_v',caus:'cause_v',perc:'cause_v',phrMean:'phr_v',phrPos:'phr_v'};
 /* 単元の 時間（unit id:ci） */
 const UC={'modal:0':'pair_gen','modal:2':'special_v','modal:4':'polite','perfect:0':'pair_pp','perfect:1':'pair_pp','perfect:2':'pair_pp',
-  'shikumi:0':'be_yousu','shikumi:1':'pair_pp','shikumi:2':'be_yousu','shikumi:3':'pair_ing','shikumi:4':'pair_gen','shikumi:5':'do_help','shikumi:6':'art','shikumi:7':'pair_pp','shikumi:10':'special_v'};
+  'shikumi:0':'be_yousu','shikumi:1':'pair_pp','shikumi:2':'be_yousu','shikumi:3':'pair_ing','shikumi:4':'pair_gen','shikumi:5':'do_help','shikumi:6':'art','shikumi:7':'pair_pp','shikumi:10':'special_v',
+  'verb:0':'special_v','verb:1':'pair_gen','verb:2':'irr_v','verb:3':'pos_jp','verb:4':'state_v','verb:5':'tr_v','verb:6':'tr_v','verb:7':'to_ing_v','verb:8':'cause_v','verb:10':'phr_v'};
 /* 🙋 しつもん → 型 */
 const QA={will_be:'be_yousu',past_perf:'pair_pp'};K.forEach(k=>{if(k.qa&&!QA[k.qa])QA[k.qa]=k.id});QA.been_be='pair_pp';
 /* 💡 まめちしき → 型 */

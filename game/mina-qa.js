@@ -106,6 +106,26 @@ const QA=[
    f:row([B('Where','m'),B('does','m'),B('he','s'),B('live?')],'o')+row([B('I know','s'),B('where','m'),B('he','s'),B('lives.','v')],'o'),ex:[["I don't know where he lives.",'彼が どこに 住んでいるか 知らない']]}]}
 ];
 
+/* 12/12 動詞の 授業（game/unit-verb.js）と いっしょに: チャットの 「動詞は 何種類 あるの？」ほか */
+QA.splice(Math.min(3,QA.length),0,
+ {id:'verb_kinds',ico:'🏃',q:'動詞は 何種類 あるの？',go:['verb',0],drill:'vc',cards:[
+  {x:'happy',say:'分け方は いくつか あるけど、 まずは <b>3つ</b>と 思えば OK。 ① <b>be動詞</b>（am・is・are・was・were）② <b>一般動詞</b>（それ以外 ぜんぶ）③ 動詞を 手伝う <b>助動詞</b>（can・will・must・should）',
+   f:tbl([['① be動詞','am・is・are・was・were（＝・いる）'],['② 一般動詞','play・eat・like・want…'],['③ 助動詞','can・will・must・should・may']])},
+  {x:'think',say:'この 3つが 大事なのは、 <b>質問と not の 作り方</b>が かわるから',
+   f:tbl([['be動詞','Are you〜? ／ I\'m not〜'],['一般動詞','Do you〜? ／ I don\'t〜'],['助動詞','Can you〜? ／ I can\'t〜']]),ex:[['Are you busy?','いそがしい？'],['Do you like cats?','ねこ 好き？'],['Can you swim?','およげる？']]},
+  {x:'smile',say:'もっと くわしく 分けると、 <b>規則動詞と 不規則動詞</b>（-ed か went か）、 <b>他動詞と 自動詞</b>（後ろに 「〜を」が いるか）、 <b>動きの 動詞と 状態の 動詞</b>（-ing に できるか）。 ぜんぶ 🏃動詞を とことん の 授業で やってるよ',
+   f:tbl([['規則 ／ 不規則','play – played ／ go – went'],['他動詞 ／ 自動詞','marry him ／ listen to him'],['動き ／ 状態','I\'m eating. ／ I know.']])}]},
+ {id:'marry_with',ico:'🎯',q:'なんで marry with じゃ ないの？ listen には to が いるのに',go:['verb',5],drill:'tr',cards:[
+  {x:'think',say:'動詞には すぐ後ろに 「〜を」に あたる ことば（目的語）を とれる <b>他動詞</b>と、 とれない <b>自動詞</b>が あるの。 marry は 他動詞だから、 日本語で 「彼<b>と</b>」でも <b>marry him</b> だけ',
+   f:row([B('She','s'),B('married','v'),B('Tom.','o')],'o')+row([B('She','s'),B('married','v'),B('with','x'),B('Tom.','o')],'x')},
+  {x:'smile',say:'listen は 自動詞。 だから 日本語で 「音楽<b>を</b>」でも、 to で つないで <b>listen to music</b>。 日本語の 「と・に・を」と 英語の 前置詞は <b>1対1じゃ ない</b>から、 動詞と セットで 覚えるのが いちばん',
+   f:tbl([['前置詞なし','marry・enter・reach・discuss・answer'],['前置詞が いる','listen to・wait for・look at・arrive at']]),ex:[['She married Tom.','トムと 結婚した'],['I listened to music.','音楽を 聞いた']]}]},
+ {id:'state_v',ico:'🧭',q:'「知っている」は I\'m knowing じゃ ないの？',go:['verb',4],drill:'state',cards:[
+  {x:'think',say:'know は 「知っている 状態」を もう 1語で 言っている 動詞なの。 こういう <b>状態の 動詞</b>は -ing に しないよ。 日本語の 「〜<b>ている</b>」に つられやすい ところ',
+   f:row([B('I','s'),B('know','v'),B('the answer.')],'o')+row([B("I'm",'s'),B('knowing','x'),B('the answer.')],'x')+tbl([['知っている','I know.'],['持っている','I have〜'],['似ている','She resembles〜']])},
+  {x:'smile',say:'でも 同じ 動詞でも <b>動きの 意味</b>なら -ing OK。 have が 「食べる」、 think が 「考える」の とき',
+   f:tbl([['I have a dog.','犬を かっている（状態）'],["I'm having lunch.",'お昼を 食べている（動き）'],["I'm thinking about it.",'考えている ところ（動き）']]),ex:[["I'm having lunch.",'お昼を 食べている']]}]}
+);
 /* ---------- 画面（授業と 同じ 重ね #dpov） ---------- */
 function close(){const o=$('dpov');if(o)o.remove();hush()}
 function shell(title,back){let o=$('dpov');if(o)o.remove();o=document.createElement('div');o.id='dpov';document.body.appendChild(o);

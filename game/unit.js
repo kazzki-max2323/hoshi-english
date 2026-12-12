@@ -193,6 +193,8 @@ function chEnd(ci,st,bad){const c=CH[ci],first=!chDone(ci);R.ch[ci]=R.ch[ci]||{}
   try{RECENT.add('unit',{id:D.id,ci,t:c.short,miss:st.miss})}catch(e){}
   const coin=first?5:2,[ex,tx]=ML(st.miss?'chMiss':'chDone',{t:c.short}),nx=nextCh(),nxt=ci+1<CH.length?ci+1:nx,Pl=P;
   C={m:'end'};$('mdn').textContent='✔';
+  /* この 時間に 合う 🧩型の練習の カテゴリー（c.dr。 12/12 動詞の 授業から） */
+  const drc=c.dr&&window.SKDRILL?SKDRILL.CATS.find(x=>x.id===c.dr):null;
   const then=Pl&&Pl.then?Pl.then(st):null,stop=!!(Pl&&Pl.stop),
     /* 11/22: おまけの ミニ授業は やめて、 ミナ先生が ふきだしで コツを ひとこと（game/mina-kotsu.js） */
     tip=Pl&&Pl.tip?(()=>{try{return Pl.tip(st)||''}catch(e){return ''}})():'',
@@ -202,6 +204,7 @@ function chEnd(ci,st,bad){const c=CH[ci],first=!chDone(ci);R.ch[ci]=R.ch[ci]||{}
     <p class="kpay sm">🪙 ${coin}まい${stp?`　<small class="mdstp">${stp}</small>`:''}</p>${minaBox(ex,tx+(tip?`<span class="mdkotsu">💡 ${tip}</span>`:''))}
     ${then?`<div class="mdnav"><button id="mdthen">${then[0]}</button></div>`:''}
     <div class="mdnav">${st.miss?`<button class="sub" id="mdre">🔁 カードを もう一回</button>`:''}${then||stop?'':nxt!=null?`<button id="mdnc">▶ ${nxt+1}時間目へ</button>`:`<button id="mdt">📝 まとめテストへ</button>`}</div>
+    ${drc?`<div class="mdnav"><button class="sub" id="mddr">🧩 型の 練習：${drc.ico} ${esc(drc.t)}で 連発</button></div>`:''}
     ${then||stop?`<div class="mdnav"><button class="sub" id="mdc">✖ きょうは ここまで</button></div>`:`<div class="mdnav"><button class="sub" id="mdm">☰ 時間の 一覧</button></div>`}</div>`;
   snd('done');pay(coin);
   if(Pl&&Pl.done)try{Pl.done(st)}catch(e){console.error(e)}
@@ -210,7 +213,8 @@ function chEnd(ci,st,bad){const c=CH[ci],first=!chDone(ci);R.ch[ci]=R.ch[ci]||{}
   const t=$('mdt');if(t)t.onclick=()=>{snd('step');test()};
   const th=$('mdthen');if(th)th.onclick=()=>{snd('step');close();then[1]()};
   const cl=$('mdc');if(cl)cl.onclick=()=>{snd('back');close();try{MINA.open()}catch(e){}};
-  const m=$('mdm');if(m)m.onclick=()=>{snd('pop');menu()}}
+  const m=$('mdm');if(m)m.onclick=()=>{snd('pop');menu()};
+  const dr=$('mddr');if(dr)dr.onclick=()=>{snd('lesson');close();SKDRILL.open(c.dr)}}
 function testEnd(st,bad){const N=st.ok+st.hint+st.miss,perfect=st.ok===N,s=perfect?3:st.miss<=1?2:1,first=!R.tn,new3=s===3&&(R.best||0)<3,Pl=P;
   R.tn=(R.tn||0)+1;R.best=Math.max(R.best||0,s);R.last=s;save();study('t',allG());
   try{const tk=SENSEI.rec();tk.tk=tk.tk||{};allG().forEach(g=>tk.tk[g]=1)}catch(e){}

@@ -38,6 +38,17 @@ const JP={
  'shikumi:9':J('「7時<b>に</b>」「月曜<b>に</b>」「4月<b>に</b>」と 「に」1つで 時も 場所も','7時に ・ 月曜に ・ 4月に','点は <b>at</b>、 くっつく 面は <b>on</b>、 中は <b>in</b> と 「に」を 3つに 分ける','at seven / on Monday / in April','「に」を 見たら 点？ 面？ 中？ と イメージで えらぶ'),
  'shikumi:10':J('「寒いね」「何時？」と 主語なしで いい。 質問は おしりに 「<b>か？</b>」','寒いね。 何時？','主語の 席は <b>it</b> で うめる。 質問は be・do を <b>いちばん 前</b>に','It\'s cold. What time is it?','日本語は さいごで 質問だと わかる。 英語は 1語めで 知らせる'),
 
+ /* ---- 💪 特別授業: 動詞を とことん（4時間目 be が いる？ は カードの 中で もう くらべている） ---- */
+ 'verb:0':J('「好き<b>？</b>」「およげる<b>？</b>」「いそがしい<b>？</b>」と どれも おしりに 「？」','ねこ 好き？ ／ およげる？ ／ いそがしい？','動詞の グループで 質問の 形が 3つに 分かれる（<b>Do</b> you〜? ／ <b>Can</b> you〜? ／ <b>Are</b> you〜?）','Do you like cats? / Can you swim? / Are you busy?','日本語は どの 動詞も 同じ 「？」。 英語は 先に 「どの グループ？」を 決める'),
+ 'verb:1':J('「食べる・食べた・食べて・食べている」と <b>おしりに 足して</b> 形を 作る','食べる ／ 食べた ／ 食べている','eat・eats・ate・eaten・eating の <b>5つの 形</b>から 1つ えらぶ。 決め手は 前の ことば','She eats. / She ate. / She has eaten.','日本語は 足して 作る、 英語は 5つの 形から えらぶ'),
+ 'verb:2':J('「来る → 来た」「する → した」と よく 使う ことばほど 形が かわる','来る ／ 来た','go → went → gone と 英語も よく 使う 動詞ほど <b>不規則</b>','I went. / I have gone.','どっちの ことばも よく 使う ものほど 古い 形が のこる。 グループで 覚えよう'),
+ 'verb:4':J('「知って<b>いる</b>」「持って<b>いる</b>」「似て<b>いる</b>」と 状態も 「〜ている」で 言う','答えを 知っている','状態の 動詞は <b>-ing に しない</b>。 know・have・resemble の そのままで 「〜ている」','I know the answer.','「〜ている」を 見ても すぐ -ing に しない。 動きか 状態かを 見る'),
+ 'verb:5':J('「彼<b>と</b> 結婚する」「部屋<b>に</b> 入る」と 「と・に」を つける','彼と 結婚した ／ 音楽を 聞いた','marry him・enter the room は <b>前置詞なし</b>。 逆に 「音楽<b>を</b> 聞く」は listen <b>to</b> music','She married him. / I listened to music.','日本語の 「と・に・を」と 英語の 前置詞は 1対1じゃ ない。 動詞ごとに 覚える'),
+ 'verb:6':J('「横に <b>なる</b>」と 「横に <b>する</b>」、 「上が<b>る</b>」と 「上げ<b>る</b>」で ことばを かえる','日が のぼる ／ 手を 上げる','英語も rise（上がる）と raise（上げる）、 lie（横に なる）と lay（横に 置く）で 分ける','The sun rises. / Raise your hand.','日本語の 「上がる・上げる」の ペアと 同じ。 「〜を」が あれば 他動詞の ほう'),
+ 'verb:7':J('「行き<b>たい</b>」「話すの<b>を</b> 楽しむ」と 動詞に くっつける','話すのを 楽しんだ','enjoy <b>talking</b>・want <b>to go</b> と <b>前の 動詞</b>が to か -ing か 決める','I enjoyed talking. / I want to go.','日本語の 「〜のを」は 1つ。 英語は 前の 動詞が 「これから？ している？」で 決める'),
+ 'verb:8':J('「そうじ<b>させる</b>」「来て<b>ほしい</b>」と おしりに つける','部屋を そうじ させた','make <b>人</b> clean と 動詞が 先、 人が 間に 入る','My mom made me clean my room.','日本語は おしり、 英語は 前の 動詞 ＋ 人 ＋ 原形・to'),
+ 'verb:9':J('「宿題を <b>する</b>」も 「まちがいを <b>する</b>」も 「する」','まちがいを した','宿題は <b>do</b>、 まちがいは <b>make</b>。 日本語の 「する」が いつも do とは かぎらない','I made a mistake. / I did my homework.','日本語の 動詞を そのまま 英語に しないで、 名詞と セットで 覚える'),
+ 'verb:10':J('「立ち<b>あがる</b>」「とり<b>だす</b>」と 動詞に 動詞を 足す','立ちあがる ／ とりだす','stand <b>up</b>・take <b>out</b> と 小さな ことば（up・out）を 足す','Stand up. / Take it out.','日本語の 「〜あがる・〜だす」の 役を up・out・off が する'),
  /* ---- 📘 のこりの 単元（文法ノートの id） ---- */
  es_be:J('「わたし<b>は</b> ケン」で 文に なる。 「は」が つなぐ','わたしは ケン','I と Ken を <b>am</b> で つなぐ。 つなぐ ことば（be動詞）が ないと 文に ならない','I am Ken.','日本語の 「は〜です」の 役目を am・are が している'),
  es_heshe:J('2回目からは 名前も 「彼」も はぶいて いい','こちら ケン。 サッカーが 好きなの','2回目からは <b>He・She</b> に おきかえる。 主語は はぶかない','This is Ken. He likes soccer.','日本語なら 言わない ところに、 英語は he・she を 入れる'),
@@ -111,7 +122,7 @@ const line=k=>{try{const v=MINA.line('u_jp',{});return v}catch(e){return ['think
 
 /* 単元の 時間に くっつける（2まいめ）。 自分の say は 毎回 ちがう ひとことに なるよう getter で */
 const all=[];
-UNIT.list.forEach(U=>{if(!U||!U.D)return;U.D.CH.forEach((c,ci)=>{const k=U.id+':'+ci,p=JP[k]||(['modal','perfect','comp','shikumi'].includes(U.id)?null:JP[c.g]);
+UNIT.list.forEach(U=>{if(!U||!U.D)return;U.D.CH.forEach((c,ci)=>{const k=U.id+':'+ci,p=JP[k]||(['modal','perfect','comp','shikumi','verb'].includes(U.id)?null:JP[c.g]);
   if(!p||c.jp)return;c.jp=p;all.push({U,ci,c,k});
   const card={x:'think',f:box(p,1),ex:[[String(p.ee||''),p.je||'']].filter(e=>e[0]),jpc:1,jk:k};
   Object.defineProperty(card,'say',{get(){const [ex,tx]=line();card.x=ex;return `<b>🇯🇵 日本語と くらべると</b>… ${tx}`},enumerable:true});

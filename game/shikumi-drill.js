@@ -225,7 +225,7 @@ const DET={
   ok:['They are playing tennis.','She is cooking now.'],ng:['They playing tennis.','She is cook now.'],tip:'happy に 入れかえて みて: They are happy. ← 同じ 形'},
 };
 /* 🚦 動詞チェック（game/verb-check.js）を まぜる */
-[window.SKVC,window.SKJP,window.SKCH].forEach(X=>{if(X){Object.assign(T,X.T);Object.assign(KN,X.KN);Object.assign(DET,X.DET)}});
+[window.SKVC,window.SKJP,window.SKCH,window.SKVB].forEach(X=>{if(X){Object.assign(T,X.T);Object.assign(KN,X.KN);Object.assign(DET,X.DET)}});
 const KS=Object.keys(T);
 /* 📂 カテゴリー（11/22 ユーザー「特別練習の 中に、 全ての 練習、 動詞の チェック問題 など カテゴリー分けして」）
    all = 今までの 問題 ぜんぶ（動詞チェックも 入る）。 ほかは 型を しぼって 20問。 きろくは R.cat[id] = {n, best, t} */
@@ -242,7 +242,7 @@ const CATS=[
   les:{jp:['「わたし、 ねむい」で 文に なる。 「つかれた」「おどろいた」は 動詞、 「ほしい」「好き」は 様子っぽい','動詞の 席が 空いていたら be で うめる。 品詞は 日本語と ちがう ことが ある'],p:['🔍 <b>very</b> を つけて 言えたら 様子（very sick）→ <b>be が いる</b>','🏃 「何を する？」なら 動詞（eat・sleep）→ be は いらない','🌱 「〜に なる」の 「なる」は be（will be sick）','🔄 <b>品詞ちがい</b>に 注意: 「つかれた・おどろいた」は 動詞でも 英語は 様子（I\'m tired.・I was surprised.）、 「ほしい・好き・きらい」は 様子っぽくても 英語は 動詞（I want〜・I hate〜）','😮 <b>-ed の 気もちの ことば</b>（tired・surprised・excited・bored）は ほぼ 様子 → be'],ex:[['I am sick.','具合が わるい'],['I sleep.','ねむる'],['You will be sleepy.','ねむく なるよ'],['I was surprised.','おどろいた'],['I hate carrots.','にんじんが きらい']]}},
  {id:'form',ico:'✏️',t:'動詞の 形',sub:'-s ・ 過去形 ・ will / can の あと',ks:['s3','past','modV','willBe'],n:20,g:'v',hint:'前の ことばが 後ろの 形を きめる。 will・can の あとは 原形',
   les:{jp:['動詞は だれが しても 同じ。 「た」を 足せば 過去','he・she の 今は -s、 過去は 形を かえる、 will の あとは 原形'],p:['🐝 he・she の 今 → <b>-s</b>','⏪ 手伝い役が いない 過去 → 動詞が <b>過去形</b>','🔗 will・can の あと → <b>原形</b>（be も）'],ex:[['She plays tennis.','テニスを する'],['We played tennis yesterday.','きのう した'],['He can swim.','およげる']]}},
-].concat(window.SKJP?SKJP.CATS:[],window.SKCH?SKCH.CATS:[]).map(c=>Object.assign(c,{ks:c.ks.filter(k=>T[k])})).filter(c=>c.ks.length);
+].concat(window.SKVB?SKVB.CATS:[],window.SKJP?SKJP.CATS:[],window.SKCH?SKCH.CATS:[]).map(c=>Object.assign(c,{ks:c.ks.filter(k=>T[k])})).filter(c=>c.ks.length);
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
 /* 型 → カテゴリーの ヒント（ぜんぶの 練習でも つかう） */
 const HINT={};CATS.forEach(c=>{if(c.id!=='all'&&c.hint)c.ks.forEach(k=>{if(!HINT[k])HINT[k]=c.hint})});
@@ -276,10 +276,11 @@ const minaBox=(ex,tx)=>`<div class="mdsay"><span class="lface">${face(ex,tx)}</s
 function open(id){if(typeof id==='string'&&CATS.some(c=>c.id===id))return intro(id);menu()}
 function menu(){const box=shell();G=null;$('kdn').textContent='';$('kdbar').style.width='0';
   const r=rec(),vcNew=!(R.cat.vc||{}).n&&CATS.some(c=>c.id==='vc'),ynNew=!(R.cat.yn||{}).n&&CATS.some(c=>c.id==='yn'),chNew=R.n&&!(R.cat.chunk||{}).n&&!(R.cat.short||{}).n&&CATS.some(c=>c.id==='chunk');
-  const [ex,tx]=!R.n?ML('kd_first0'):chNew?ML('kd_menuCh'):ynNew?ML('kd_menuJp'):vcNew?ML('kd_menuVc'):r?ML('kd_menuRec',{t:r.t}):ML('kd_menu');
+  const vbNew=R.n&&CATS.some(c=>c.g==='vb')&&!CATS.some(c=>c.g==='vb'&&(R.cat[c.id]||{}).n);
+  const [ex,tx]=!R.n?ML('kd_first0'):vbNew?ML('kd_menuVb'):chNew?ML('kd_menuCh'):ynNew?ML('kd_menuJp'):vcNew?ML('kd_menuVc'):r?ML('kd_menuRec',{t:r.t}):ML('kd_menu');
   const row=c=>{const k=R.cat[c.id]||{};return `<button class="kdcat${c.id==='all'?' big':''}" data-c="${c.id}"><i>${c.ico}</i><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span>${(c.nw&&!k.n)||(c.id==='yv'&&R.n&&!k.pos)?'<em class="kdnew">NEW</em>':r&&r.id===c.id?'<em class="kdrec">おすすめ</em>':k.best!=null?`<em class="kdbest">⭕${k.best}/${c.n}</em>`:''}</button>`};
   const grp=(g,h)=>{const L=CATS.filter(c=>c.g===g);return L.length?`<h4 class="kdgh">${h}</h4><div class="kdcats">${L.map(row).join('')}</div>`:''};
-  box.innerHTML=`${minaBox(ex,tx)}<div class="kdcats">${CATS.filter(c=>c.id==='all').map(row).join('')}</div>${grp('v','🧠 動詞の しくみ')}${grp('jp','🇯🇵 日本語と ちがう ところ')}${grp('ch','🧱 かたまりと 縮め言葉')}`;
+  box.innerHTML=`${minaBox(ex,tx)}<div class="kdcats">${CATS.filter(c=>c.id==='all').map(row).join('')}</div>${grp('v','🧠 動詞の しくみ')}${grp('vb','🏃 動詞を とことん')}${grp('jp','🇯🇵 日本語と ちがう ところ')}${grp('ch','🧱 かたまりと 縮め言葉')}`;
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{snd('step');intro(b.dataset.c)})}
 function intro(id){const c=catOf(id),box=$('kdbox')||shell();G=null;$('kdn').textContent='';
   const first=!(R.cat[c.id]||{}).n,[ex,tx]=ML(c.id==='all'?(R.n?'kd_start':'kd_first'):'kd_c_'+c.id+(first?'1':c.id==='yv'&&!(R.cat.yv||{}).pos?'Pos':''),{n:c.n});
@@ -325,7 +326,7 @@ function answer(k,bt){const g=G;if(!g||g.lock)return;g.lock=1;clearTimeout(g.ht)
     $('kdfb').innerHTML=`<span class="kdok">⭕ ${fast?'<b>はやい！</b>':''}</span>${q.rv?`<span class="kdrv">${esc(q.rv)}</span>`:''}${sp?`<span class="kdsp">${esc(sp)}</span>`:''}`;
     say(q);g.i++;setTimeout(()=>{if(G===g)ask()},q.rv?2000:sp?1500:fast?650:900);return}
   bt.classList.add('wrong');snd('wrong');g.streak=0;g.miss[q.k]=(g.miss[q.k]||0)+1;R.miss[q.k]=(R.miss[q.k]||0)+1;save();
-  try{window.SENSEI&&SENSEI.gram(/^be|one|willBe|ing/.test(q.k)?'jh_be':q.k==='s3'?'jh_3s':'jh_do',0)}catch(e){}
+  try{window.SENSEI&&SENSEI.gram(window.SKVB&&SKVB.GM[q.k]?SKVB.GM[q.k]:/^be|one|willBe|ing/.test(q.k)?'jh_be':q.k==='s3'?'jh_3s':'jh_do',0)}catch(e){}
   /* 4問あとに そのまま、 8問あとに 同じ 型の 言いかえ */
   g.L.splice(g.i+4,0,Object.assign({},q,{again:1}));const v=make(q.k);if(v)g.L.splice(g.i+9,0,v);
   /* 🧩 英語の 型（game/kata.js）: まちがえた 型の カードを さっと */
@@ -363,7 +364,7 @@ const whyNew=()=>{try{return !!window.MCHAT&&MCHAT.chats.some(c=>c.id==='why')&&
 
 /* 💡 くわしく: 練習の 上に 重ねる（練習は そのまま。 ← で もどる） */
 function detail(k,q){const d=DET[k];if(!d)return;const sec=document.querySelector('#dpov .kdp');if(!sec)return;let o=sec.querySelector('.kddet');if(o)o.remove();
-  const U=window.SHIKUMI,c=U&&d.ch!=null?U.D.CH[d.ch]:null;R.det=(R.det||0)+1;save();
+  const U=d.u&&window.UNIT?UNIT.get(d.u):window.SHIKUMI,c=U&&d.ch!=null?U.D.CH[d.ch]:null;R.det=(R.det||0)+1;save();
   const [ex,tx]=ML('kd_det',{t:d.t});
   const en=s=>`<button class="mden" data-say="${esc(s)}"><span>🔊 ${esc(s)}</span></button>`;
   o=document.createElement('div');o.className='kddet';
@@ -375,7 +376,7 @@ function detail(k,q){const d=DET[k];if(!d)return;const sec=document.querySelecto
     <p class="mdnote2">❌ よくある まちがい</p><div class="kdng">${d.ng.map(s=>`<s>${esc(s)}</s>`).join('')}</div>
     ${d.tip?`<p class="mdmemo">💡 ${d.tip}</p>`:''}
     ${d.mw?`<div class="mdmemo kdmw">🔍 <b>動詞？ 様子？ の 見分け方</b><br>① <b>very</b> を つけて 言えたら 様子（very sick ⭕ ・ very eat ✕）→ be が いる<br>② 日本語で 「どんな 状態？」なら 様子、 「何を する？」なら 動詞<br>③ 「〜に なる」の 「なる」は <b>be</b> が うけもつ（will be sick）</div>`:''}
-    ${c?`<button class="sub kdcard" id="kdcard">🧩 英語のしくみ ${d.ch+1}時間目「${esc(c.t)}」の カードを 見る ▼</button><div id="kdcards"></div>`:''}
+    ${c?`<button class="sub kdcard" id="kdcard">${U.D.ico} ${esc(U.D.title)} ${d.ch+1}時間目「${esc(c.t)}」の カードを 見る ▼</button><div id="kdcards"></div>`:''}
     <div class="mdnav"><button id="kddb">← 練習に もどる</button></div>`;
   sec.appendChild(o);
   const bind=el=>el.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();snd('pop');talk(b.dataset.say)});bind(o);
@@ -384,14 +385,15 @@ function detail(k,q){const d=DET[k];if(!d)return;const sec=document.querySelecto
     box.innerHTML=c.cards.map(x=>`<div class="mdcard">${minaBox(x.x||'smile',x.say)}${x.f?`<div class="mdfig">${x.f}</div>`:''}${x.ex?`<div class="mdens">${x.ex.map(e=>`<button class="mden" data-say="${esc(e[0])}"><span>🔊 ${esc(e[0])}</span><small>${esc(e[1])}</small></button>`).join('')}</div>`:''}</div>`).join('');bind(box)}}
 /* 🤔 教えて（game/practice.js の PRAC.teach を つかう: 正しい 答え → 見る ところ → なぜ → ほかの 答えは なぜ ちがう → 英語のしくみの その 時間） */
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'');
-function teach(q){if(!window.PRAC)return detail(q.k,q);const d=DET[q.k]||{},U=window.SHIKUMI;
+function teach(q){if(!window.PRAC)return detail(q.k,q);const d=DET[q.k]||{},U=d.u&&window.UNIT?UNIT.get(d.u):window.SHIKUMI;
   const t=q.tq||{s:q.s,p:q.s?'':(q.p||'正しい 文は？'),ja:q.s?q.ja:'',o:q.o.slice(),h:q.why,e:strip(d.b)||q.why,w:{},c:d.ch};t.k=q.k;
   if(!q.tq){if(!q.s&&q.k!=='which')t.p=q.ja+(q.p?' '+q.p:'');if(q.k==='which')t.p=q.ja+' '+q.p;t.w[q.o[1]]=q.mis||(d.ng&&d.ng.length?'よくある まちがい。 ':'')+q.why;
     if(q.qen){t.p=q.qen+(q.ja?'（'+q.ja+'）':'')+' '+q.p;t.ja=''}if(q.au){t.p='🔊 '+q.au+'（'+q.ja+'） '+q.p;t.ja=''}if(q.hint||HINT[q.k])t.h=(q.hint||HINT[q.k])+(q.why?'　→ '+q.why:'')}
   PRAC.teach(t,U&&U.D?U:null,t.c)}
 /* ホームに もどった ときの ミナ先生の ひとこと（game/mina-react.js）。 まだ 聞いて なければ 「なんで？」の おしゃべりへ（☕ その 話を もっと） */
 window.MINA_REACT_EXT=window.MINA_REACT_EXT||{};
-MINA_REACT_EXT.skdrill={act:e=>e.n?[e.c==='動詞チェック'?'r_kd_vc':e.c==='はい・いいえ'?'r_kd_yn':/かたまり|縮め言葉/.test(e.c||'')?'r_kd_ch':whyNew()?'r_kd_why':'r_kd',{n:e.n|0,ok:e.ok|0},null]:null,desc:e=>`型の練習${e.c?'（'+e.c+'）':''}を した`};
+MINA_REACT_EXT.skdrill={act:e=>e.n?[e.c==='動詞チェック'?'r_kd_vc':e.c==='はい・いいえ'?'r_kd_yn':/かたまり|縮め言葉/.test(e.c||'')?'r_kd_ch':VBT.includes(e.c)?'r_kd_vb':whyNew()?'r_kd_why':'r_kd',{n:e.n|0,ok:e.ok|0},null]:null,desc:e=>`型の練習${e.c?'（'+e.c+'）':''}を した`};
+const VBT=window.SKVB?SKVB.CATS.map(c=>c.t):[];
 window.SKDRILL={open,close,detail,teach,rec:()=>R,make,T,KN,DET,CATS};
 
 /* ================================================================ ミナ先生の セリフ */
@@ -466,6 +468,7 @@ try{const RL=MINA_SENSE._rules,go=()=>['🧩 型の 練習',()=>open()];
   RL.push(['x_kdWhy',3,()=>R.tot&&whyNew()?{}:null,()=>['☕ なんで？の はなし',()=>MCHAT.open('why',()=>MINA.open())]]);
   RL.push(['x_kdVc',3,()=>R.n&&!(R.cat&&R.cat.vc&&R.cat.vc.n)?{}:null,()=>['🚦 動詞チェック',()=>open('vc')]]);
   RL.push(['x_kdCh',3,()=>R.n&&!(R.cat&&((R.cat.chunk&&R.cat.chunk.n)||(R.cat.short&&R.cat.short.n)))?{}:null,()=>['🧱 決まった かたまり',()=>open('chunk')]]);
+  RL.push(['x_kdVb',3,()=>R.n&&window.SKVB&&!SKVB.CATS.some(c=>R.cat&&R.cat[c.id]&&R.cat[c.id].n)?{}:null,()=>['🏃 動詞の 練習',()=>open()]]);
   RL.push(['x_kdPos',3,()=>R.n&&!(R.cat&&R.cat.yv&&R.cat.yv.pos)?{}:null,()=>['🔍 様子？ 動詞？',()=>open('yv')]]);
   RL.push(['x_kdYn',3,()=>R.n&&!(R.cat&&R.cat.yn&&R.cat.yn.n)?{}:null,()=>['🙆 はい・いいえ',()=>open('yn')]]);
   RL.push(['x_kdAgain',2,()=>R.n&&R.t&&Date.now()-R.t>864e5?{ok:R.best||0}:null,go]);

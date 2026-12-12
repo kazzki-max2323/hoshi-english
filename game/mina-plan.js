@@ -147,7 +147,10 @@ function lesBigBind(){const G=gate();
   const g=$('mplgo');if(g)g.onclick=()=>{SFX.lesson();today()};
   const gt=$('mplgt');if(gt&&G)gt.onclick=()=>{SFX.lesson();PRAC.start({u:G.u.id,ci:G.ci})}}
 function lessonsPage(){const L=units().filter(u=>u.started()),G=gate(),[ex,tx]=G?ML('mp_gateLes',{t:G.c.short}):ML(L.length?'mp_les':'mp_les0');
+  /* 新しく できた 特別授業（D.sp）で まだ はじめていない もの（12/12 動詞を とことん） */
+  const NW=units().filter(u=>u.D.sp&&!u.started());
   const body=`${lesBig()}
+    ${NW.length?`<h4 class="sth">🆕 新しい 授業</h4><div class="mplist">${NW.map(u=>rowB(`data-u="${u.id}"`,u.D.ico,esc(u.D.title),'はじめる ▶')).join('')}</div>`:''}
     ${L.length?`<h4 class="sth">📚 習っている 授業</h4><div class="mplist">${L.map(u=>rowB(`data-u="${u.id}"`,u.D.ico,esc(u.D.title),u.done()?'おわった・見かえす':'つづき')).join('')}</div>`:''}`;
   sub('📘 授業',ex,tx,body);lesBigBind();
   H.panel.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{SFX.lesson();const u=UNIT.get(b.dataset.u);if(u)u.open()})}
