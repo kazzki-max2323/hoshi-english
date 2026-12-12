@@ -333,7 +333,7 @@ function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 �
 /* 「なげる」を 絵の 中の 釣り人の 足もと（左）に おく ための 高さ（%） */
 const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((ET+OFF-CT+P.fy*H+8)/CH*1000)/10};
 /* 釣り人の 頭の てっぺん（ファイト中の コマ）を 絵の わくの 割合で（まちがえた ことばを うかべる 12/12） */
-const headPos=()=>{if(!S||!VW||!CH)return null;const P=S.P,F=FR[2],ax=P.fx*W,oy=P.fy*H-FH*SC+4;return {x:ax/VW,y:(ET+OFF-CT+oy)/CH}};
+const headPos=()=>{if(!S||!VW||!CH)return null;const P=S.P,F=FR[2],ax=P.fx*W,oy=P.fy*H-FH*SC+4;const M=S.mio,mio=M&&M.vis&&M.mode!=='go'?(M.mode==='brk'&&M.B?M.B.x:(P.mx!=null?P.mx:P.fx+.12)*W)/VW:null;return {x:ax/VW,y:(ET+OFF-CT+oy)/CH,mio}};
 /* わくの 大きさに あわせて 見える はんいを かえる（横長なら 絵を 右まで 見せる・もっと 横長なら 下を けずる） */
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
   let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
