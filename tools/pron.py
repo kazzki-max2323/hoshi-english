@@ -43,6 +43,8 @@ TEXT = {
     'export': [('ˈɛkspɔːɹt', 'ɛkspˈɔːɹt')], 'conscript': [('kˈɑːnskɹɪpt', 'kənskɹˈɪpt')],
     'separate': [('sˈɛpɹət', 'sˈɛpɚɹˌeɪt')], 'graduate': [('ɡɹˈædʒuːət', 'ɡɹˈædʒuːˌeɪt')],
     'suspect': [('sˈʌspɛkt', 'səspˈɛkt')], 'insult': [('ˈɪnsʌlt', 'ɪnsˈʌlt')],
+    # 12/12 足した 単語: 魚の bass は「バス」、 hooray は 2つめを 強く
+    'bass': [('bˈeɪs', 'bˈæs')], 'hooray': [('hˈɔːɹeɪ', 'hʊɹˈeɪ')],
     # 1語だけの a は アルファベットの「エイ」になる → 冠詞の「ア」
     'a': [('ˈeɪ', 'ˈʌ')],
 }

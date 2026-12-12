@@ -17,7 +17,7 @@ const CK=new Set('panic picnic mimic traffic frolic'.split(' '));
 
 /* ---------------------------------------------------------------- 名詞 */
 const PLU_IRR={child:'children',man:'men',woman:'women',person:'people',foot:'feet',tooth:'teeth',goose:'geese',mouse:'mice',louse:'lice',ox:'oxen',
-  fish:'fish',sheep:'sheep',deer:'deer',salmon:'salmon',trout:'trout',moose:'moose',bison:'bison',aircraft:'aircraft',spacecraft:'spacecraft',series:'series',species:'species',means:'means',
+  fish:'fish',sheep:'sheep',deer:'deer',salmon:'salmon',trout:'trout',catfish:'catfish',goldfish:'goldfish',pufferfish:'pufferfish',carp:'carp',cod:'cod',mackerel:'mackerel',reindeer:'reindeer',moose:'moose',bison:'bison',aircraft:'aircraft',spacecraft:'spacecraft',series:'series',species:'species',means:'means',
   knife:'knives',wife:'wives',life:'lives',leaf:'leaves',half:'halves',wolf:'wolves',shelf:'shelves',thief:'thieves',calf:'calves',loaf:'loaves',self:'selves',sheaf:'sheaves',scarf:'scarves',
   potato:'potatoes',tomato:'tomatoes',hero:'heroes',echo:'echoes',veto:'vetoes',torpedo:'torpedoes',mosquito:'mosquitoes',volcano:'volcanoes',
   crisis:'crises',analysis:'analyses',hypothesis:'hypotheses',thesis:'theses',basis:'bases',diagnosis:'diagnoses',synthesis:'syntheses',emphasis:'emphases',oasis:'oases',parenthesis:'parentheses',axis:'axes',
