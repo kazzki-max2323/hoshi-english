@@ -23,6 +23,14 @@ const QA=[
    f:row([B('I','s'),B('am','v'),B('happy','o')],'o')+note('be は 「＝」の つなぎ役'),ex:[['I am happy.','わたしは しあわせ'],['She is tired.','彼女は つかれている']]},
   {x:'proud',say:'見分け方は かんたん。 <b>very を つけられたら 様子の ことば</b>。 very happy・very tired は 言えるけど、 very play は 言えないよね',
    f:two(['very ○','happy・tired・busy<br>→ be が いる','g'],['very ×','play・eat・swim<br>→ そのまま 動詞','r'])}]},
+ {id:'pos_jp',ico:'🔄',q:'日本語では 動詞なのに、 英語では 様子の ことば（形容詞）って ある？',drill:'yv',cards:[
+  {x:'think',say:'あるある！ ここ、 日本人が いちばん つまずく ところ。 「つかれる・おどろく・わくわくする・こまる・にている・起きている」は 日本語では 動詞だけど、 英語では <b>様子の ことば</b>。 だから <b>be が いる</b>の',
+   f:tbl([['つかれた','I\'m tired.'],['おどろいた','I was surprised.'],['わくわくする','I\'m excited.'],['こまっている','I\'m in trouble.'],['にている','They are similar.'],['起きている','Are you awake?'],['おこっている','She is angry.']])+note('I tired. ✕ → 英語では 「つかれた 状態に ある」と 言う')},
+  {x:'smile',say:'その 逆も あるよ。 「ほしい・好きだ・きらいだ・必要だ・お似合いだ・足りない・いたい」は 日本語では 様子っぽいけど、 英語では <b>動詞</b>。 だから <b>be は いらない</b>',
+   f:tbl([['ほしい','I want it.（I\'m want ✕）'],['好きだ','I like dogs.'],['きらいだ','I hate carrots.'],['必要だ','I need time.'],['お似合いだ','It suits you.'],['足りない','We lack time.'],['いたい','My leg hurts.']])+note('I\'m like dogs. だと 「犬に にている」に なっちゃう')},
+  {x:'proud',say:'見分けの コツは 2つ。 <b>very を つけて 言えたら 様子</b>（very tired ⭕・ very want ✕）。 それと <b>-ed で おわる 気もちの ことば</b>（tired・surprised・excited・interested・bored）は ほぼ 様子で be が いるよ。 afraid と fear、 different と differ みたいに 両方 ある ことばも あって、 どっちも 正解',
+   f:two(['very ○','tired・surprised・excited<br>→ be が いる','g'],['very ×','want・like・hate・need<br>→ そのまま 動詞','r']),
+   ex:[['I was surprised at the news.','その ニュースに おどろいた'],['That hat suits you.','その ぼうし、 似合ってるね']]}]},
  {id:'yes_no',ico:'🙆',q:'Yes・No って 「はい・いいえ」 じゃ ないの？',drill:'yn',cards:[
   {x:'think',say:'じつは そこが 落とし穴。 日本語の 「はい・いいえ」は <b>相手の 言った ことに 合ってるか</b>で 決めるよね。 でも 英語の Yes・No は <b>後ろに 来る 文が 肯定か 否定か</b>の 合図なの',
    f:two(['日本語','ねこ 好きじゃ ないの？ — はい、 好きじゃ ない','r'],['英語','Don\'t you like cats? — No, I don\'t.','g'])+note('日本語の 「はい」が 英語では No に なる')},
