@@ -1,6 +1,6 @@
 /* 🎣 つりの 場面（game/fish-scene.js）FSCENE
    Gemini の ドット絵の 釣り場（assets/fishspot/<spot>.png 792x336・水の上と中の 断面）に
-   釣り人（angler.png 3ポーズ）・竿・糸・浮き・魚影・しぶき を canvas で 動かす。
+   釣り人（angler/ の GIF 5本（ないときは angler.png 3ポーズ））・竿・糸・浮き・魚影・しぶき を canvas で 動かす。
    fishing.js の .fshsea の 中に canvas を 入れる。 絵が 読めないときは 前の 見た目（絵文字）のまま。 */
 (function(){
 const W=792,H=336,OFF=40;let VW=600,CT=0,CH=H+OFF,ET=0,EB=0; /* ET・EB=縦長の わくで 上（空）と 下（海の底）を のばす 量 */ /* VW・CH は わくの 形に あわせて かわる（fit）。 CT=上を けずる 量 */ /* 絵は 792x336。 見せるのは 左 600 と 上に 空 40 */
@@ -10,6 +10,14 @@ const SP={rock:{wl:.50,fx:.105,fy:.315,tx:.64,mx:0.2,ge:0.27},pier:{wl:.50,fx:.3
   stream:{wl:.555,fx:.1,fy:.31,tx:.62,mx:0.2,ge:0.27},deep:{wl:.50,fx:.085,fy:.40,tx:.6,dark:1,mx:0.15,ge:0.19},lake:{wl:.56,fx:.1,fy:.35,tx:.62,mx:0.215,ge:0.28},ice:{wl:.50,fx:.2,fy:.37,tx:.64,mx:0.245,ge:0.28},mangrove:{wl:.56,fx:.1,fy:.36,tx:.62,mx:0.215,ge:0.28},cave:{wl:.56,fx:.1,fy:.36,tx:.62,in:1,mx:0.2,ge:0.27}}; /* dark=もともと 夜の 絵（暗くしない・浮きは 光る）。 mx=ミオの 足もと（ない ときは fx+.12）・ge=足場の 右はし（ミオが 休む ときに はみ出さない） */
 /* angler.png の コマ: w 幅・fx 足もと・gx,gy 手（竿の にぎり） */
 const FR=[{x:0,w:64,fx:20.4,gx:61,gy:46.5},{x:67,w:58,fx:27,gx:16,gy:2},{x:128,w:89,fx:50.6,gx:71.5,gy:50}],FH=135,SC=.93;
+/* 12/12 釣り人を ミオと 同じ 絵柄の Gemini GIF に（assets/fishspot/angler/<動き>.png/json・竿も 絵の 中・tip=竿の 先）。
+   wait（まつ）・cast（なげる）・fight（格闘）・lift（つれた）・sad（にげられた）。 5つ そろうまでは 前の angler.png と 竿の 線 */
+const AD='assets/fishspot/angler/',AJ={},AS=.58,AMS=['wait','cast','fight','lift','sad'];let AJL=0;
+function angLoad(){if(AJL)return;AJL=1;AMS.forEach(m=>{fetch(AD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(AD+m+'.png');
+  if(m==='cast'){/* 竿が 前へ もどった コマ＝浮きが とびだす */const x0=j.tip[0][0];let k=6;while(k<j.n-1&&j.tip[k][0]<x0*.85)k++;j.rel=k}AJ[m]=j}).catch(()=>{AJL=0})})}
+const angOk=()=>!window.FSC_OLDANG&&AMS.every(m=>AJ[m]&&ok(AJ[m].im));
+const CMS=55; /* なげる GIF の 1コマ（ミリ秒）。 ふりかぶって なげる まで 約1びょう */
+const angH=()=>angOk()?190*AS:FH*SC;
 const IM={};const img=src=>{if(IM[src])return IM[src];const i=new Image();i.src=src;IM[src]=i;return i};
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const SIZE={s:60,m:90,b:130,x:190};
@@ -73,7 +81,7 @@ function envFront(x,s,t,dt,WL){const E=s.E,top=-ET-OFF;s.wp=s.wp||[];if(s.P.in)r
     else{x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-3,-2,6,4);x.restore()}});
   if(E.wx==='storm'){if(!s.ln||t>s.ln){s.ln=t+rnd(5000,11000);s.lf=1}if(s.lf>0){x.fillStyle=`rgba(235,240,255,${s.lf*.55})`;x.fillRect(-10,top-10,VW+20,CH+20);s.lf=Math.max(0,s.lf-dt*3)}}}
 function mount(sea,spot,night,ready){
-  if(!sea)return;const bg=img('assets/fishspot/'+(SP[spot]?spot:'rock')+'.png');img('assets/fishspot/angler.png');
+  if(!sea)return;const bg=img('assets/fishspot/'+(SP[spot]?spot:'rock')+'.png');img('assets/fishspot/angler.png');angLoad();
   let cv=sea.querySelector('canvas.fscv');
   if(!cv){cv=document.createElement('canvas');cv.className='fscv';cv.width=VW;cv.height=CH;sea.prepend(cv)}
   const go=()=>{if(!cv.isConnected)return;sea.classList.add('fsc');if(ready)setTimeout(ready,0)};
@@ -133,7 +141,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
     if(c){const h=a.len*c.height/c.width;x.save();x.translate(a.x,yy);x.scale(a.v>0?-1:1,1);x.drawImage(c,-a.len/2,-h/2,a.len,h);x.restore()}else blob(x,a.x,yy,a.len,a.v>0?-1:1,1,'#0b2c44');x.globalAlpha=1});
 
   /* 釣り人 */
-  if(s.st==='escape'&&t-s.t0>1600){s.st='idle';s.fish=null}
+  if(s.st==='escape'&&t-s.t0>(angOk()?2400:1600)){s.st='idle';s.fish=null}
   const fr=s.st==='cast'&&(t-s.t0)<380?1:(s.st==='bite'||s.st==='fight')?2:0,F=FR[fr],ax=P.fx*W,ay=P.fy*H,sc=SC;
   const an=img('assets/fishspot/angler.png');
   const ox=ax-F.fx*sc,oy=ay-FH*sc+4;
@@ -147,12 +155,25 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   if(s.kick>0)s.kick=Math.max(0,s.kick-dt*4);
   const L=150*sc,tipx0=gx+Math.cos(ang)*L,tipy0=gy+Math.sin(ang)*L;
   /* 竿の 先は 糸の ほうへ しなる */
-  const tipx=tipx0+bend*28,tipy=tipy0+bend*46;
+  const tipx1=tipx0+bend*28,tipy1=tipy0+bend*46;
+  let tipx=tipx1,tipy=tipy1,CR=.55;
+  if(angOk()){/* GIF の 釣り人: 状態で 動きを えらぶ。 竿の 先（tip）から 糸を 出す */
+    let m='wait',fi;const tt=t-s.t0;
+    if(s.st==='cast'){const J=AJ.cast;CR=J.rel*CMS/1000;const k=Math.floor(tt/CMS);if(k<J.n){m='cast';fi=k}}
+    else if(s.st==='bite'||s.st==='fight')m='fight';
+    else if(s.st==='land')m='lift';
+    else if(s.st==='escape'){const J=AJ.sad;m='sad';fi=Math.min(J.n-1,Math.floor(tt/J.ms))}
+    const J=AJ[m];if(fi==null)fi=Math.floor(t/J.ms)%J.n;
+    const jx=(s.st==='fight'||s.st==='bite')&&s.kick>0?(s.kdir<0?-3:2)*s.kick:0;
+    const dx=Math.round(ax-J.fx*AS+jx),dy=Math.round(ay+4-J.fy*AS);
+    x.drawImage(J.im,fi*J.w,0,J.w,J.h,dx,dy,Math.round(J.w*AS),Math.round(J.h*AS));
+    const tp=J.tip[fi];tipx=dx+tp[0]*AS;tipy=dy+tp[1]*AS}
+  else{
   if(ok(an)){x.drawImage(an,F.x,0,F.w,FH,ox,oy,F.w*sc,FH*sc)}
   x.strokeStyle='#3a2414';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(gx,gy);
   x.quadraticCurveTo(gx+Math.cos(ang)*L*.6,gy+Math.sin(ang)*L*.6,tipx,tipy);x.stroke();
   x.strokeStyle='#c9a46a';x.lineWidth=2;x.stroke();
-  x.fillStyle='#d23c2c';x.fillRect(gx+Math.cos(ang)*12-2,gy+Math.sin(ang)*12-2,5,5);
+  x.fillStyle='#d23c2c';x.fillRect(gx+Math.cos(ang)*12-2,gy+Math.sin(ang)*12-2,5,5)}
   /* ミオは 釣り人の 竿より 手前（竿が 顔に かからない） */
   drawMio(x,s,t,dt,WL);
 
@@ -163,7 +184,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
   let by=null,bx=null;
   if(s.st==='idle'){bx=tipx+2;by=tipy+38+Math.sin(t/500)*2;x.beginPath();x.moveTo(tipx,tipy);x.lineTo(bx,by-6);x.stroke();float(x,bx,by,s.night,t,false)}
   else if(s.st==='cast'||s.st==='come'){
-    const fl=(ct-.55)/.75;s.bx=TX;
+    const fl=(ct-CR)/.75;s.bx=TX;
     if(s.st==='cast'&&fl<1){if(fl>0){bx=lerp(tipx,TX,fl);by=lerp(tipy,WL,fl)-Math.sin(fl*Math.PI)*110;x.beginPath();x.moveTo(tipx,tipy);x.quadraticCurveTo((tipx+bx)/2,Math.min(tipy,by)-20,bx,by);x.stroke();float(x,bx,by,s.night,t,false)}
       else{bx=tipx;by=tipy+14;x.beginPath();x.moveTo(tipx,tipy);x.lineTo(bx,by);x.stroke()}}
     else{if(!s.landed&&s.st==='cast'){s.landed=1;splash(TX,WL,8,.8);ring(TX,2);try{SFX&&SFX.splash&&SFX.splash()}catch(e){}}
@@ -223,7 +244,7 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
       for(let i=0;i<28;i++){const an=i/28*Math.PI*2+((i*7)%5)*.03,r0=R*(.2+((i*13)%7)/40)+(1-a)*30,w=.018+((i*5)%3)*.008;
         x.beginPath();x.moveTo(cx+Math.cos(an-w)*R,cy+Math.sin(an-w)*R);x.lineTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);x.lineTo(cx+Math.cos(an+w)*R,cy+Math.sin(an+w)*R);x.fill()}x.restore()}
     /* 釣り人の 頭の 上に ！ */
-    if(k<.7){const ax=s.P.fx*W,ay=s.P.fy*H-FH*SC-4,b=Math.sin(Math.min(1,k/.08)*Math.PI/2);x.save();x.translate(ax,ay-8*b);x.scale(b,b);
+    if(k<.7){const ax=s.P.fx*W,ay=s.P.fy*H-angH()-4,b=Math.sin(Math.min(1,k/.08)*Math.PI/2);x.save();x.translate(ax,ay-8*b);x.scale(b,b);
       x.font='900 34px "Arial Black",sans-serif';x.textAlign='center';x.textBaseline='bottom';x.lineWidth=7;x.strokeStyle='#5a1408';x.strokeText('!',0,0);x.fillStyle='#ff5a3c';x.fillText('!',0,0);x.restore()}
     const z=k<.1?lerp(2.6,.92,k/.1):k<.16?lerp(.92,1.06,(k-.1)/.06):k<.22?lerp(1.06,1,(k-.16)/.06):1,jx=k<.25?rnd(-3,3):0,jy=k<.25?rnd(-2,2):0;
     x.save();x.globalAlpha=k>.8?(1-k)/.2:1;x.translate(cx+jx,cy+jy);x.rotate(-.06);x.scale(z,z);
@@ -394,7 +415,7 @@ function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 �
 /* 「なげる」を 絵の 中の 釣り人の 足もと（左）に おく ための 高さ（%） */
 const castTop=spot=>{const P=SP[spot]||SP.rock;return Math.round((ET+OFF-CT+P.fy*H+8)/CH*1000)/10};
 /* 釣り人の 頭の てっぺん（ファイト中の コマ）を 絵の わくの 割合で（まちがえた ことばを うかべる 12/12） */
-const headPos=()=>{if(!S||!VW||!CH)return null;const P=S.P,F=FR[2],ax=P.fx*W,oy=P.fy*H-FH*SC+4;const M=S.mio,mio=M&&M.vis&&M.mode!=='go'?(M.mode==='brk'&&M.B?M.B.x:(P.mx!=null?P.mx:P.fx+.12)*W)/VW:null;return {x:ax/VW,y:(ET+OFF-CT+oy)/CH,mio}};
+const headPos=()=>{if(!S||!VW||!CH)return null;const P=S.P,ax=P.fx*W,oy=P.fy*H-angH()+4;const M=S.mio,mio=M&&M.vis&&M.mode!=='go'?(M.mode==='brk'&&M.B?M.B.x:(P.mx!=null?P.mx:P.fx+.12)*W)/VW:null;return {x:ax/VW,y:(ET+OFF-CT+oy)/CH,mio}};
 /* わくの 大きさに あわせて 見える はんいを かえる（横長なら 絵を 右まで 見せる・もっと 横長なら 下を けずる） */
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
   let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
