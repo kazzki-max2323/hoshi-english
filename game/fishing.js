@@ -230,7 +230,7 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
       box.querySelectorAll('.fopt').forEach((b,j)=>{b.disabled=true;if(j===Q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
       if(ok){F.prog++;F.row=0;F.ok++;sf('correct');sea.classList.add('reel');try{FSCENE.set('reel')}catch(e){}setTimeout(()=>sea.classList.remove('reel'),250)}
       else{F.row++;F.ng++;F.miss.push(Q.I);sf('wrong');sea.classList.add('pull');try{FSCENE.set('pull')}catch(e){}setTimeout(()=>sea.classList.remove('pull'),400);
-        if(Q.I&&!fltPend.some(w=>w.en===Q.I.en))fltPend.push(Q.I);
+        if(Q.I){const o=fltPend.find(w=>w.I.en===Q.I.en);if(o)o.left=Math.max(o.left,4);else fltPend.push({I:Q.I,left:4+(Math.random()<.5?1:0)})}
         const an=document.createElement('p');an.className='fans';an.innerHTML=`<b class="en">${esc(Q.I.en)}</b> ＝ ${esc(Q.I.ja)}`;box.appendChild(an)}
       if(Q.t==='rev')play();
       upd();
@@ -252,7 +252,8 @@ const waiting=()=>H.screen==='fish'&&!!document.querySelector('#fshq .fwc');
 function floatStart(sea){clearTimeout(fltT);if(!fltPend.length)return;
   const tick=()=>{if(!waiting()||!fltPend.length)return;
     if(sea.querySelector('.fmina')){fltT=setTimeout(tick,1200);return}  /* ミナ先生・ミオの ふきだしと かさならない */
-    const I=fltPend[0];if(floatWord(sea,I))fltPend.shift();fltT=setTimeout(tick,5000)};
+    /* 1つの ことばを 4〜5回（ユーザー希望 12/12）。 何こか あるときは じゅんばんに まぜる */
+    const e=fltPend[0];if(floatWord(sea,e.I)){fltPend.shift();if(--e.left>0)fltPend.push(e)}fltT=setTimeout(tick,5000)};
   fltT=setTimeout(tick,2600)}
 /* 吹き出しは body 直下の 重ね（#fwLayer）に 出して、 釣りの わくを こえて 画面の 上まで 上がる */
 function fwLayer(){let l=$('fwLayer');if(!l){l=document.createElement('div');l.id='fwLayer';document.body.appendChild(l)}return l}

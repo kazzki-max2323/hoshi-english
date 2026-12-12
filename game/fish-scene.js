@@ -287,6 +287,8 @@ function mioDone(s,f){const m=mioRec();if(!m||!f)return 0;m.n++;m.dn++;m.c[f.id]
 const IDLE={stand:1,wait:1,sit:1,sit2:1};
 /* 12/12 足場から はみ出さない: 足の 右はし（FOOT, 0.6倍の ドット）が 足場の 右はし ge を こえないよう 左へ よせる。
    すわる ポーズは 釣り人と かさなるほど せまい 所（砂浜・河口 など）では すわらない（水の 上に 浮いて 見えた） */
+/* 12/12 すわる ポーズは 足が 手前に 出て いて、 足の うらで 合わせると おしりが 地面から 浮いて 見えた → おしりが 地面に つくまで しずめる（ドット） */
+const SINK={sit:27,sit2:28,sitstretch:28};
 const FOOT={sit:43,sit2:40,sitstretch:35,bait:35,stretch:17},LEFT={sit:40,sit2:35,sitstretch:60,bait:34};
 function mioX(s,n){const P=s.P,m0=(P.mx!=null?P.mx:P.fx+.12)*W;if(P.ge==null)return m0;return Math.min(m0,P.ge*W-(FOOT[n]||16)-3)}
 const fits=(s,n)=>mioX(s,n)-(LEFT[n]||30)>=s.P.fx*W+8,sitOk=s=>fits(s,'sit')&&fits(s,'sit2');
@@ -332,7 +334,7 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0,rod=ROD[M.m];
   if(BIGM[M.m])drawRest(x,s,t,WL,m0,my,M.bx);
   else if(!rod){/* 竿を 置いて いる あいだも 浮きは そのまま */const bx=M.bx||tx()-60;float(x,bx,WL-2+Math.sin(t/470+1.7)*2,s.night,t,true)}
-  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
+  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my+(SINK[M.m]||0)*MS-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
   /* よろこぶ ときは 魚を 頭の 横に 見せる */
   if(BIGM[M.m]&&M.fish){const im=img('assets/fish/'+M.fish.id+'.png'),len=M.fish.c==='b'?40:M.fish.c==='m'?32:26,bob=Math.sin(t/260)*3,fx_=mx+(J.r-J.fx)*MS+len*.6,fy_=my-J.fy*MS*.7+bob;
     if(ok(im)){const h=len*im.naturalHeight/im.naturalWidth;x.drawImage(im,fx_-len/2,fy_-h/2,len,h)}}
