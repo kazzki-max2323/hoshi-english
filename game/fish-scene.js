@@ -331,10 +331,10 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   if(IDLE[M.m]&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){if(Math.random()<.3)M.pose=M.pose==='sit'||!sitOk(s)?'up':'sit';mioSeq(s,t)}}
   const J0=MJ[M.m];if(J0&&!IDLE[M.m]&&t-M.t0>J0.n*J0.ms*(M.rep||1))mioStep(s,t);
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0,rod=ROD[M.m];
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0+(SINK[M.m]||0)*MS,rod=ROD[M.m];
   if(BIGM[M.m])drawRest(x,s,t,WL,m0,my,M.bx);
   else if(!rod){/* 竿を 置いて いる あいだも 浮きは そのまま */const bx=M.bx||tx()-60;float(x,bx,WL-2+Math.sin(t/470+1.7)*2,s.night,t,true)}
-  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my+(SINK[M.m]||0)*MS-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
+  x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
   /* よろこぶ ときは 魚を 頭の 横に 見せる */
   if(BIGM[M.m]&&M.fish){const im=img('assets/fish/'+M.fish.id+'.png'),len=M.fish.c==='b'?40:M.fish.c==='m'?32:26,bob=Math.sin(t/260)*3,fx_=mx+(J.r-J.fx)*MS+len*.6,fy_=my-J.fy*MS*.7+bob;
     if(ok(im)){const h=len*im.naturalHeight/im.naturalWidth;x.drawImage(im,fx_-len/2,fy_-h/2,len,h)}}
