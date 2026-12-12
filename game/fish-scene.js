@@ -236,46 +236,101 @@ function draw(){const s=S,x=s.x,t=now(),dt=Math.min(.05,(t-s.last)/1000);s.last=
 
 /* ---------------------------------------------------------------- 👩 ミオと いっしょに つる（12/11 ユーザーの GIF 3本）
    assets/mio/fishcap_pony/ の stand（まつ）・act（リールを まく）・happy（つりあげる）。 FBUDDY で ミオを えらんだ 日だけ 出る。
-   釣り人の 右（せまい 所は SP の mx）に 立つ。 ゆったり: まつ あいだ 45〜100びょうに 1回だけ 自分でも 小さな 魚を つる */
+   釣り人の 右（せまい 所は SP の mx）に 立つ。 ゆったり: まつ あいだ 45〜100びょうに 1回だけ 自分でも つる
+   12/12 ユーザーの GIF 13本: wait（立って まつ）・sit/sit2（すわって まつ）・reel（まく）・fight（格闘）・lift/lift2（からぶり）・bait（えさ）・stretch/sitstretch（その場で のび）・yay/yay2/fist（よろこぶ）。
+   つれるのは 図鑑に 記録した 生きもの だけ（mioPick）。 つった 魚は 見せて 英語で ひとこと → ときどき バケツへ くれる・ほかは にがす。 図鑑は うめない */
 const MD='assets/mio/fishcap_pony/',MJ={},MS=.6;let MJL=0;
-function mioLoad(){if(MJL)return;MJL=1;['stand','act','happy','front','walk','hug','rest','arm','sitstr','tree','dog','warrior','jump','zen','snack','cat','cobra','pose','spin','hop','cheer'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
+function mioLoad(){if(MJL)return;MJL=1;['stand','act','happy','wait','sit','sit2','bait','reel','fight','lift','lift2','stretch','sitstretch','yay','yay2','fist','front','walk','hug','rest','arm','sitstr','tree','dog','warrior','jump','zen','snack','cat','cobra','pose','spin','hop','cheer'].forEach(m=>{fetch(MD+m+'.json').then(r=>r.json()).then(j=>{j.im=img(MD+m+'.png');MJ[m]=j}).catch(()=>{MJL=0})})}
 const mioOn=()=>{try{return !!(window.FBUDDY&&FBUDDY.cur()==='mio')}catch(e){return false}};
-const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["A little one!","ちっちゃいの！"],["Hey, I caught one too!","わたしも つれたよ！"]];
+const MIO_GOT=[["Got one!","つれた〜！"],["Yay! Look, look!","やった！ 見て 見て！"],["Hey, I caught one too!","わたしも つれたよ！"]];
+const MIO_BIG=[["Whoa, it's pulling hard!","わっ、 すごい 引き！"],["Help! It's a big one!","たすけて！ 大きいよ！"],["Don't let go… don't let go!","はなさない… はなさない！"]];
+const MIO_MISS=[["Aww, it got away.","あ〜、 にげられた。"],["Nothing… it ate my bait!","なにも ない… えさ だけ 食べられた！"],["Oops, too early!","あっ、 早すぎた！"]];
+const MIO_NONE=[["Hmm… I don't know the fish here yet.","うーん… ここの 魚、 まだ よく 知らないなあ。"],["Show me what lives here first!","ここに なにが いるか、 先に 見せてね！"]];
+const MIO_GIVE=[["Here, you can have it!","はい、 あげる！ バケツに 入れとくね"],["This one's for you!","これ、 あなたに！"]];
+const MIO_LET=[["Let's let it go. Bye-bye!","にがして あげよう。 バイバイ！"],["Go home, little one!","おうちに おかえり！"],["Catch and release!","つって、 にがす！"]];
+const MIO_BAIT=[["New bait… OK!","新しい えさ… よし！"],["One more time!","もう 1回！"]];
+const pk=a=>a[Math.random()*a.length|0];
 function mioSay(s,en,ja){try{const m=document.createElement('div');m.className='fmina fbcheer fbmio';m.innerHTML=`<p><span class="en">${en}</span><small>${ja}</small></p>`;s.sea.appendChild(m);setTimeout(()=>m.remove(),3600)}catch(e){}}
-function mioPick(s){const L=(typeof FISH_LIST!=='undefined'?FISH_LIST:[]).filter(f=>!f.junk&&f.c==='s'&&(!f.sp||f.sp.includes(s.spot)));return L.length?L[Math.random()*L.length|0]:null}
+/* 12/12 ミオが つれるのは プレイヤーが 図鑑に 記録した 生きもの だけ（FISH.rec().got）。 この 釣り場・季節・時間で つれる もの。
+   ヌシ・お宝は つらない。 小さい 魚ほど よく つれる。 図鑑は うめない（ミオの 数は r.mioc に 別に のこす） */
+const fr_=()=>{try{return FISH.rec()}catch(e){return null}};
+function mioPick(s){const r=fr_();if(!r)return null;const L=[],ws=[];
+  (typeof FISH_LIST!=='undefined'?FISH_LIST:[]).forEach(f=>{if(!r.got[f.id]||f.junk||f.c==='x')return;let w=0;try{w=FISH.weightOf(f,s.spot,'')}catch(e){w=f.sp&&f.sp.includes(s.spot)?f.w:0}
+    w*=f.c==='s'?1:f.c==='m'?.45:.12;if(w>0){L.push(f);ws.push(w)}});
+  if(!L.length)return null;let q=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){q-=ws[i];if(q<=0)return L[i]}return L[0]}
+function mioRec(){const r=fr_();if(!r)return null;const m=r.mioc=r.mioc||{n:0,c:{}};let gd=0;try{gd=BEACH.S.gday||0}catch(e){}if(m.d!==gd){m.d=gd;m.dn=0}return m}
+/* つった 魚: 小さい 魚を ときどき バケツへ（食べられる 物だけ）・ほかは にがす */
+function mioDone(s,f){const m=mioRec();if(!m||!f)return 0;m.n++;m.dn++;m.c[f.id]=(m.c[f.id]||0)+1;
+  let gave=0;if(!f.no&&Math.random()<(f.c==='s'?.35:.2)){const r=fr_();r.raw[f.id]=(r.raw[f.id]||0)+1;gave=1}
+  try{save()}catch(e){}return gave}
+const IDLE={stand:1,wait:1,sit:1,sit2:1};
+const ROD={stand:'slack',wait:'slack',sit:'slack',sit2:'slack',act:'taut',reel:'taut',fight:'fight',lift:'hook',lift2:'hook',happy:'fish'};
+const BIGM={yay:1,yay2:1,fist:1};
+/* 1回の つりの 流れ（q の じゅんに: [動き, 何回 くりかえす]） */
+function mioSeq(s,t){const M=s.mio,f=mioPick(s);M.fish=f;M.gave=0;
+  const miss=!f||Math.random()<.28;
+  if(miss)M.q=[['reel',1],[Math.random()<.5?'lift':'lift2',1],['bait',1]];
+  else{const big=f.c!=='s',fight=big||Math.random()<.15;
+    M.q=[[fight?'fight':(Math.random()<.5?'act':'reel'),fight?(f.c==='b'?3:2):1],['happy',1]];
+    if(big||Math.random()<.25)M.q.push([pk(['yay','yay2','fist']),1]);M.q.push(['bait',1])}
+  M.miss=miss;M.endSaid=0;M.qi=-1;mioStep(s,t)}
+function mioStep(s,t){const M=s.mio;M.qi++;const q=M.q&&M.q[M.qi];
+  if(!q||!MJ[q[0]]){M.q=null;M.fish=null;M.m=M.pose==='sit'&&MJ.sit?(Math.random()<.5&&MJ.sit2?'sit2':'sit'):(Math.random()<.4&&MJ.wait?'wait':'stand');M.t0=t;M.next=t+rnd(45000,100000);M.st=t+rnd(60000,150000);return}
+  M.m=q[0];M.t0=t;M.rep=q[1];const f=M.fish;
+  if(M.m==='fight')mioSay(s,...pk(MIO_BIG));
+  if(M.m==='lift'||M.m==='lift2'){if(f||!M.noneSaid){if(!f)M.noneSaid=1;const [en,ja]=f?pk(MIO_MISS):pk(MIO_NONE);setTimeout(()=>mioSay(s,en,ja),700)}try{RECENT.add('fishMio',{miss:1})}catch(e){}}
+  if(M.m==='happy'&&f){img('assets/fish/'+f.id+'.png');splash(M.bx||tx(),s.P.wl*H,14,1.1);ring(M.bx||tx(),2);
+    const [en,ja]=pk(MIO_GOT);const first=!(mioRec()||{c:{}}).c[f.id];
+    mioSay(s,`${en} It's ${/^[aeiou]/i.test(f.en)?'an':'a'} ${f.en}!`,`${ja} ${f.ja}だ！`);M.gave=mioDone(s,f);
+    try{RECENT.add('fishMio',{ja:f.ja,en:f.en,gave:M.gave,big:f.c!=='s'?1:0,first:first?1:0})}catch(e){}}
+  if((BIGM[M.m]||M.m==='bait')&&f&&!M.miss&&!M.endSaid){M.endSaid=1;const [en,ja]=M.gave?pk(MIO_GIVE):pk(MIO_LET);setTimeout(()=>mioSay(s,en,ja),BIGM[M.m]?500:0)}
+  else if(M.m==='bait'&&Math.random()<.3)setTimeout(()=>mioSay(s,...pk(MIO_BAIT)),1200)}
 function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   /* つぎの 動き */
   const busy=s.st==='bite'||s.st==='fight'||s.st==='land'||s.st==='escape';
   const m0=(P.mx!=null?P.mx:P.fx+.12)*W,my0=P.fy*H+(P.my!=null?P.my:8);
   if(!MT.arr)MT.arr=t+rnd(60000,180000);if(!MT.stay)MT.stay=t+rnd(180000,480000);
+  if(!M.pose)M.pose=Math.random()<.35?'sit':'up';if(!M.st)M.st=t+rnd(60000,150000);
   /* 勝手に 来る（夜中は 来ない）・勝手に 帰る（夜中に なったら 帰る） */
   if(!M.vis){if(t>MT.arr&&!busy&&mioAuto()&&MJ.walk)mioCome(s,t);else return}
-  else if((M.mode==='fish'&&M.m==='stand'&&!busy&&t>MT.stay)||(M.mode!=='go'&&!mioOk()))mioLeave(s,t);
+  else if((M.mode==='fish'&&IDLE[M.m]&&!busy&&t>MT.stay)||(M.mode!=='go'&&!mioOk()))mioLeave(s,t);
   if(M.mode==='come'||M.mode==='go')return drawBrk(x,s,t,dt,WL,m0,my0);
-  if(M.mode==='fish'&&M.m==='stand'&&t>M.bk&&!busy){const B=brkStart(s,m0);if(B){M.mode='brk';M.B=B;brkNext(s,M,t,m0)}else M.bk=t+rnd(60000,120000)}
+  if(M.mode==='fish'&&IDLE[M.m]&&t>M.bk&&!busy){const B=brkStart(s,m0);if(B){M.mode='brk';M.B=B;brkNext(s,M,t,m0)}else M.bk=t+rnd(60000,120000)}
   if(M.mode==='brk')return drawBrk(x,s,t,dt,WL,m0,my0);
-  if(M.m==='stand'&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){M.m='act';M.t0=t}}
-  const J0=MJ[M.m];if(J0&&M.m!=='stand'&&t-M.t0>J0.n*J0.ms){
-    if(M.m==='act'){M.m='happy';M.t0=t;M.fish=mioPick(s);if(M.fish)img('assets/fish/'+M.fish.id+'.png');splash(M.bx,WL,14,1.1);ring(M.bx,2);
-      const [en,ja]=MIO_GOT[Math.random()*MIO_GOT.length|0];const f=M.fish;mioSay(s,en+(f&&Math.random()<.5?` It's a ${f.en}!`:''),ja+(f?` ${f.ja}だ！`:''));
-      try{RECENT.add('fishMio',{ja:f?f.ja:''})}catch(e){}}
-    else{M.m='stand';M.t0=t;M.fish=null;M.next=t+rnd(45000,100000)}}
+  if(M.m==='stand'&&M.pose==='sit'&&MJ.sit&&!M.q){M.m='sit';M.t0=t}
+  /* その場で のび（立って・すわって） */
+  if(IDLE[M.m]&&t>M.st&&!busy){const k=M.pose==='sit'?'sitstretch':'stretch';if(MJ[k]){M.q=[[k,2]];M.qi=-1;M.fish=null;mioStep(s,t)}else M.st=t+rnd(60000,150000)}
+  if(IDLE[M.m]&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){if(Math.random()<.3)M.pose=M.pose==='sit'?'up':'sit';mioSeq(s,t)}}
+  const J0=MJ[M.m];if(J0&&!IDLE[M.m]&&t-M.t0>J0.n*J0.ms*(M.rep||1))mioStep(s,t);
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=(P.mx!=null?P.mx:P.fx+.12)*W,my=P.fy*H+(P.my!=null?P.my:8);
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=m0,my=my0,rod=ROD[M.m];
+  if(BIGM[M.m])drawRest(x,s,t,WL,m0,my,M.bx);
+  else if(!rod){/* 竿を 置いて いる あいだも 浮きは そのまま */const bx=M.bx||tx()-60;float(x,bx,WL-2+Math.sin(t/470+1.7)*2,s.night,t,true)}
   x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
+  /* よろこぶ ときは 魚を 頭の 横に 見せる */
+  if(BIGM[M.m]&&M.fish){const im=img('assets/fish/'+M.fish.id+'.png'),len=M.fish.c==='b'?40:M.fish.c==='m'?32:26,bob=Math.sin(t/260)*3,fx_=mx+(J.r-J.fx)*MS+len*.6,fy_=my-J.fy*MS*.7+bob;
+    if(ok(im)){const h=len*im.naturalHeight/im.naturalWidth;x.drawImage(im,fx_-len/2,fy_-h/2,len,h)}}
+  if(!rod)return;
   const tp=J.tip&&J.tip[fi]||[J.w,0],tx_=mx+(tp[0]-J.fx)*MS,ty_=my+(tp[1]-J.fy)*MS;
   /* ミオの 浮き: 竿の 先の 少し 右（釣り人の 浮きより 手前） */
   const bx=M.bx=Math.min(tx_+(P.mb||70),tx()-50);
   x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.beginPath();
-  if(M.m==='stand'){const by=WL-2+Math.sin(t/470+1.7)*2;x.moveTo(tx_,ty_);x.quadraticCurveTo((tx_+bx)/2,Math.max(ty_,by)+18,bx,by-5);x.stroke();float(x,bx,by,s.night,t,true)}
-  else if(M.m==='act'){/* ぴんと はった 糸が 水の 中へ */const k=(t-M.t0)/(J.n*J.ms),ex=lerp(bx,bx-30,k),ey=WL+22-k*14+Math.sin(t/60)*2;
+  if(rod==='slack'){const by=WL-2+Math.sin(t/470+1.7)*2;x.moveTo(tx_,ty_);x.quadraticCurveTo((tx_+bx)/2,Math.max(ty_,by)+18,bx,by-5);x.stroke();float(x,bx,by,s.night,t,true)}
+  else if(rod==='taut'||rod==='fight'){/* ぴんと はった 糸が 水の 中へ */const fg=rod==='fight',k=((t-M.t0)/(J.n*J.ms*(M.rep||1))),ex=lerp(bx,bx-30,k)+(fg?Math.sin(t/140)*10:0),ey=WL+22-k*14+Math.sin(t/60)*2;
     x.moveTo(tx_,ty_);x.lineTo(ex,WL);x.stroke();x.strokeStyle='rgba(255,255,255,.45)';x.beginPath();x.moveTo(ex,WL);x.lineTo(ex,ey);x.stroke();
-    if(Math.random()<dt*5)splash(ex,WL,2,.5);if(Math.random()<dt*1.5)ring(ex,1)}
-  else{/* 魚が 水から 上がって 竿の 先に ぶらさがる */const k=Math.min(1,(t-M.t0)/1200),f=M.fish,len=30,fy0=WL,fy1=ty_+len*.9;
+    if(Math.random()<dt*(fg?12:5))splash(ex,WL,fg?3:2,fg?.8:.5);if(Math.random()<dt*(fg?3:1.5))ring(ex,1)}
+  else if(rod==='hook'){/* からっぽの はりが ぶらぶら */const sw=Math.sin(t/220)*5,hx=tx_+sw,hy=ty_+26;x.moveTo(tx_,ty_);x.lineTo(hx,hy);x.stroke();
+    x.strokeStyle='#cfd6dc';x.lineWidth=1.4;x.beginPath();x.arc(hx-2,hy+2,3,0,Math.PI);x.stroke()}
+  else{/* 魚が 水から 上がって 竿の 先に ぶらさがる */const k=Math.min(1,(t-M.t0)/1200),f=M.fish,len=f&&f.c==='b'?40:f&&f.c==='m'?34:30,fy0=WL,fy1=ty_+len*.9;
     const lx=lerp(bx-30,tx_+4,k),ly=lerp(fy0,fy1,k)-Math.sin(k*Math.PI)*40+(k>=1?Math.sin(t/240)*2:0);
     x.moveTo(tx_,ty_);x.lineTo(lx,ly-len*.3);x.stroke();
     const im=f&&img('assets/fish/'+f.id+'.png');x.save();x.translate(lx,ly);x.rotate(-1.35+Math.sin(t/200)*.2);
     if(ok(im)){const h=len*im.naturalHeight/im.naturalWidth;x.drawImage(im,-len/2,-h/2,len,h)}else blob(x,0,0,len,1,1,'#7aa6c8');x.restore()}}
+/* よろこぶ あいだの 置き竿（竿立て）と 浮き */
+function drawRest(x,s,t,WL,m0,my,bx0){const rx=m0+36,ty_=my-80,tx_=rx+30,bx=bx0||tx_+60,by=WL-2+Math.sin(t/470+1.7)*2;
+  x.strokeStyle='#2c2c34';x.lineWidth=2.2;x.lineCap='round';x.beginPath();x.moveTo(rx,my);x.quadraticCurveTo(rx+10,my-50,tx_,ty_);x.stroke();
+  x.fillStyle='#6a6a72';x.fillRect(rx-3,my-14,6,6);
+  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.1;x.beginPath();x.moveTo(tx_,ty_);x.quadraticCurveTo((tx_+bx)/2,Math.max(ty_,by)+18,bx,by-5);x.stroke();float(x,bx,by,s.night,t,true)}
 
 /* 12/11 つりの 合間に ミオが 近くで 休む・ストレッチ（ユーザーの GIF 10本）。 竿は 置き竿に して 浮きは そのまま。
    ゆったり: 50〜160びょうに 1回・1回に 1つだけ（すわる・ねころぶ・うでのばし・前屈・木/戦士/犬の ポーズ・たまに ジャンプ）。
@@ -319,11 +374,12 @@ const mioAuto=()=>{let h=12;try{h=SCENE.dbg().gh}catch(e){}return h>=6&&h<23&&mi
 const HI=[["Hi! Mind if I join you?","やっほー！ いっしょに つって いい？"],["Hey! How's the fishing?","おーい！ つれてる？"],["I brought my rod too!","わたしも 竿 もってきたよ！"]];
 const BYE=[["I'll head back now. See you!","そろそろ 帰るね。 またね！"],["That was fun. Bye!","たのしかった。 バイバイ！"]];
 function mioCome(s,t){const M=s.mio,P=s.P,m0=(P.mx!=null?P.mx:P.fx+.12)*W;try{FBUDDY.set(true)}catch(e){}
-  M.vis=true;M.mode='come';M.B={q:[['walk',m0],[Math.random()<.5?'pose':'hop',1]],i:-1,x:-40,dir:1,come:1};brkNext(s,M,t,m0);
+  M.vis=true;M.noneSaid=0;M.mode='come';M.B={q:[['walk',m0],[Math.random()<.5?'pose':'hop',1]],i:-1,x:-40,dir:1,come:1};brkNext(s,M,t,m0);
   const [en,ja]=HI[Math.random()*HI.length|0];setTimeout(()=>mioSay(s,en,ja),900);MT.stay=t+rnd(240000,600000);try{RECENT.add('fishMio',{come:1})}catch(e){}}
 function mioLeave(s,t){const M=s.mio,P=s.P,m0=(P.mx!=null?P.mx:P.fx+.12)*W;try{FBUDDY.set(false)}catch(e){}
   const x0=M.mode==='brk'&&M.B?M.B.x:m0;M.mode='go';M.B={q:[['walk',-60]],i:-1,x:x0,dir:-1};brkNext(s,M,t,m0);
-  const [en,ja]=mioOk()?BYE[Math.random()*BYE.length|0]:["It's late. Good night!","もう おそいね。 おやすみ！"];mioSay(s,en,ja);MT.arr=t+rnd(180000,420000)}
+  let [en,ja]=mioOk()?BYE[Math.random()*BYE.length|0]:["It's late. Good night!","もう おそいね。 おやすみ！"];const dn=(mioRec()||{}).dn||0;
+  if(dn&&mioOk()){en=`I caught ${dn===1?'one':dn} today. ${en}`;ja=`きょうは ${dn}ひき つれたよ。 ${ja}`}mioSay(s,en,ja);MT.arr=t+rnd(180000,420000)}
 
 function float(x,bx,by,night,t,inWater){/* 浮き: 上が 赤・下が 白。 夜は 光る */
   if(night){x.save();x.globalAlpha=.45+.2*Math.sin(t/300);x.fillStyle='#b8ff7a';x.beginPath();x.arc(bx,by-4,9,0,7);x.fill();x.restore()}
