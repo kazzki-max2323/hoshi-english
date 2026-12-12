@@ -112,14 +112,19 @@ const K=[
   f:row([B('I','s'),B('play','v'),P('tennis'),P('in the park'),P('on Sunday.')])+note('だれが → どうする → 何を → どこで → いつ'),
   jp:'日本語は 「日曜に 公園で テニスを <b>する</b>」と 動詞が さいご。 英語は <b>「だれが・ どうする」を 先に</b> 言って、 くわしい ことは 後ろへ',
   ex:[['I play tennis in the park on Sunday.','日曜に 公園で テニスを する'],['She reads books every night.','彼女は 毎晩 本を 読む']],
-  say:['happy','まず 「だれが → どうする」。 これだけ 先に 言えたら、 あとは 足していけば いいの']}
+  say:['happy','まず 「だれが → どうする」。 これだけ 先に 言えたら、 あとは 足していけば いいの']},
+ {id:'pos_jp',g:'jp',ico:'🔄',t:'品詞ちがい: 「つかれた」は be tired、 「ほしい」は want',qa:'pos_jp',dr:'yv',
+  f:row([B('I','s'),B('tired.','x')],'x')+row([B('I','s'),B('am','v'),P('tired.')],'o')+row([B('I','s'),B('am','x'),B('want','v'),P('it.')],'x')+row([B('I','s'),B('want','v'),P('it.')],'o'),
+  jp:'日本語の 「つかれる・おどろく・わくわくする」は 動詞。 英語は <b>tired・surprised・excited</b> と 様子の ことばで <b>be が いる</b>。 逆に 「ほしい・好きだ・きらいだ」は 様子っぽいけど、 英語は <b>want・like・hate</b> と 動詞で <b>be は いらない</b>',
+  ex:[["I'm tired.",'つかれた'],['I was surprised.','おどろいた'],['I want new shoes.','新しい くつが ほしい'],['I hate carrots.','にんじんが きらい']],
+  say:['proud','very を つけて 言えたら 様子 → be。 -ed の 気もちの ことば（tired・surprised）は ほぼ be だよ']}
 ];
 const BY={};K.forEach(k=>BY[k.id]=k);
 
 /* ---------- どこから どの 型？ ---------- */
 /* ⚡特別練習の 型（game/shikumi-drill.js・ verb-check.js・ drill-jp.js の k） */
 const DR={s3:'s3',s3x:'s3',doQ:'do_help',doesV:'do_help',doNeg:'do_help',doesntV:'do_help',didV:'do_help',past:'do_help',
-  beQ:'special_v',beNeg:'special_v',beQp:'special_v',beAdj:'be_yousu',one:'be_yousu',which:'be_yousu',willX:'be_yousu',willBe:'be_yousu',
+  beQ:'special_v',beNeg:'special_v',beQp:'special_v',beAdj:'be_yousu',one:'be_yousu',which:'be_yousu',trap:'pos_jp',pos:'pos_jp',willX:'be_yousu',willBe:'be_yousu',
   modV:'pair_gen',ing:'pair_ing',art:'art',num:'num',subj:'subj',now:'now',order:'order',chMean:'chunk',chFill:'chunk',shRead:'short',shHear:'short',shWrite:'short'};
 /* 単元の 時間（unit id:ci） */
 const UC={'modal:0':'pair_gen','modal:2':'special_v','modal:4':'polite','perfect:0':'pair_pp','perfect:1':'pair_pp','perfect:2':'pair_pp',

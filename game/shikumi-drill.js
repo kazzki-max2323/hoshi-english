@@ -59,6 +59,22 @@ WP.push(['want','v','ほしい',null,'日本語の 「ほしい」は 様子っ�
  ['live','v','住んでいる',null,'「住んでいる」でも live は 動詞'],['need','v','必要だ',null,'「必要だ」は 様子っぽいけど need は 動詞'],['love','v','大すき',null,'「大すき」でも love は 動詞'],
  ['remember','v','覚えている',null,'「覚えている」でも remember は 動詞'],['understand','v','わかる',null,'understand は 動詞'],
  ['hungry','a','おなかが すいている','おなかが すくだろう','「すいている」は 動詞っぽいけど hungry は 様子（very hungry ⭕）'],['afraid','a','こわい',null,'「こわい」→ afraid は 様子。 I am afraid of〜'],['full','a','おなかが いっぱい',null,'full は 様子（very full ⭕）']);
+/* 品詞ちがい（12/12 ユーザー「日本語では 動詞だけど、 英語では 形容詞とか ある？」「その 逆も ある？」）
+   日本語は 動詞 → 英語は 様子（be が いる）／ 日本語は 「〜い・〜だ」 → 英語は 動詞（be は いらない）。 [5] は つまずき説明の 上書き */
+WP.push(['surprised','a','おどろく','おどろくだろう','日本語は 「おどろく」と 動詞。 英語の surprised は 「おどろいた 状態」の 様子の ことば（very surprised ⭕）→ be が いる'],
+ ['excited','a','わくわくする','わくわくするだろう','日本語は 「わくわくする」と 動詞。 excited は 様子の ことば（very excited ⭕）→ I\'m excited.'],
+ ['bored','a','たいくつする','たいくつするだろう','「たいくつする」は 動詞っぽいけど bored は 様子（very bored ⭕）→ I\'m bored.'],
+ ['interested','a','興味を もつ',null,'「興味を もつ」は 動詞っぽいけど interested は 様子（very interested ⭕）→ I\'m interested in〜'],
+ ['similar','a','にている',null,'「にている」は 動詞っぽいけど similar は 様子（very similar ⭕）→ They are similar.'],
+ ['alive','a','生きている',null,'「生きている」は 動詞っぽいけど alive は 様子の ことば → be が いる（The fish is alive.）。 a- で はじまる alive・awake・asleep は very が つきにくい とくべつな なかま',
+  '日本語の 「生きている」に つられたかな。 alive は 様子の ことば（a- の なかまは very が つきにくい けど 様子）→ be が いる'],
+ ['awake','a','起きている',null,'「起きている」は 動詞っぽいけど awake は 様子の ことば → Are you awake? a- で はじまる なかま（very は つきにくい）',
+  '日本語の 「起きている」に つられたかな。 awake は 様子の ことば（wide awake ＝ ぱっちり 起きている）→ be が いる'],
+ ['asleep','a','ねむっている',null,'「ねむっている」は 動詞っぽいけど asleep は 様子の ことば → The baby is asleep. a- で はじまる なかま（very ではなく fast asleep）',
+  '日本語の 「ねむっている」に つられたかな。 asleep は 様子の ことば（fast asleep ＝ ぐっすり）→ be が いる。 動詞なら sleep'],
+ ['hate','v','きらいだ',null,'「きらいだ」は 様子っぽいけど hate は 動詞（very hate ✕）→ I hate carrots.'],
+ ['suit','v','お似合いだ',null,'「お似合いだ」は 様子っぽいけど suit（似合う）は 動詞 → It suits you.（is suit ✕）'],
+ ['lack','v','足りない',null,'「足りない」は 様子っぽいけど lack は 動詞（very lack ✕）→ We lack time.']);
 const vOK=(i)=>VERB.filter(v=>v.j[i]);
 /* ================================================================ 問題の 型
    1問 = {k: 型, ja, s: ___ の 文（なければ 文を えらぶ）, o: [正解, まちがい], why} */
@@ -111,7 +127,7 @@ const T={
  /* 様子？ 動詞？ を 見分ける */
  which:()=>{const w=pick(WP),a=w[1]==='a';
    return {ja:`${w[0]}（${w[2]}）`,p:'は 様子の ことば？ 動詞？',o:a?['様子の ことば','動詞']:['動詞','様子の ことば'],why:w[4]||(a?`very ${w[0]} と 言える → 様子。 文では be が いる`:`very ${w[0]} とは 言えない → 動詞。 be は いらない`),
-   mis:a?`日本語の 「${w[2]}」に つられたかな。 very ${w[0]} と 言える → ${w[0]} は 様子の ことば（文では be が いる）`:`日本語の 「${w[2]}」に つられたかな。 very ${w[0]} とは 言えない → ${w[0]} は 動詞（be は いらない）`}},
+   mis:w[5]||(a?`日本語の 「${w[2]}」に つられたかな。 very ${w[0]} と 言える → ${w[0]} は 様子の ことば（文では be が いる）`:`日本語の 「${w[2]}」に つられたかな。 very ${w[0]} とは 言えない → ${w[0]} は 動詞（be は いらない）`)}},
  /* 日本語訳の わなを 文で（「ほしい」「好き」→ 動詞、 「すいている」「つかれている」→ 様子） */
  trap:()=>{const x=pick(TRAP),s=pick(x[3]?[['I','わたし','1'],['She','彼女','3'],['We','わたしたち','p']]:[['I','わたし','1'],['He','彼','3'],['They','彼ら','p']]);
    if(x[3]){const v=is3(s)?x[3]:x[1];return {ja:`${s[1]}は ${x[0]}`,o:[`${s[0]} ${v} ${x[2]}.`,`${s[0]} ${beNow(s)} ${x[1]} ${x[2]}.`],why:`${x[1]} は 動詞 → be は いらない`,
@@ -130,7 +146,41 @@ const T={
    return Math.random()<.5?{ja:jaS(s,'今 '+v.j[8]),s:`${s[0]} ${b} ___ ${v.o} now.`,o:[v.ing,v.v],why:'be の あとは -ing で 「している」'}
      :{ja:jaS(s,'今 '+v.j[8]),o:[`${s[0]} ${b} ${v.ing} ${v.o} now.`,`${s[0]} ${v.ing} ${v.o} now.`],why:'-ing は 様子の ことば → be が いる'}},
 };
-const KN={s3:'-s',doQ:'Do/Does の 質問',doesV:'does → 原形',doNeg:"don't / doesn't",doesntV:"doesn't → 原形",didV:'did → 原形',past:'過去形',beQ:'be の 質問',beNeg:'be の 否定',beQp:'was / were の 質問',beAdj:'様子には be',one:'動詞は 1つ',willBe:'will be ＋ 様子',modV:'will・can → 原形',ing:'be ＋ -ing',which:'様子？ 動詞？',trap:'日本語の わな',willX:'will の あと be？'};
+/* 🔄 品詞ちがいを 文で（12/12）: [日本語, ⭕, ❌, 英語の 語, 種類 a=様子 v=動詞, ❌の とき ひとこと（なければ 自動）]
+   ❌は 日本人が 言いがちな 形だけ。 両方 言える 語（afraid/fear・different/differ・worried/worry）は ✕ に しない */
+const POS=[
+ ['わたしは つかれた','I\'m tired.','I tired.','tired','a'],
+ ['彼は つかれていた','He was tired.','He tired.','tired','a'],
+ ['わたしは おどろいた','I was surprised.','I surprised.','surprised','a','I surprised だと 「（だれかを）おどろかせた」の 動詞に なっちゃう。 おどろいた 側は be surprised'],
+ ['その ニュースに おどろいた','I was surprised at the news.','I surprised at the news.','surprised','a','surprise は 「おどろかせる」 動詞。 おどろいた 側は be surprised'],
+ ['わくわくしている','I\'m excited.','I excite.','excited','a','excite は 「わくわく させる」 動詞。 わくわくしている 自分は be excited'],
+ ['あしたが 楽しみで わくわくする','I\'m excited about tomorrow.','I excite about tomorrow.','excited','a','excite は 「わくわく させる」 動詞。 わくわくしている 自分は be excited'],
+ ['たいくつしている','I\'m bored.','I bore.','bored','a','bore は 「たいくつ させる」 動詞。 たいくつしている 自分は be bored'],
+ ['音楽に 興味が ある','I\'m interested in music.','I interest in music.','interested','a','interest は 「興味を もたせる」 動詞。 興味が ある 自分は be interested'],
+ ['彼女は おこっている','She is angry.','She angry.','angry','a'],
+ ['こまっている','I\'m in trouble.','I trouble.','in trouble','a','「こまる」は 英語では 「トラブルの 中に いる」 様子 → be in trouble'],
+ ['2つの かばんは にている','The two bags are similar.','The two bags similar.','similar','a'],
+ ['あなたは お母さんに にている','You are like your mother.','You like your mother.','like（〜に にている）','a','You like your mother. だと 「お母さんが 好き」に なっちゃう！ 「〜に にている」の like は 様子の がわ → be like'],
+ ['その 魚は 生きている','The fish is alive.','The fish alive.','alive','a'],
+ ['まだ 起きてる？','Are you awake?','Do you awake?','awake','a','awake は 様子の ことば → be の 質問。 do は ふつうの 動詞の お手伝い'],
+ ['赤ちゃんは ねむっている','The baby is asleep.','The baby asleeps.','asleep','a','asleep は 様子の ことば → be asleep。 動詞で 言うなら The baby is sleeping.'],
+ ['あなたは まちがっている','You are wrong.','You mistake.','wrong','a','「まちがっている」は 英語では 様子 → be wrong'],
+ ['お店は あいている','The shop is open.','The shop opens.','open','a','The shop opens. は 「（何時に）お店が あく」という 動き。 いま あいている 様子は is open'],
+ ['にんじんが きらいだ','I hate carrots.','I\'m hate carrots.','hate','v'],
+ ['彼は ねこが きらいだ','He hates cats.','He is hate cats.','hates','v'],
+ ['新しい くつが ほしい','I want new shoes.','I\'m want new shoes.','want','v'],
+ ['犬が 好きだ','I like dogs.','I\'m like dogs.','like','v','I\'m like〜 だと 「〜に にている」の 意味に なっちゃう。 好きは like だけ'],
+ ['もっと 時間が 必要だ','I need more time.','I\'m need more time.','need','v'],
+ ['その ぼうし、 似合ってるね','That hat suits you.','That hat is suit you.','suits','v'],
+ ['この シャツは （サイズが）ぴったりだ','This shirt fits me.','This shirt is fit me.','fits','v','「ぴったりだ」は 様子っぽいけど 「（サイズが）合う」の fit は 動詞 → fits me'],
+ ['わたしたちは 時間が 足りない','We lack time.','We are lack time.','lack','v'],
+ ['足が いたい','My leg hurts.','My leg is hurts.','hurts','v','「いたい」は 様子っぽいけど、 「いたむ」の hurt は 動詞 → My leg hurts.'],
+];
+T.pos=()=>{const x=pick(POS),a=x[4]==='a';
+  return {ja:x[0],o:[x[1],x[2]],why:a?`日本語は 動詞っぽいけど、 ${x[3]} は 様子の ことば → be が いる`:`日本語は 様子っぽいけど、 ${x[3].replace(/s$/,'')} は 動詞 → be は いらない`,
+   mis:x[5]||(a?`日本語の 「${x[0].split(' ').pop()}」に つられたかな。 ${x[3]} は 様子の ことば → be が いる`:`日本語の 「${x[0].split(' ').pop()}」に つられて be を 入れたかな。 ${x[3].replace(/s$/,'')} は 動詞 → be は いらない`),
+   hint:a?'-ed の 気もちの ことば（tired・surprised）は 様子 → be':'very を つけて 言えない ことばは 動詞 → be なし'}};
+const KN={s3:'-s',doQ:'Do/Does の 質問',doesV:'does → 原形',doNeg:"don't / doesn't",doesntV:"doesn't → 原形",didV:'did → 原形',past:'過去形',beQ:'be の 質問',beNeg:'be の 否定',beQp:'was / were の 質問',beAdj:'様子には be',one:'動詞は 1つ',willBe:'will be ＋ 様子',modV:'will・can → 原形',ing:'be ＋ -ing',which:'様子？ 動詞？',trap:'日本語の わな',pos:'品詞ちがい',willX:'will の あと be？'};
 
 /* 💡 ひとことを タップで くわしく（11/20 ユーザー「解説は シンプルで いい。 深掘り したく なったら タップで 詳細」）
    t 見出し, b 説明（なぜ そう なるか）, ok/ng ⭕❌の 例, tip ワンポイント, ch 英語のしくみの 何時間目（0から）。 カードは その場で 見られる */
@@ -167,6 +217,8 @@ const DET={
   ok:['I want a dog.','I know the answer.','I am hungry.','I am afraid of dogs.'],ng:['I am want a dog.','I am know the answer.','I hungry.'],tip:'very を つけて 言えたら 様子（very hungry ⭕・ very want ✕）'},
  which:{t:'様子の ことば？ 動詞？ の 見分け方',ch:2,mw:1,b:'<b>様子の ことば</b>は 「どんな 状態か」を 言う ことば（sick・tired・happy）。 動詞じゃないから 文では <b>be が いる</b>。 <b>動詞</b>は 「何を するか」（eat・cry・sleep）。 動詞が あれば be は いらないよ',
   ok:['I am sick.','I eat breakfast.','I like dogs.'],ng:['I sick.','I am eat breakfast.','I am like dogs.'],tip:'sleep（ねむる）は 動詞、 sleepy（ねむい）は 様子。 にている ペアに 注意'},
+ pos:{t:'品詞ちがい: 日本語は 動詞でも 英語は 様子（と その 逆）',ch:2,mw:1,b:'日本語と 英語で <b>ことばの 種類（品詞）が ちがう</b> ことが あるの。 「つかれる・おどろく・わくわくする・こまる・にている・生きている・起きている・おこる」は 日本語では 動詞だけど、 英語は <b>tired・surprised・excited・in trouble・similar・alive・awake・angry</b> と 様子の ことば → <b>be が いる</b>。 逆に 「ほしい・好きだ・きらいだ・必要だ・お似合いだ・足りない・いたい」は 日本語では 様子っぽいけど、 英語は <b>want・like・hate・need・suit・lack・hurt</b> と 動詞 → <b>be は いらない</b>。 <b>-ed で おわる 気もちの ことば</b>（tired・surprised・excited・interested・bored）は ほぼ 様子で be が いるよ。 surprise・excite は 「おどろかせる・わくわく させる」の 動詞で、 その 気もちに なった 側が be surprised・be excited',
+  ok:['I\'m tired.','I was surprised.','Are you awake?','I want new shoes.','That hat suits you.'],ng:['I tired.','I surprised.','Do you awake?','I\'m want new shoes.','That hat is suit you.'],tip:'very を つけて 言えたら 様子（very tired ⭕・ very want ✕）。 alive・awake・asleep は very が つきにくいけど 様子。 afraid/fear・different/differ・worried/worry は どちらの 形も 言えるよ'},
  willX:{t:'will の あと: 様子なら be、 動詞なら そのまま',ch:2,mw:1,b:'will の あとには 原形の 動詞が 1つ いる。 <b>動詞</b>（cry・sleep）なら それが 入って おしまい。 <b>様子の ことば</b>（sick・sleepy）は 動詞じゃないから、 <b>be</b> を 入れて 動詞の 席を うめるの。 日本語の 「〜に なる」の 「なる」は be が うけもつよ',
   ok:['You will be sick.','You will cry.','You will be sleepy.','You will sleep.'],ng:['You will sick.','You will be cry.'],tip:'very を つけて 言えたら 様子 → will be ＿'},
  ing:{t:'-ing は 様子の ことば → be が いる',ch:3,b:'playing・eating は もう 動詞じゃなくて <b>「している 様子」</b>の ことば（happy の 仲間）。 だから happy と 同じで <b>be が いる</b>。 be の あとの 動詞は -ing に して 「している」',
@@ -186,8 +238,8 @@ const CATS=[
   les:{jp:['「する？」「しない」と 動詞の おしりを かえる','一般動詞は 自分で 動けない。 do が 前に 出て not も もつ'],p:['🙋 ふつうの 動詞（一般動詞）の 質問・ not は <b>do / does / did</b> が 運ぶ','🎒 -s も 過去も do が もっていく → 動詞は <b>原形</b>','🐝 he・she は does、 過去は did'],ex:[['Does she play tennis?','テニス する？'],["I didn't go.",'行かなかった']]}},
  {id:'be',ico:'🌊',t:'be の 文',sub:'Are you〜? ・ isn\'t ・ -ing',ks:['beQ','beNeg','beQp','ing'],n:20,g:'v',hint:'様子の ことば・ -ing → be の 文。 be を 前に 出すだけ',
   les:{jp:['「おなか すいた？」は 様子の ことばで そのまま 文','様子の 文は be が 動詞。 be を 前に 出せば 質問'],p:['🌊 様子の ことば（hungry）・ -ing の 文は <b>be</b> が 動詞','❓ 質問は be を 前へ、 not は be の すぐ後ろ','🙅 be の 文に do は 来ない'],ex:[['Are you hungry?','おなか すいた？'],["He isn't busy.",'彼は いそがしく ない']]}},
- {id:'yv',ico:'🔍',t:'様子？ 動詞？',sub:'be が いる？ いらない？',ks:['trap','which','one','beAdj','willX'],n:20,g:'v',hint:'very を つけて 言えたら 様子 → be が いる',
-  les:{jp:['「わたし、 ねむい」で 文に なる','動詞の 席が 空いていたら be で うめる'],p:['🔍 <b>very</b> を つけて 言えたら 様子（very sick）→ <b>be が いる</b>','🏃 「何を する？」なら 動詞（eat・sleep）→ be は いらない','🌱 「〜に なる」の 「なる」は be（will be sick）'],ex:[['I am sick.','具合が わるい'],['I sleep.','ねむる'],['You will be sleepy.','ねむく なるよ']]}},
+ {id:'yv',ico:'🔍',t:'様子？ 動詞？',sub:'be が いる？ いらない？ ・ 品詞ちがい',ks:['trap','pos','which','one','beAdj','willX'],n:20,g:'v',hint:'very を つけて 言えたら 様子 → be が いる',
+  les:{jp:['「わたし、 ねむい」で 文に なる。 「つかれた」「おどろいた」は 動詞、 「ほしい」「好き」は 様子っぽい','動詞の 席が 空いていたら be で うめる。 品詞は 日本語と ちがう ことが ある'],p:['🔍 <b>very</b> を つけて 言えたら 様子（very sick）→ <b>be が いる</b>','🏃 「何を する？」なら 動詞（eat・sleep）→ be は いらない','🌱 「〜に なる」の 「なる」は be（will be sick）','🔄 <b>品詞ちがい</b>に 注意: 「つかれた・おどろいた」は 動詞でも 英語は 様子（I\'m tired.・I was surprised.）、 「ほしい・好き・きらい」は 様子っぽくても 英語は 動詞（I want〜・I hate〜）','😮 <b>-ed の 気もちの ことば</b>（tired・surprised・excited・bored）は ほぼ 様子 → be'],ex:[['I am sick.','具合が わるい'],['I sleep.','ねむる'],['You will be sleepy.','ねむく なるよ'],['I was surprised.','おどろいた'],['I hate carrots.','にんじんが きらい']]}},
  {id:'form',ico:'✏️',t:'動詞の 形',sub:'-s ・ 過去形 ・ will / can の あと',ks:['s3','past','modV','willBe'],n:20,g:'v',hint:'前の ことばが 後ろの 形を きめる。 will・can の あとは 原形',
   les:{jp:['動詞は だれが しても 同じ。 「た」を 足せば 過去','he・she の 今は -s、 過去は 形を かえる、 will の あとは 原形'],p:['🐝 he・she の 今 → <b>-s</b>','⏪ 手伝い役が いない 過去 → 動詞が <b>過去形</b>','🔗 will・can の あと → <b>原形</b>（be も）'],ex:[['She plays tennis.','テニスを する'],['We played tennis yesterday.','きのう した'],['He can swim.','およげる']]}},
 ].concat(window.SKJP?SKJP.CATS:[],window.SKCH?SKCH.CATS:[]).map(c=>Object.assign(c,{ks:c.ks.filter(k=>T[k])})).filter(c=>c.ks.length);
@@ -225,12 +277,12 @@ function open(id){if(typeof id==='string'&&CATS.some(c=>c.id===id))return intro(
 function menu(){const box=shell();G=null;$('kdn').textContent='';$('kdbar').style.width='0';
   const r=rec(),vcNew=!(R.cat.vc||{}).n&&CATS.some(c=>c.id==='vc'),ynNew=!(R.cat.yn||{}).n&&CATS.some(c=>c.id==='yn'),chNew=R.n&&!(R.cat.chunk||{}).n&&!(R.cat.short||{}).n&&CATS.some(c=>c.id==='chunk');
   const [ex,tx]=!R.n?ML('kd_first0'):chNew?ML('kd_menuCh'):ynNew?ML('kd_menuJp'):vcNew?ML('kd_menuVc'):r?ML('kd_menuRec',{t:r.t}):ML('kd_menu');
-  const row=c=>{const k=R.cat[c.id]||{};return `<button class="kdcat${c.id==='all'?' big':''}" data-c="${c.id}"><i>${c.ico}</i><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span>${c.nw&&!k.n?'<em class="kdnew">NEW</em>':r&&r.id===c.id?'<em class="kdrec">おすすめ</em>':k.best!=null?`<em class="kdbest">⭕${k.best}/${c.n}</em>`:''}</button>`};
+  const row=c=>{const k=R.cat[c.id]||{};return `<button class="kdcat${c.id==='all'?' big':''}" data-c="${c.id}"><i>${c.ico}</i><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span>${(c.nw&&!k.n)||(c.id==='yv'&&R.n&&!k.pos)?'<em class="kdnew">NEW</em>':r&&r.id===c.id?'<em class="kdrec">おすすめ</em>':k.best!=null?`<em class="kdbest">⭕${k.best}/${c.n}</em>`:''}</button>`};
   const grp=(g,h)=>{const L=CATS.filter(c=>c.g===g);return L.length?`<h4 class="kdgh">${h}</h4><div class="kdcats">${L.map(row).join('')}</div>`:''};
   box.innerHTML=`${minaBox(ex,tx)}<div class="kdcats">${CATS.filter(c=>c.id==='all').map(row).join('')}</div>${grp('v','🧠 動詞の しくみ')}${grp('jp','🇯🇵 日本語と ちがう ところ')}${grp('ch','🧱 かたまりと 縮め言葉')}`;
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{snd('step');intro(b.dataset.c)})}
 function intro(id){const c=catOf(id),box=$('kdbox')||shell();G=null;$('kdn').textContent='';
-  const first=!(R.cat[c.id]||{}).n,[ex,tx]=ML(c.id==='all'?(R.n?'kd_start':'kd_first'):'kd_c_'+c.id+(first?'1':''),{n:c.n});
+  const first=!(R.cat[c.id]||{}).n,[ex,tx]=ML(c.id==='all'?(R.n?'kd_start':'kd_first'):'kd_c_'+c.id+(first?'1':c.id==='yv'&&!(R.cat.yv||{}).pos?'Pos':''),{n:c.n});
   box.innerHTML=`<p class="kdct">${c.ico} ${esc(c.t)}</p>${minaBox(ex,tx)}
     ${c.les?lesHtml(c.les)
      :`<div class="kdhow"><p>🇯🇵 日本語を 見て、 正しい ほうを <b>すぐ</b> タップ</p><p>⏱ 3びょう いないなら <b>はやい！</b></p><p>❌ まちがえた 形は 少し あとで また 出るよ</p><p>🤔 わからない ときは 教えて ・ ✋ で いつでも おわれる</p></div>`}
@@ -284,7 +336,7 @@ function answer(k,bt){const g=G;if(!g||g.lock)return;g.lock=1;clearTimeout(g.ht)
 function finish(quit){const g=G;if(!g)return close();const n=g.i,ok=g.ok,c=g.c,N=g.n;G=null;hush();try{window.PRAC&&PRAC.closeTeach(1)}catch(e){}
   R.tot=(R.tot||0)+n;R.ok=(R.ok||0)+ok;if(!quit)R.full=(R.full||0)+1;const rate=n?ok/n:0;
   if(!quit&&c.id==='all'&&(!R.best||ok>R.best))R.best=ok;R.t=Date.now();
-  const cr=R.cat[c.id]=R.cat[c.id]||{};if(n){cr.n=(cr.n||0)+1;cr.t=Date.now();if(!quit&&(cr.best==null||ok>cr.best))cr.best=ok}save();
+  const cr=R.cat[c.id]=R.cat[c.id]||{};if(n){cr.n=(cr.n||0)+1;cr.t=Date.now();if(c.id==='yv')cr.pos=1;if(!quit&&(cr.best==null||ok>cr.best))cr.best=ok}save();
   try{RECENT.add('skdrill',{n,ok,fast:g.fast,c:c.id==='all'?'':c.t})}catch(e){}
   const weak=Object.keys(g.miss).sort((a,b)=>g.miss[b]-g.miss[a]).slice(0,3);
   const coin=Math.round(ok/5)+(n>=N&&rate>=.9?(N>=50?5:2):0);
@@ -369,6 +421,8 @@ Object.assign(MINA_LINES,{
  kd_c_be1:[['happy','be の 文 だけ 連発するよ。 be の 文は 自分で 前に 出て、 not も すぐ後ろ。 do は 来ない'],['think','hungry や playing みたいな 様子の ことばには be。 be が いれば do は いらないよ']],
  kd_c_be:[['smile','be の 文、 {n}問！ Are you〜? ・ isn\'t ・ -ing'],['happy','be が 前に 出るだけ。 シンプルに いこう']],
  kd_c_yv1:[['think','sick は 様子、 sleep は 動詞。 にてるけど be が いるか いらないか が かわるの。 very を つけて 言えたら 様子だよ'],['happy','様子か 動詞か の 見分け だけ 連発！ ここが わかると be の まちがいが へるよ']],
+ kd_c_yvPos:[['happy','様子？ 動詞？ に 🔄品詞ちがいを 足したよ。 「つかれた」は 日本語だと 動詞だけど 英語は I\'m tired.、 「ほしい」は 様子っぽいけど I want〜。 {n}問 いこう'],['think','日本語と 英語で ことばの 種類が ちがう ことが あるの。 I tired. も I\'m want. も よく ある まちがい。 very を つけて 言えるか、 で 見分けよう']],
+ x_kdPos:[['think','「つかれた」は 日本語だと 動詞なのに、 英語は I\'m tired. 逆に 「ほしい」は I want〜 で be なし。 🔍様子？動詞？ で 品詞ちがいの 練習が できるよ'],['happy','surprise は 「おどろかせる」、 おどろいた 自分は be surprised。 -ed の 気もちの ことばは ほぼ be が いるの。 🔍様子？動詞？ で ためしてみて']],
  kd_c_yv:[['smile','様子？ 動詞？ {n}問。 まよったら very を つけてみてね'],['think','be が いる？ いらない？ ぱっと 決めよう']],
  kd_c_form1:[['happy','動詞の 形 だけ 連発！ he の -s、 過去形、 will・can の あとの 原形'],['think','前の ことばが 後ろの 形を きめる。 それを 体で 覚えよう']],
  kd_c_form:[['smile','動詞の 形、 {n}問 いくよ'],['proud','-s？ 原形？ 過去形？ ぱっと えらんでね']],
@@ -408,10 +462,11 @@ Object.assign(MINA_LINES,{
 });
 try{const RL=MINA_SENSE._rules,go=()=>['🧩 型の 練習',()=>open()];
   RL.push(['x_kdTry',3,()=>!R.n&&window.SHIKUMI&&SHIKUMI.doneN()>0?{}:null,go]);
-  RL.push(['x_kdMw',3,()=>(R.miss.which||0)+(R.miss.willX||0)+(R.miss.willBe||0)>0?{}:null,go]);
+  RL.push(['x_kdMw',3,()=>(R.miss.which||0)+(R.miss.pos||0)+(R.miss.willX||0)+(R.miss.willBe||0)>0?{}:null,go]);
   RL.push(['x_kdWhy',3,()=>R.tot&&whyNew()?{}:null,()=>['☕ なんで？の はなし',()=>MCHAT.open('why',()=>MINA.open())]]);
   RL.push(['x_kdVc',3,()=>R.n&&!(R.cat&&R.cat.vc&&R.cat.vc.n)?{}:null,()=>['🚦 動詞チェック',()=>open('vc')]]);
   RL.push(['x_kdCh',3,()=>R.n&&!(R.cat&&((R.cat.chunk&&R.cat.chunk.n)||(R.cat.short&&R.cat.short.n)))?{}:null,()=>['🧱 決まった かたまり',()=>open('chunk')]]);
+  RL.push(['x_kdPos',3,()=>R.n&&!(R.cat&&R.cat.yv&&R.cat.yv.pos)?{}:null,()=>['🔍 様子？ 動詞？',()=>open('yv')]]);
   RL.push(['x_kdYn',3,()=>R.n&&!(R.cat&&R.cat.yn&&R.cat.yn.n)?{}:null,()=>['🙆 はい・いいえ',()=>open('yn')]]);
   RL.push(['x_kdAgain',2,()=>R.n&&R.t&&Date.now()-R.t>864e5?{ok:R.best||0}:null,go]);
 }catch(e){}
