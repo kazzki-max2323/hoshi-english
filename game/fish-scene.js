@@ -264,6 +264,11 @@ function mioDone(s,f){const m=mioRec();if(!m||!f)return 0;m.n++;m.dn++;m.c[f.id]
   let gave=0;if(!f.no&&Math.random()<(f.c==='s'?.35:.2)){const r=fr_();r.raw[f.id]=(r.raw[f.id]||0)+1;gave=1}
   try{save()}catch(e){}return gave}
 const IDLE={stand:1,wait:1,sit:1,sit2:1};
+/* 12/12 足場から はみ出さない: 足の 右はし（FOOT, 0.6倍の ドット）が 足場の 右はし ge を こえないよう 左へ よせる。
+   すわる ポーズは 釣り人と かさなるほど せまい 所（砂浜・河口 など）では すわらない（水の 上に 浮いて 見えた） */
+const FOOT={sit:43,sit2:40,sitstretch:35,bait:35,stretch:17},LEFT={sit:40,sit2:35,sitstretch:60,bait:34};
+function mioX(s,n){const P=s.P,m0=(P.mx!=null?P.mx:P.fx+.12)*W;if(P.ge==null)return m0;return Math.min(m0,P.ge*W-(FOOT[n]||16)-3)}
+const fits=(s,n)=>mioX(s,n)-(LEFT[n]||30)>=s.P.fx*W+8,sitOk=s=>fits(s,'sit')&&fits(s,'sit2');
 const ROD={stand:'slack',wait:'slack',sit:'slack',sit2:'slack',act:'taut',reel:'taut',fight:'fight',lift:'hook',lift2:'hook',happy:'fish'};
 const BIGM={yay:1,yay2:1,fist:1};
 /* 1回の つりの 流れ（q の じゅんに: [動き, 何回 くりかえす]） */
@@ -290,7 +295,7 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   const busy=s.st==='bite'||s.st==='fight'||s.st==='land'||s.st==='escape';
   const m0=(P.mx!=null?P.mx:P.fx+.12)*W,my0=P.fy*H+(P.my!=null?P.my:8);
   if(!MT.arr)MT.arr=t+rnd(60000,180000);if(!MT.stay)MT.stay=t+rnd(180000,480000);
-  if(!M.pose)M.pose=Math.random()<.35?'sit':'up';if(!M.st)M.st=t+rnd(60000,150000);
+  if(!M.pose)M.pose=Math.random()<.35&&sitOk(s)?'sit':'up';if(M.pose==='sit'&&!sitOk(s))M.pose='up';if(!M.st)M.st=t+rnd(60000,150000);
   /* 勝手に 来る（夜中は 来ない）・勝手に 帰る（夜中に なったら 帰る） */
   if(!M.vis){if(t>MT.arr&&!busy&&mioAuto()&&MJ.walk)mioCome(s,t);else return}
   else if((M.mode==='fish'&&IDLE[M.m]&&!busy&&t>MT.stay)||(M.mode!=='go'&&!mioOk()))mioLeave(s,t);
@@ -299,11 +304,11 @@ function drawMio(x,s,t,dt,WL){mioLoad();const M=s.mio,P=s.P;
   if(M.mode==='brk')return drawBrk(x,s,t,dt,WL,m0,my0);
   if(M.m==='stand'&&M.pose==='sit'&&MJ.sit&&!M.q){M.m='sit';M.t0=t}
   /* その場で のび（立って・すわって） */
-  if(IDLE[M.m]&&t>M.st&&!busy){const k=M.pose==='sit'?'sitstretch':'stretch';if(MJ[k]){M.q=[[k,2]];M.qi=-1;M.fish=null;mioStep(s,t)}else M.st=t+rnd(60000,150000)}
-  if(IDLE[M.m]&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){if(Math.random()<.3)M.pose=M.pose==='sit'?'up':'sit';mioSeq(s,t)}}
+  if(IDLE[M.m]&&t>M.st&&!busy){const k=M.pose==='sit'&&fits(s,'sitstretch')?'sitstretch':'stretch';if(MJ[k]){M.q=[[k,2]];M.qi=-1;M.fish=null;mioStep(s,t)}else M.st=t+rnd(60000,150000)}
+  if(IDLE[M.m]&&t>M.next){if(busy)M.next=t+rnd(8000,15000);else if(MJ.act&&MJ.happy){if(Math.random()<.3)M.pose=M.pose==='sit'||!sitOk(s)?'up':'sit';mioSeq(s,t)}}
   const J0=MJ[M.m];if(J0&&!IDLE[M.m]&&t-M.t0>J0.n*J0.ms*(M.rep||1))mioStep(s,t);
   const J=MJ[M.m]||MJ.stand;if(!J||!ok(J.im))return;
-  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=m0,my=my0,rod=ROD[M.m];
+  const fi=Math.floor((t-M.t0)/J.ms)%J.n,mx=mioX(s,M.m),my=my0,rod=ROD[M.m];
   if(BIGM[M.m])drawRest(x,s,t,WL,m0,my,M.bx);
   else if(!rod){/* 竿を 置いて いる あいだも 浮きは そのまま */const bx=M.bx||tx()-60;float(x,bx,WL-2+Math.sin(t/470+1.7)*2,s.night,t,true)}
   x.drawImage(J.im,fi*J.w,0,J.w,J.h,Math.round(mx-J.fx*MS),Math.round(my-J.fy*MS),Math.round(J.w*MS),Math.round(J.h*MS));
@@ -394,5 +399,5 @@ const headPos=()=>{if(!S||!VW||!CH)return null;const P=S.P,F=FR[2],ax=P.fx*W,oy=
 function fit(){if(!S)return;const cv=S.cv,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const r=cw/ch,vw=Math.round((H+OFF)*r);
   let w,h;ET=EB=0;if(vw<=W){w=Math.max(520,vw);h=Math.round(w/r);CT=0;const ex=Math.max(0,h-(H+OFF));ET=ex;EB=0;h=H+OFF+ex}else{w=W;h=Math.round(W/r);CT=Math.round(Math.min(30,(H+OFF-h)*.5))}
   VW=w;CH=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;S.x.imageSmoothingEnabled=false}}
-window.FSCENE={mioCome:()=>{if(S&&!S.mio.vis)mioCome(S,now())},mioLeave:()=>{if(S&&S.mio.vis)mioLeave(S,now())},mioHere:()=>!!(S&&S.mio.vis&&S.mio.mode!=='go'),env:envNow,envLabel:ENV_LABEL,mount,set,castTop,headPos,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S,mioGo:()=>{if(S)S.mio.next=0},mioRest:()=>{if(S)S.mio.bk=0}};
+window.FSCENE={mioCome:()=>{if(S&&!S.mio.vis)mioCome(S,now())},mioLeave:()=>{if(S&&S.mio.vis)mioLeave(S,now())},mioHere:()=>!!(S&&S.mio.vis&&S.mio.mode!=='go'),env:envNow,envLabel:ENV_LABEL,mount,set,castTop,headPos,fit,prog(p,tense){if(!S)return;S.p=p;S.tense=!!tense},on:()=>!!S,mioGo:()=>{if(S)S.mio.next=0},mioRest:()=>{if(S)S.mio.bk=0},mioPose:p=>{if(S){S.mio.vis=true;S.mio.mode='fish';S.mio.q=null;S.mio.pose=p;S.mio.m=p==='sit'?'sit':'stand';S.mio.t0=now()}}};
 })();
