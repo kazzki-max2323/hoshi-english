@@ -8,6 +8,7 @@
   日本語の声（jf_ / jm_ で始まる声）は pip install "misaki[ja]" で読みを作る
 
 audio/<レベル>.json には {英語: [開始秒, 長さ秒]} が入る。ffmpeg が必要。
+作ったら かならず python tools/split_audio.py audio <レベル> で 小さく 切りわける（アプリは audio/parts/ だけを 読む）。
 読みまちがえる言葉は tools/pron.py に書いておく（作り直したら audio/fix.* の分は python tools/make_fix.py audio で）。
 """
 import json, os, subprocess, sys

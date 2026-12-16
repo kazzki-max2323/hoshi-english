@@ -5,6 +5,8 @@
 
 声は もとの録音と同じ声を さがして使う（同じ声・同じ速さなら 長さが ぴったり同じになる）。
 もう fix.json にある言葉も 作り直す。
+
+できたら python tools/split_audio.py audio で 小さく 切りわける（アプリは audio/parts/ だけを 読む）。
 """
 import glob, json, os, subprocess, sys
 import numpy as np, soundfile as sf
