@@ -40,7 +40,7 @@ const allWords=lv=>LEVELS[lv].books.flatMap(b=>b.w);
    played through Web Audio so it also works inside app web views without speech synthesis */
 const AUD={};
 /* which sprite holds which line: every sprite's small .json index is read up front */
-const SPRITES=['trim','fix','basic','basic2','v_es','v_jh','v_hs','v_adv','v_cards','v_season','v_star','v_jh2a','v_jh2b','v_jh2c','v_jh2d','v_hs2a','v_hs2b','v_hs2c','v_hs2d','v_adv2a','v_adv2b','v_adv2c','v_adv2d','es','jh','hs','adv','suika','pop','season','star','folk','gram','jh2a','jh2b','jh2c','jh2d','hs2a','hs2b','hs2c','hs2d','adv2a','adv2b','adv2c','adv2d','cheer','cards','talk2es','talk2jh','talk2hs','talk2adv'],IDX={};
+const SPRITES=['trim','fix','basic','basic2','phrase','v_es','v_jh','v_hs','v_adv','v_cards','v_season','v_star','v_jh2a','v_jh2b','v_jh2c','v_jh2d','v_hs2a','v_hs2b','v_hs2c','v_hs2d','v_adv2a','v_adv2b','v_adv2c','v_adv2d','es','jh','hs','adv','suika','pop','season','star','folk','gram','jh2a','jh2b','jh2c','jh2d','hs2a','hs2b','hs2c','hs2d','adv2a','adv2b','adv2c','adv2d','cheer','cards','talk2es','talk2jh','talk2hs','talk2adv'],IDX={};
 let PARTS={};const partsP=fetch('audio/parts/index.json').then(r=>r.json()).then(m=>{PARTS=m}).catch(()=>{});
 const idxP=Promise.all(SPRITES.map(k=>fetch(`audio/${k}.json`).then(r=>r.json()).then(m=>{AUD[k]=AUD[k]||{};AUD[k].map=m;AUD[k].p=Promise.resolve();for(const t in m)if(!(t in IDX))IDX[t]=k}).catch(()=>{})).concat(partsP));let idxOk=false;idxP.then(()=>{idxOk=true});
 function loadAud(lv){if(AUD[lv]&&AUD[lv].p)return AUD[lv].p;const a=AUD[lv]=AUD[lv]||{};

@@ -80,15 +80,36 @@ function pickWords(n,bait,big){const C=window.CG;if(!C)return [];const attrs=BAI
     let c=null;if(big&&Math.random()<.35){const wk=P.filter(x=>C.weak(x.id));if(wk.length)c=pickL(wk)}
     c=c||pickL(P);if(used.has(c.id))continue;if(attrs&&C.star(c.id)>=4&&Math.random()<.7)continue;used.add(c.id);out.push(c.id)}
   r.wh.push(...out);if(r.wh.length>150)r.wh.splice(0,r.wh.length-150);return out}
-/* ---------- 問題（テンポ用。 ならべかえは 出さない） ---------- */
-function mkQ(id,rush){const C=CG,types=rush?['mean','rev']:['mean','mean','rev','rev','tf'];if(ST.sound&&!rush)types.push('listen');
-  const t=pickL(types),n=rush?2:3;
-  if(t==='rev'){const q=C.quiz(id,{type:'rev',n,noEasy:1});return {t,id,I:q.I,top:`<span class="fqja">${esc(q.I.ja)}</span>`,ch:q.ch,ans:q.ans,ms:rush?2800:4200}}
-  const q=C.quiz(id,{type:'mean',n:3,noEasy:1});if(rush){const wr=q.ch.filter((x,i)=>i!==q.ans);const ch=H.shuffle([q.ch[q.ans],wr[0]]);return {t:'mean',id,I:q.I,top:`<span class="fqen">${esc(q.I.en)}</span>`,ch,ans:ch.indexOf(q.ch[q.ans]),ms:2800}}
-  if(t==='tf'){const yes=Math.random()<.5,ja=yes?q.ch[q.ans]:q.ch.filter((x,i)=>i!==q.ans)[0];
-    return {t,id,I:q.I,top:`<span class="fqen">${esc(q.I.en)}</span><span class="fqeq">＝</span><span class="fqja">${esc(ja)}</span>`,ch:['⭕ あってる','❌ ちがう'],ans:yes?0:1,ms:3600}}
-  if(t==='listen')return {t,id,I:q.I,top:`<button class="fqplay" data-notap>🔊</button><span class="fqhint">聞こえた ことばの いみは？</span>`,ch:q.ch,ans:q.ans,ms:5200,say:1};
-  return {t:'mean',id,I:q.I,top:`<span class="fqen">${esc(q.I.en)}</span>`,ch:q.ch,ans:q.ans,ms:4200}}
+/* ---------- 問題（12/16 ユーザー希望: ぜんぶ「英語の 声＋英語の 文字 → 和訳を えらぶ」。 テンポ重視）
+   ふだんは 単語。 ときどき 🧩熟語（look for など・カードの 熟語/句動詞/イディオムの 本）と
+   💬ひとこと（No way! / Take care. など 2〜4語の 決まり文句、 game/fish-phrase.js）が まざる。
+   ラッシュは 単語だけ（2択・はやい） ---------- */
+const IDBK=/熟語|句動詞|イディオム|make \/ take/;
+let idCache=null;
+function idiomPool(){const C=CG,lv=lvFor(),i=LVS.indexOf(lv),ok=new Set(i<=1?['jh']:LVS.slice(Math.max(1,i-1),i+1)),rec=new Set(R().wh);
+  if(!idCache)idCache=C.W.filter(c=>c.ja&&/\s/.test(c.en)&&IDBK.test(c.bt||''));
+  const all=idCache.filter(c=>ok.has(c.lv));return {all,p:all.filter(c=>!rec.has(c.id))}}
+function phrasePool(){const lv=lvFor(),i=LVS.indexOf(lv),r=R(),rec=new Set(r.phw||[]);
+  const own=(FISH_PHRASES[lv]||[]).map(x=>({en:x[0],ja:x[1],lv:'phrase',k:'ph'}));
+  /* 1つ下の レベルも 少し まぜる（きほんの 言いかたは 何回 聞いても いい） */
+  const low=i>0?(FISH_PHRASES[LVS[i-1]]||[]).map(x=>({en:x[0],ja:x[1],lv:'phrase',k:'ph'})):[];
+  const all=own.concat(low.filter(()=>Math.random()<.35));return {all,p:all.filter(x=>!rec.has(x.en))}}
+/* まちがいの 選択肢は 同じ なかま（熟語なら 熟語・ひとことなら ひとこと）から */
+function choicesOf(ans,pool,n){const out=[ans],seen=new Set([ans]);const P=H.shuffle(pool.slice());
+  for(const x of P){if(out.length>=n)break;if(!x.ja||seen.has(x.ja))continue;seen.add(x.ja);out.push(x.ja)}return H.shuffle(out)}
+function kindNext(F){if(F.rushOn)return 'w';const lv=lvFor(),r=Math.random();
+  if(F.lastK&&F.lastK!=='w')return 'w';   /* 熟語・ひとことは つづけない */
+  const pi=lv==='es'?.08:.15,pp=.16;return r<pi?'id':r<pi+pp?'ph':'w'}
+function mkQ(id,rush,kind){const C=CG,n=rush?2:3;
+  if(kind==='id'){const {all,p}=idiomPool();if(p.length>=4){const wk=p.filter(c=>C.weak(c.id)),c=(wk.length&&Math.random()<.35)?pickL(wk):pickL(p);
+      const I=C.info?C.info(c.id):c,ja=I.ja||c.ja;const r=R();r.wh.push(c.id);if(r.wh.length>150)r.wh.splice(0,r.wh.length-150);
+      const ch=choicesOf(ja,all,n);return {t:'mean',k:'id',id:c.id,I:{...I,en:c.en,ja,lv:c.lv},top:`<span class="fqtag id">🧩 熟語</span><span class="fqen">${esc(c.en)}</span>`,ch,ans:ch.indexOf(ja),ms:4800}}}
+  if(kind==='ph'){const {all,p}=phrasePool();if(p.length>=4){const r=R(),miss=p.filter(x=>(r.phm||{})[x.en]),x=(miss.length&&Math.random()<.4)?pickL(miss):pickL(p);
+      r.phw=(r.phw||[]).concat(x.en);if(r.phw.length>60)r.phw.splice(0,r.phw.length-60);
+      const ch=choicesOf(x.ja,all,n);return {t:'mean',k:'ph',id:null,I:x,top:`<span class="fqtag ph">💬 ひとこと</span><span class="fqen">${esc(x.en)}</span>`,ch,ans:ch.indexOf(x.ja),ms:5000}}}
+  const q=C.quiz(id,{type:'mean',n:3,noEasy:1});
+  if(rush){const wr=q.ch.filter((x,i)=>i!==q.ans);const ch=H.shuffle([q.ch[q.ans],wr[0]]);return {t:'mean',k:'w',id,I:q.I,top:`<span class="fqen">${esc(q.I.en)}</span>`,ch,ans:ch.indexOf(q.ch[q.ans]),ms:2800}}
+  return {t:'mean',k:'w',id,I:q.I,top:`<span class="fqen">${esc(q.I.en)}</span>`,ch:q.ch,ans:q.ans,ms:4200}}
 
 /* ================================================================ 画面 */
 let back=null,tm=null,tq=null;
@@ -215,30 +236,32 @@ function fight(fish,bait,spot){const N=QN[fish.c],big=fish.c!=='s',words=pickWor
     q.querySelectorAll('.ftense b').forEach((b,i)=>b.classList.toggle('on',i<F.row));
     const sh=sea.querySelector('.fshshadow');if(sh)sh.style.setProperty('--p',(F.prog/N).toFixed(2));sea.classList.toggle('tense',F.row>=ESC[fish.c]-1);try{FSCENE.prog(F.prog/N,F.row>=ESC[fish.c]-1)}catch(e){}};
   const next=()=>{if(F.over||H.screen!=='fish')return;
-    const rush=(fish.c==='b'&&N-F.prog<=RUSH)||(fish.c==='x'&&N-F.prog<=RUSHX);let id=words[F.i%words.length];F.i++;
-    if(F.i>words.length){const more=pickWords(6,bait,big);if(more.length){words.push(...more);id=words[F.i-1]}}
-    let Q;try{Q=mkQ(id,rush)}catch(e){Q=null}if(!Q){F.prog++;upd();return F.prog>=N?win():next()}
+    const rush=(fish.c==='b'&&N-F.prog<=RUSH)||(fish.c==='x'&&N-F.prog<=RUSHX);F.rushOn=rush;const kind=kindNext(F);
+    let Q=null;if(kind!=='w'){try{Q=mkQ(null,rush,kind)}catch(e){Q=null}}
+    if(!Q||Q.k==='w'){let id=words[F.i%words.length];F.i++;
+      if(F.i>words.length){const more=pickWords(6,bait,big);if(more.length){words.push(...more);id=words[F.i-1]}}
+      try{Q=mkQ(id,rush,'w')}catch(e){Q=null}}
+    F.lastK=Q?Q.k:'w';if(Q&&Q.k!=='w')(F.kinds=F.kinds||[]).push(Q);if(!Q){F.prog++;upd();return F.prog>=N?win():next()}
     const box=$('fbox');if(!box)return;
     box.innerHTML=`${rush?'<p class="frush">⚡ ラッシュ！</p>':''}<div class="ftop">${Q.top}</div><span class="ftime"><i style="animation-duration:${Q.ms}ms"></i></span>
-      <div class="fopts ${Q.t==='tf'?'tf':''} ${Q.ch.length===2?'two':''}">${Q.ch.map((c,i)=>`<button class="fopt" data-i="${i}" data-notap>${esc(c)}</button>`).join('')}</div>`;
+      <div class="fopts ${Q.ch.length===2?'two':''} ${Q.k!=='w'?'long':''}">${Q.ch.map((c,i)=>`<button class="fopt" data-i="${i}" data-notap>${esc(c)}</button>`).join('')}</div>`;
     let done=false;if(window.__FTEST)window.__FTEST=Q;
     const play=()=>{try{H.say(Q.I.lv||'es',Q.I.en)}catch(e){}};
-    /* 英語は ぜんぶ 声で（英語が 出る 問題は 出たとき・日本語→英語は 答えたあとに 正解を） ユーザー希望 12/6 */
-    if(Q.t!=='rev')play();if(Q.say){const pb=box.querySelector('.fqplay');if(pb)pb.onclick=play}
+    /* 英語は ぜんぶ 声で（出たとき すぐ）。 英語の 文字を タップしても もう いちど */
+    play();{const en=box.querySelector('.ftop .fqen');if(en){en.setAttribute('data-notap','');en.onclick=play}}
     const ans=i=>{if(done||F.over)return;done=true;clearTimeout(tq);const ok=i===Q.ans;
-      try{CG.record(Q.id,ok)}catch(e){}const r=R();r.hist.push(ok?1:0);if(r.hist.length>30)r.hist.splice(0,r.hist.length-30);
+      if(Q.id){try{CG.record(Q.id,ok)}catch(e){}}const r=R();if(Q.k==='ph'){r.phm=r.phm||{};if(ok){if(r.phm[Q.I.en]&&--r.phm[Q.I.en]<=0)delete r.phm[Q.I.en]}else r.phm[Q.I.en]=(r.phm[Q.I.en]||0)+2}r.hist.push(ok?1:0);if(r.hist.length>30)r.hist.splice(0,r.hist.length-30);
       box.querySelectorAll('.fopt').forEach((b,j)=>{b.disabled=true;if(j===Q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
       if(ok){F.prog++;F.row=0;F.ok++;sf('correct');sea.classList.add('reel');try{FSCENE.set('reel')}catch(e){}setTimeout(()=>sea.classList.remove('reel'),250)}
       else{F.row++;F.ng++;F.miss.push(Q.I);sf('wrong');sea.classList.add('pull');try{FSCENE.set('pull')}catch(e){}setTimeout(()=>sea.classList.remove('pull'),400);
         if(Q.I){const o=fltPend.find(w=>w.I.en===Q.I.en);if(o)o.left=Math.max(o.left,4);else fltPend.push({I:Q.I,left:4+(Math.random()<.5?1:0)})}
         const an=document.createElement('p');an.className='fans';an.innerHTML=`<b class="en">${esc(Q.I.en)}</b> ＝ ${esc(Q.I.ja)}`;box.appendChild(an)}
-      if(Q.t==='rev')play();
       upd();
       if(F.prog>=N){setTimeout(win,ok?350:900);return}
       if(F.row>=ESC[fish.c]){setTimeout(lose,900);return}
-      setTimeout(next,ok?(Q.t==='rev'?750:280):1100)};
+      setTimeout(next,ok?280:1100)};
     box.querySelectorAll('.fopt').forEach(b=>b.onclick=()=>ans(+b.dataset.i));
-    tq=setTimeout(()=>{if(!done)ans(-1)},Q.ms+(Q.say?400:0))};
+    tq=setTimeout(()=>{if(!done)ans(-1)},Q.ms)};
   const win=()=>{if(F.over)return;F.over=true;stop();land(fish,spot,F)};
   const lose=()=>{if(F.over)return;F.over=true;stop();escape(F)};
   try{FBUDDY.cheer(sea)}catch(e){}
@@ -291,7 +314,12 @@ const fq=e=>{try{const L=FQUEST.hit(e);if(L.length)dj('q',L.length);return FQUES
 function escape(F){try{FSCENE.set('escape')}catch(e){}if(!TK())takeStock(F.spot,.05);const I=F.miss[F.miss.length-1];try{FTAIKAI.add(null,0)}catch(e){}dj('esc',{spot:F.spot});const qn=fq({ok:F.ok,spot:F.spot,bait:F.bait});
   let bh='';try{bh=FBUDDY.esc()}catch(e){}
   after(qn+bh+`<p class="fshres">にげられた… 💨</p><p class="note">${shCls(F.fish.c)}${F.fish.c==='x'?'… また あした いどもう':F.fish.r>=4?'（光ってた！）':''}だった。 なくしたのは えさ 1つだけ</p>
-    ${minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
+    ${kindMina(F,'fs_miss')||minaBox('fs_miss',{w:I?I.en:'',j:I?I.ja:''})}`)}
+/* 🧩熟語・💬ひとこと が はじめて 出た ときは ミナ先生が ひとこと。 ふだんも ときどき さっきの ひとことに ふれる */
+function kindMina(F,key){const L=F&&F.kinds;if(!L||!L.length)return '';const r=R();r.kseen=r.kseen||{};
+  for(const k of ['id','ph']){const Q=L.find(q=>q.k===k);if(Q&&!r.kseen[k]){r.kseen[k]=1;sv();return minaBox(k==='id'?'fs_idiomFirst':'fs_phraseFirst',{w:Q.I.en,j:Q.I.ja})}}
+  if(key==='fs_got'&&Math.random()<.3){const Q=L.filter(q=>q.k==='ph').pop();if(Q)return minaBox('fs_gotPhrase',{w:Q.I.en,j:Q.I.ja})}
+  return ''}
 const sizeOf=x=>{const [a,b]=x.z,u=Math.random();return Math.round(a+(b-a)*Math.pow(u,1.7))};
 const art=en=>en==='seaweed'?'some':/^[aeiou]/.test(en)?'an':'a';
 function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();if(!TK())takeStock(spot,.12);r.n=(r.n||0)+1;const first=!r.got[x.id];r.got[x.id]=1;r.cnt[x.id]=(r.cnt[x.id]||0)+1;
@@ -315,7 +343,7 @@ function land(x,spot,F){try{FSCENE.set('land',{x})}catch(e){}const r=R();if(!TK(
     ${x.no?`<p class="note">${esc(x.no)}</p>`:`<p class="note">🪣 バケツへ（🔥焼くと 🍙+${x.hp}・🏪 売ると 🪙${x.p}）</p>`}
     ${F&&F.ok?`<p class="note fshw">ことば ${F.ok}問 正解${F.ng?`・まちがい ${F.ng}`:''}</p>`:''}
     ${(()=>{try{return FBUDDY.land(x,cm)}catch(e){return ''}})()}${qn}${unlock?`<p class="note fshopen">${unlock.ico} <b>${esc(unlock.ja)}</b>で 釣れるように なった！</p>`:''}
-    ${useMw?minaBox('fs_gotFloat',{w:mw.en,j:mw.ja,f:x.en}):minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''})}`)}
+    ${(['fs_got','fs_big'].includes(key)&&!unlock&&kindMina(F,key))||(useMw?minaBox('fs_gotFloat',{w:mw.en,j:mw.ja,f:x.en}):minaBox(unlock?'fs_'+unlock.id+'Open':key,{w:x.en,j:x.ja,s:say,m:x.m||''}))}`)}
 
 /* 浜辺の 左の 岩場に タップできる 🎣（絵の 岩は 背景。 位置は 浜辺の わくに あわせる） */
 function spot(){let b=$('fshSpot');const w=$('window');if(!w)return;
@@ -349,6 +377,9 @@ Object.assign(MINA_LINES,{
  fs_rare:[['wow','{w}…！ めったに 見られない 生きものだよ！ 図鑑に しっかり のったね'],['happy','まぼろしの {w}！ 「I can\'t believe it!」＝ しんじられない！']],
  fs_floatFirst:[['point','さっき まちがえた ことばが 頭の 上に ふわふわ うかんでるよ。 {w}＝{j}、 まつ あいだに ちらっと 見てね'],['smile','あ、 頭の 上を 見て！ {w}＝{j}。 まちがえた ことばは まつ あいだに ああやって うかぶの']],
  fs_gotFloat:[['smile','つれたね！ さっき まちがえた {w}、 「{j}」 だったよね。 つぎに 糸を たらしたら 頭の 上に うかぶから 見てね'],['happy','{f}、 ゲット！ まちがえた {w}＝{j} は、 つぎ まつ あいだに ふわふわ うかぶよ'],['think','さっき まちがえた ことば、 1つ 言える？ {w}＝{j}。 つぎ 出たら きっと とれるよ']],
+ fs_idiomFirst:[['point','さっきの 🧩「{w}」は 熟語。 ことばが 2つ 3つ くっついて 「{j}」 って いみに なるの。 ばらばらに 訳すより かたまりで 覚えると 早いよ'],['smile','熟語も まざるように したよ。 「{w}」＝{j}。 声ごと かたまりで 耳に 入れてね']],
+ fs_phraseFirst:[['happy','💬「{w}」＝{j}。 ふだん そのまま 使える ひとことも ときどき 出るよ。 聞こえたら 口で まねしてみて'],['point','ひとことは 文法より 音の かたまりで 覚えるのが いちばん。 「{w}」＝{j}、 言ってみよう']],
+ fs_gotPhrase:[['smile','さっきの 「{w}」、 {j} だったね。 つぎ 使える 場面が あったら 言ってみて'],['happy','「{w}」＝{j}。 こういう ひとことが 言えると 会話が ぐっと 楽しく なるよ']],
  fs_miss:[['smile','おしい！ {w} は 「{j}」。 つぎは きっと つれるよ'],['think','にげられちゃった。 でも {w}＝{j} は 覚えたよね。 それが いちばんの 大物だよ']],
  fs_puffer:[['worry','ふぐ（pufferfish）は どくが あるから 食べちゃ だめ！ puff は 「ぷっと ふくらむ」 って いみだよ']],
  fs_boot:[['think','old boot… 長ぐつ だね。 ハズレ だけど、 浜辺が きれいに なったね']],
