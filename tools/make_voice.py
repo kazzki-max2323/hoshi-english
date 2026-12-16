@@ -7,6 +7,8 @@
 11/20 ユーザー「音声が変」（カード Vietnam が「エ・ヴィエトナム」に 聞こえた）。 全部の 単語を 音声認識で しらべて、
 af_heart で 聞きとれず af_bella なら 聞きとれる 単語を pron.VOICE に 入れた。
 もう v_ に ある 単語も 作り直す。
+
+できたら python tools/split_audio.py audio で 小さく 切りわける（アプリは audio/parts/ だけを 読む）。
 """
 import glob, json, os, subprocess, sys
 import numpy as np, soundfile as sf

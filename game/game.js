@@ -34,27 +34,44 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 const allWords=lv=>LEVELS[lv].books.flatMap(b=>b.w);
 
 /* ---------- voice ----------
-   every word and line is pre-recorded into one mp3 per level (audio/<lv>.mp3 + .json offsets),
+   every word and line is pre-recorded (tools/make_audio.py). audio/<lv>.json = {line:[start,len]} and the sound itself is cut into
+   ~20s pieces in audio/parts/ (tools/split_audio.py, index.json = {lv:[[start,file],...]}). Only the piece that holds the line is
+   fetched and decoded, so the first word plays fast (before: a whole 2〜3MB mp3 had to arrive and be decoded first).
    played through Web Audio so it also works inside app web views without speech synthesis */
 const AUD={};
 /* which sprite holds which line: every sprite's small .json index is read up front */
 const SPRITES=['trim','fix','basic','basic2','v_es','v_jh','v_hs','v_adv','v_cards','v_season','v_star','v_jh2a','v_jh2b','v_jh2c','v_jh2d','v_hs2a','v_hs2b','v_hs2c','v_hs2d','v_adv2a','v_adv2b','v_adv2c','v_adv2d','es','jh','hs','adv','suika','pop','season','star','folk','gram','jh2a','jh2b','jh2c','jh2d','hs2a','hs2b','hs2c','hs2d','adv2a','adv2b','adv2c','adv2d','cheer','cards','talk2es','talk2jh','talk2hs','talk2adv'],IDX={};
-const idxP=Promise.all(SPRITES.map(k=>fetch(`audio/${k}.json`).then(r=>r.json()).then(m=>{for(const t in m)if(!(t in IDX))IDX[t]=k}).catch(()=>{})));let idxOk=false;idxP.then(()=>{idxOk=true});
-function loadAud(lv){if(AUD[lv])return AUD[lv].p;const a=AUD[lv]={};
-  a.p=Promise.all([fetch(`audio/${lv}.json`).then(r=>r.json()),fetch(`audio/${lv}.mp3`).then(r=>r.arrayBuffer())])
-    .then(([m,ab])=>{a.map=m;return new Promise((res,rej)=>A().decodeAudioData(ab,res,rej))}).then(b=>{a.buf=b}).catch(e=>{a.err=e});return a.p}
-let voiceOut=null,clip=null;
+let PARTS={};const partsP=fetch('audio/parts/index.json').then(r=>r.json()).then(m=>{PARTS=m}).catch(()=>{});
+const idxP=Promise.all(SPRITES.map(k=>fetch(`audio/${k}.json`).then(r=>r.json()).then(m=>{AUD[k]=AUD[k]||{};AUD[k].map=m;AUD[k].p=Promise.resolve();for(const t in m)if(!(t in IDX))IDX[t]=k}).catch(()=>{})).concat(partsP));let idxOk=false;idxP.then(()=>{idxOk=true});
+function loadAud(lv){if(AUD[lv]&&AUD[lv].p)return AUD[lv].p;const a=AUD[lv]=AUD[lv]||{};
+  a.p=fetch(`audio/${lv}.json`).then(r=>r.json()).then(m=>{a.map=m}).catch(e=>{a.err=e});return a.p}
+/* pieces: the mp3 bytes stay (small), decoded sound is kept for the last few pieces only (decoded audio is big) */
+const PCS={},RAW={},PLRU=[];
+function piece(fn){if(PCS[fn])return PCS[fn];
+  const raw=RAW[fn]||(RAW[fn]=fetch('audio/parts/'+fn).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}));raw.catch(()=>{delete RAW[fn]});
+  const p=PCS[fn]=raw.then(ab=>new Promise((res,rej)=>A().decodeAudioData(ab.slice(0),res,rej)));
+  p.catch(()=>{delete PCS[fn]});const i=PLRU.indexOf(fn);if(i>=0)PLRU.splice(i,1);PLRU.push(fn);while(PLRU.length>12)delete PCS[PLRU.shift()];return p}
+function pieceOf(lv,st){const L=PARTS[lv];if(!L||!L.length)return null;let i=0;for(let j=1;j<L.length;j++){if(L[j][0]<=st)i=j;else break}return L[i]}
+/* get ready to say these lines soon (e.g. the next cards) */
+function preSay(lv,ts){idxP.then(()=>{(ts||[]).forEach(t=>{const k=(AUD[lv]&&AUD[lv].map&&AUD[lv].map[t])?lv:IDX[t],seg=k&&AUD[k]&&AUD[k].map&&AUD[k].map[t],pc=seg&&pieceOf(k,seg[0]);if(pc)piece(pc[1]).catch(()=>{})})})}
+let voiceOut=null,clip=null,sayN=0;
 function stopClip(){if(clip){try{clip.onended=null;clip.stop()}catch(e){}clip=null}window.speechSynthesis&&speechSynthesis.cancel()}
 function say(lv,t,done){let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};
   if(!ST.sound){setTimeout(end,1500);return}
-  if(!idxOk){idxP.then(()=>say(lv,t,done));return}
+  const my=++sayN;
+  if(!idxOk){idxP.then(()=>{if(my===sayN)say(lv,t,done);else end()});return}
   if(!(AUD[lv]&&AUD[lv].map&&AUD[lv].map[t])&&IDX[t])lv=IDX[t];
   const a=AUD[lv];
-  if(!a||(!a.buf&&!a.err)){loadAud(lv).then(()=>say(lv,t,done));return}
-  const seg=a.buf&&a.map[t];if(!seg){speak(t,{done:end});return}
-  try{A();if(ac.state==='suspended')ac.resume();if(!voiceOut){voiceOut=ac.createGain();voiceOut.connect(master)}voiceOut.gain.value=1.5*ST.vol.voice;
-    stopClip();duck(true);const s=ac.createBufferSource();s.buffer=a.buf;s.playbackRate.value=ST.slow?.8:1;s.connect(voiceOut);s.onended=()=>{if(clip===s)clip=null;duck(false);end()};s.start(0,seg[0],seg[1]);clip=s}catch(e){speak(t,{done:end})}}
-document.addEventListener('pointerdown',()=>{try{A()}catch(e){}loadAud('es')},{once:true});
+  if(!a||(!a.map&&!a.err)){loadAud(lv).then(()=>{if(my===sayN)say(lv,t,done);else end()});return}
+  const seg=a.map&&a.map[t],pc=seg&&pieceOf(lv,seg[0]);if(!pc){speak(t,{done:end});return}
+  /* the sound arrives late (slow net): after 2.5s the device voice says it instead, so nobody waits */
+  let gone=false;const slow=setTimeout(()=>{if(my===sayN&&!gone){gone=true;speak(t,{done:end})}},2500);
+  piece(pc[1]).then(buf=>{clearTimeout(slow);if(gone)return;gone=true;if(my!==sayN||!ST.sound){end();return}
+    A();if(ac.state==='suspended')ac.resume();if(!voiceOut){voiceOut=ac.createGain();voiceOut.connect(master)}voiceOut.gain.value=1.5*ST.vol.voice;
+    stopClip();duck(true);const s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=ST.slow?.8:1;s.connect(voiceOut);s.onended=()=>{if(clip===s)clip=null;duck(false);end()};
+    const off=Math.max(0,seg[0]-pc[0]-.04);s.start(0,off,Math.min(buf.duration-off,seg[1]+.08));clip=s})
+   .catch(()=>{clearTimeout(slow);if(gone)return;gone=true;if(my===sayN)speak(t,{done:end});else end()})}
+document.addEventListener('pointerdown',()=>{try{A()}catch(e){}},{once:true});
 /* music steps back while someone speaks */
 function duck(on){try{if(musOut)musOut.gain.setTargetAtTime(ST.vol.mus*(on?.3:1),ac.currentTime,on?.08:.4)}catch(e){}}
 let voice=null;
@@ -166,7 +183,7 @@ function cards(lv,bi,onlyLeft=false){
     const ab=window.ABBR&&ABBR.html(w[0]);$('fb').innerHTML=`<span class="cj">${esc(w[1])}</span>${ab?`<span class="cab">${ab}</span>`:''}<span class="cw2">${esc(w[0])}</span>`;
     $('cn').textContent=`${i+1} / ${B.w.length}`;$('ln').textContent=left().length;$('ck').classList.toggle('on',lr);ST.bookPos[key]=i;save();emit('cardShow',lv,bi,w)}
   /* read the card aloud as it appears (after its sound file loads, and only if it is still the card on screen) */
-  function autoSay(){if(!ST.autoSay)return;const t=B.w[i][0];idxP.then(()=>loadAud(IDX[t]||lv)).then(()=>{if(screen==='cards'&&B.w[i]&&B.w[i][0]===t&&fc.isConnected)say(lv,t)})}
+  function autoSay(){if(!ST.autoSay)return;const t=B.w[i][0];idxP.then(()=>loadAud(IDX[t]||lv)).then(()=>{if(screen==='cards'&&B.w[i]&&B.w[i][0]===t&&fc.isConnected)say(lv,t)});preSay(lv,[1,2,-1].map(d=>B.w[i+d]&&B.w[i+d][0]).filter(Boolean))}
   /* the next card in direction d (skipping learned ones in のこりだけ); -1 when there is none */
   const nextIdx=d=>{let n=i+d;while(n>=0&&n<B.w.length&&onlyLeft&&isLearned(lv,bi,B.w[n]))n+=d;return n};
   /* now and then a card gives a coin as it turns (about 1 in 12 cards, up to 30 coins a day) */
@@ -665,7 +682,7 @@ function playTrack(id){if(inShop()&&songOk(id)){ST.shopSong=id;save()}
   if(!ST.sound){toast('🔇 音を オンにすると きこえるよ');return}try{startMusic(id,inShop()?36000:3600);musWhere=inShop()?'shop':screen}catch(e){}toast(`🎵 ${TRACKS[id].name}`,1800)}
 
 /* what the treasure map (game/adventure.js) needs from here */
-window.HE={radioQuiet,okSpot,afterTalk,talkBusy,goods,stopMusic:()=>stopMusic(true),books,gramFrom:(lv,back)=>gramList(lv,back||null),book:(lv,bi,onlyLeft)=>cards(lv,bi,onlyLeft),shop,gramList,isLearned,getBook,get playing(){return MUS.on?MUS.id:null},get bgmOn(){return MUS.on&&/^bgm:/.test(musWhere||'')?MUS.id:null},placeBgm:(name,o)=>{placeBgm[name]=o},musAt,shopSong,get shopSongId(){return songOk(ST.shopSong)?ST.shopSong:null},on:(n,f)=>{(hooks[n]=hooks[n]||[]).push(f)},rest:ms=>{nextAt=Math.max(nextAt,performance.now()+ms)},LV_ORDER,allWords,gramNote,gramQuiz,gramTry,gramShop:lv=>shop('gram',lv),onSale,timeBadge,panel,show,home,say,loadAud,addCoins,toast,coinBurst,flyCoin,head,esc,shuffle,allWords,playTrack,radioWake,cheerSoon:()=>{cheerAt=CHEER_EVERY},bgSoon:()=>{bgAt=bgNext},meteorSoon:g=>{metAt=0;if(g)spawnMeteor(true)},folkSoon:()=>{folkNext=0},get screen(){return screen},get stage(){return {nextIn:Math.round(nextAt-performance.now()),talking,question:!!(cur&&!cur.done),cheer:cheerOn,folk:!!folkNow}}};
+window.HE={radioQuiet,okSpot,afterTalk,talkBusy,goods,stopMusic:()=>stopMusic(true),books,gramFrom:(lv,back)=>gramList(lv,back||null),book:(lv,bi,onlyLeft)=>cards(lv,bi,onlyLeft),shop,gramList,isLearned,getBook,get playing(){return MUS.on?MUS.id:null},get bgmOn(){return MUS.on&&/^bgm:/.test(musWhere||'')?MUS.id:null},placeBgm:(name,o)=>{placeBgm[name]=o},musAt,shopSong,get shopSongId(){return songOk(ST.shopSong)?ST.shopSong:null},on:(n,f)=>{(hooks[n]=hooks[n]||[]).push(f)},rest:ms=>{nextAt=Math.max(nextAt,performance.now()+ms)},LV_ORDER,allWords,gramNote,gramQuiz,gramTry,gramShop:lv=>shop('gram',lv),onSale,timeBadge,panel,show,home,say,preSay,loadAud,addCoins,toast,coinBurst,flyCoin,head,esc,shuffle,allWords,playTrack,radioWake,cheerSoon:()=>{cheerAt=CHEER_EVERY},bgSoon:()=>{bgAt=bgNext},meteorSoon:g=>{metAt=0;if(g)spawnMeteor(true)},folkSoon:()=>{folkNext=0},get screen(){return screen},get stage(){return {nextIn:Math.round(nextAt-performance.now()),talking,question:!!(cur&&!cur.done),cheer:cheerOn,folk:!!folkNow}}};
 save();head();setTimeout(()=>{placeRadios();save();drawRadios()},300);home();SC.update(ST.coins);
 addEventListener('resize',()=>{if(cur)fitBubbles()});
 })();

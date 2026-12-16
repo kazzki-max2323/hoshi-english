@@ -5,6 +5,8 @@
   （kokoro.onnx と voices.bin は make_audio.py と同じ。 声は 単語カードと 同じ af_heart）
 
 11/18 park が「パーツ」に 聞こえた: k の あとの 息（4kHz より 高い 音）が 110ms も のびていた → 30ms に みじかく する
+
+できたら python tools/split_audio.py audio で 小さく 切りわける（アプリは audio/parts/ だけを 読む）。
 """
 import glob, json, os, subprocess, sys
 import numpy as np, soundfile as sf
