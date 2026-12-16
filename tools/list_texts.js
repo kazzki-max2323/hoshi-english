@@ -1,9 +1,9 @@
 // 「読み上げる英語」の一覧を、音声ファイルごとに書き出す（make_audio.py が使う）
 // node tools/list_texts.js <出力フォルダ>
 //   es / jh / hs / adv … レベルの単語とセリフ   basic … あとから足した きほんの 単語   basic2 … 12/12 に足した 単語   pop … キャラクター・流行りの英文
-//   season … 季節の単語帳とセリフ   gram … 文法ノートの例文   star … 星空ラジオ   folk … 浜辺の住人   cheer … おうえんメッセージ   cards … カード図鑑   (suika は手で作った一覧)
+//   season … 季節の単語帳とセリフ   gram … 文法ノートの例文   star … 星空ラジオ   folk … 浜辺の住人   cheer … おうえんメッセージ   phrase … 釣りの 💬ひとこと   cards … カード図鑑   (suika は手で作った一覧)
 const fs=require('fs'),path=require('path');
-global.LEVELS={};
+global.LEVELS={};global.window=global;
 const load=f=>eval(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(/^const (SEASON_BOOKS|FOLK|CHEER|CARDS_DATA)=/m,'global.$1='));
 ['es','jh','jh-more','hs','hs-more','adv','adv-more'].forEach(f=>load(`game/levels/${f}.js`));['pop','season','folk','cheer','talk'].forEach(f=>load(`game/extras/${f}.js`));
 load('game/cards-data.js');
@@ -26,4 +26,7 @@ for(const c of CHEER)if(c[0])add('cheer',c[0],'bm_george');   // おうえんメ
 // gram … 文法ノートの例文
 eval(fs.readFileSync(path.join(__dirname,'../game/grammar/es.js'),'utf8').replace('const GRAMMAR','global.GRAMMAR'));['jh','hs'].forEach(f=>load(`game/grammar/${f}.js`));
 for(const G of Object.values(GRAMMAR))for(const n of G.notes)n.ex.forEach(e=>add('gram',e[0],'am_michael'));
+// phrase … 釣りの ファイトに まざる 💬ひとこと（game/fish-phrase.js）
+eval(fs.readFileSync(path.join(__dirname,'../game/fish-phrase.js'),'utf8').replace('const FISH_PHRASES','global.FISH_PHRASES'));
+for(const L of Object.values(FISH_PHRASES))L.forEach(p=>add('phrase',p[0],'af_heart'));
 for(const [k,m] of Object.entries(lists)){fs.writeFileSync(path.join(out,k+'.texts.json'),JSON.stringify([...m]));console.log(k,m.size)}
