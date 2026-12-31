@@ -3,191 +3,86 @@
   "whiteskirt_bob": {
    "name": "白タンクと 白スカート・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A white top and a white skirt. Simple is best!",
    "ja": "白い トップスと 白い スカート。 シンプルが いちばん！",
    "w": "skirt",
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "tankdenim_longwave": {
    "name": "白タンクと デニム・ゆるふわロング",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "pix": "tank",
    "rot": false,
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "whiteskirt_longwave": {
    "name": "白タンクと 白スカート・ゆるふわロング",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A white top and a white skirt. Simple is best!",
    "ja": "白い トップスと 白い スカート。 シンプルが いちばん！",
    "w": "skirt",
    "rot": false,
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "denimjumper_bobband": {
    "name": "デニムの ジャンパースカート・ボブ＋黄色バンダナ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A denim jumper skirt and a yellow bandana. Ready to work!",
    "ja": "デニムの ジャンパースカートと 黄色い バンダナ。 はたらく じゅんび ばっちり！",
    "w": "bandana",
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "pajama_bob": {
    "name": "水色の パジャマ・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "doze",
-    "shy",
-    "stretch"
+    "stand"
    ],
    "night": true,
    "en": "My pajamas! Good night soon…",
    "ja": "パジャマだよ。 もうすぐ おやすみ…",
    "w": "pajamas",
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "flowerdress_bob": {
    "name": "花柄の ワンピース・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A flower dress today. Do you like it?",
    "ja": "きょうは 花柄の ワンピース。 にあう？",
    "w": "dress",
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "apron_bob": {
    "name": "チェックの エプロン・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A checked apron today. Ready to work!",
    "ja": "きょうは チェックの エプロン。 おしごと モード！",
    "w": "apron",
    "rate": 0.4,
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "seatee_bob": {
    "name": "Tシャツと パレオ・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "Summer beach style! A T-shirt and a sarong.",
    "ja": "夏の 浜辺スタイル！ Tシャツと パレオだよ。",
@@ -198,53 +93,24 @@
     8,
     9
    ],
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "flowerapron_pony": {
    "name": "花の ししゅうの エプロン・ポニーテール",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A flower apron and a ponytail. Do you like it?",
    "ja": "花の ししゅうの エプロンと ポニーテール。 にあう？",
    "w": "ponytail",
-   "by": "claude"
+   "by": "claude",
+   "still": true
   },
   "santacoat_bob": {
    "name": "長そでの サンタ服・ボブ",
    "motions": [
-    "stand",
-    "blink",
-    "wave",
-    "walk",
-    "cheer",
-    "sweep",
-    "doze",
-    "shy",
-    "oops",
-    "crouch",
-    "stretch",
-    "spin",
-    "proud",
-    "hat",
-    "heart",
-    "jump",
-    "skip"
+    "stand"
    ],
    "en": "A Santa dress with long sleeves. Merry Christmas, boss!",
    "ja": "長そでの サンタの ワンピース。 メリークリスマス、 店長！",
@@ -254,7 +120,8 @@
    ],
    "xmas": true,
    "calm": true,
-   "by": "claude"
+   "by": "claude",
+   "still": true
   }
  },
  "base": "whiteskirt_bob"

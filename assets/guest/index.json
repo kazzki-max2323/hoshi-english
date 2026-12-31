@@ -3,142 +3,154 @@
   "gen": {
    "name": "りょうしの ゲンさん",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "anna": {
    "name": "旅行中の アンナ",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "ken": {
    "name": "学生の ケン",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "haru": {
    "name": "あみものの ハルさん",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "joe": {
    "name": "サーファーの ジョー",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "luna": {
    "name": "画家の ルナ",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "taku": {
    "name": "カード集めの タク",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "mei": {
    "name": "パン屋の メイ",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "paul": {
    "name": "郵便屋さんの ポール",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "sara": {
    "name": "看護師の サラ",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "dai": {
    "name": "大工の ダイさん",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "lily": {
    "name": "花屋の リリー",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "tom": {
    "name": "写真家の トム",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
   },
   "yuki": {
    "name": "大学生の ユキ",
    "motions": [
-    "stand",
-    "blink",
-    "walk",
-    "happy",
-    "act"
-   ]
+    "stand"
+   ],
+   "by": "claude"
+  },
+  "p1": {
+   "name": "青い Tシャツの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "m",
+   "by": "claude"
+  },
+  "p2": {
+   "name": "ピンクの ワンピースの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "f",
+   "by": "claude"
+  },
+  "p3": {
+   "name": "めがねの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "m",
+   "by": "claude"
+  },
+  "p4": {
+   "name": "みどりの ベレーぼうの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "f",
+   "by": "claude"
+  },
+  "p5": {
+   "name": "こんいろの シャツの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "m",
+   "by": "claude"
+  },
+  "p6": {
+   "name": "きいろい スカートの お客さん",
+   "motions": [
+    "stand"
+   ],
+   "pool": 1,
+   "s": "f",
+   "by": "claude"
   }
  }
 }
