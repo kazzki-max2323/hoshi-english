@@ -87,7 +87,7 @@ Object.assign(MINA_LINES,{
   ['happy','ミオさん、 にぎりこぶしで ぴょんぴょん よろこんでた！ 「Yes!」って 小さく ガッツポーズ するのは fist pump。 「She did a little fist pump.」だよ'],
   ['wink','ミオさん、 ほっぺに 手を あてて てれてた？ 顔が 赤く なるのは blush。 「She blushed.」で 「顔を 赤らめた」。 てれやさんは shy だよ'],
   ['think','手を ふって 「さようなら」は wave goodbye。 「She waved goodbye.」って、 goodbye を うしろに つけるだけ。 かんたんでしょ？']]});
-if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioMove',.8,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.ready?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioMove',.8,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.ready&&!MIOGIF.still?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
 })();
 /* 12/1 チェックの エプロン（よく 出る 見た目） の ミナ先生の ひとこと */
 if(window.MINA_LINES)Object.assign(MINA_LINES,{
@@ -129,7 +129,6 @@ if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioSanta',1.2
 /* 12/31 ミオの 絵と 動きを ぜんぶ 描きなおした（Claude が 描いた 絵）。 ミナ先生の ひとこと */
 if(window.MINA_LINES)Object.assign(MINA_LINES,{
  x_mioNew:[['wow','ミオさん、 なんだか ふんいきが 変わった？ 「You look different today!」で 「きょう なんだか ちがうね！」。 ほめる ときに よく 使うよ'],
-  ['smile','ミオさん、 お店で くるっと 回ったり、 えっへんって こしに 手を あてたり、 いろんな 動きを するように なったね。 「She moves in many ways.」'],
-  ['happy','ミオさん、 しゃがんで 下の たなを なおしたり、 のびを したり。 のびは stretch、 しゃがむは crouch down。 見つけたら 英語で 言って みてね'],
-  ['wink','ミオさんが 手で ハートを 作ってたら、 「She made a heart with her hands.」。 make a heart で 「ハートを 作る」だよ']]});
+  ['smile','ミオさんの 服、 日に よって かわるんだよ。 「What are you wearing today?」で 「きょうは 何を 着てるの？」'],
+  ['happy','ミオさんに 「Your new look is cute!」って 言って みたら？ look は 「見た目」の 意味にも なるんだ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioNew',1.3,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!(window.MIOGIF&&MIOGIF.ready))return null;const d=new Date();return d<new Date(2027,1,1)?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
