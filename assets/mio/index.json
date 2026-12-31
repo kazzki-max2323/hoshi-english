@@ -11,11 +11,19 @@
     "sweep",
     "doze",
     "shy",
-    "oops"
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A white top and a white skirt. Simple is best!",
    "ja": "白い トップスと 白い スカート。 シンプルが いちばん！",
-   "w": "skirt"
+   "w": "skirt",
+   "by": "claude"
   },
   "tankdenim_longwave": {
    "name": "白タンクと デニム・ゆるふわロング",
@@ -23,10 +31,23 @@
     "stand",
     "blink",
     "wave",
-    "walk"
+    "walk",
+    "cheer",
+    "sweep",
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "pix": "tank",
-   "rot": false
+   "rot": false,
+   "by": "claude"
   },
   "whiteskirt_longwave": {
    "name": "白タンクと 白スカート・ゆるふわロング",
@@ -34,12 +55,25 @@
     "stand",
     "blink",
     "wave",
-    "walk"
+    "walk",
+    "cheer",
+    "sweep",
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A white top and a white skirt. Simple is best!",
    "ja": "白い トップスと 白い スカート。 シンプルが いちばん！",
    "w": "skirt",
-   "rot": false
+   "rot": false,
+   "by": "claude"
   },
   "denimjumper_bobband": {
    "name": "デニムの ジャンパースカート・ボブ＋黄色バンダナ",
@@ -50,11 +84,21 @@
     "walk",
     "cheer",
     "sweep",
-    "shy"
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A denim jumper skirt and a yellow bandana. Ready to work!",
    "ja": "デニムの ジャンパースカートと 黄色い バンダナ。 はたらく じゅんび ばっちり！",
-   "w": "bandana"
+   "w": "bandana",
+   "by": "claude"
   },
   "pajama_bob": {
    "name": "水色の パジャマ・ボブ",
@@ -63,12 +107,16 @@
     "blink",
     "wave",
     "walk",
-    "doze"
+    "cheer",
+    "doze",
+    "shy",
+    "stretch"
    ],
    "night": true,
    "en": "My pajamas! Good night soon…",
    "ja": "パジャマだよ。 もうすぐ おやすみ…",
-   "w": "pajamas"
+   "w": "pajamas",
+   "by": "claude"
   },
   "flowerdress_bob": {
    "name": "花柄の ワンピース・ボブ",
@@ -77,11 +125,23 @@
     "blink",
     "wave",
     "walk",
-    "cheer"
+    "cheer",
+    "sweep",
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A flower dress today. Do you like it?",
    "ja": "きょうは 花柄の ワンピース。 にあう？",
-   "w": "dress"
+   "w": "dress",
+   "by": "claude"
   },
   "apron_bob": {
    "name": "チェックの エプロン・ボブ",
@@ -92,32 +152,53 @@
     "walk",
     "cheer",
     "sweep",
-    "crouch"
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A checked apron today. Ready to work!",
    "ja": "きょうは チェックの エプロン。 おしごと モード！",
    "w": "apron",
-   "rate": 0.4
+   "rate": 0.4,
+   "by": "claude"
   },
   "seatee_bob": {
-   "name": "水着の 上に Tシャツと パレオ・ボブ",
+   "name": "Tシャツと パレオ・ボブ",
    "motions": [
     "stand",
     "blink",
     "wave",
     "walk",
     "cheer",
-    "stretch"
+    "sweep",
+    "doze",
+    "shy",
+    "oops",
+    "crouch",
+    "stretch",
+    "spin",
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
-   "en": "Summer beach style! I just came back from the sea.",
-   "ja": "夏の 浜辺スタイル！ 海から もどった ところ。",
+   "en": "Summer beach style! A T-shirt and a sarong.",
+   "ja": "夏の 浜辺スタイル！ Tシャツと パレオだよ。",
    "w": "sarong",
    "mon": [
     6,
     7,
     8,
     9
-   ]
+   ],
+   "by": "claude"
   },
   "flowerapron_pony": {
    "name": "花の ししゅうの エプロン・ポニーテール",
@@ -127,28 +208,39 @@
     "wave",
     "walk",
     "cheer",
+    "sweep",
     "doze",
     "shy",
     "oops",
+    "crouch",
     "stretch",
     "spin",
-    "proud"
+    "proud",
+    "heart",
+    "jump",
+    "skip"
    ],
    "en": "A flower apron and a ponytail. Do you like it?",
    "ja": "花の ししゅうの エプロンと ポニーテール。 にあう？",
-   "w": "ponytail"
+   "w": "ponytail",
+   "by": "claude"
   },
   "santacoat_bob": {
    "name": "長そでの サンタ服・ボブ",
    "motions": [
     "stand",
+    "blink",
     "wave",
     "walk",
     "cheer",
     "sweep",
+    "doze",
     "shy",
+    "oops",
+    "crouch",
     "stretch",
     "spin",
+    "proud",
     "hat",
     "heart",
     "jump",
@@ -161,7 +253,8 @@
     12
    ],
    "xmas": true,
-   "calm": true
+   "calm": true,
+   "by": "claude"
   }
  },
  "base": "whiteskirt_bob"

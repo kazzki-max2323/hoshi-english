@@ -1,1 +1,1 @@
-{"n": 12, "w": 75, "h": 200, "fx": 36, "fy": 198, "ms": 100, "face": "front", "img": "stand.png", "src": "fb.gif", "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+{"n":8,"w":68,"h":200,"fx":34,"fy":197,"ms":170,"face":"front","img":"stand.png","src":"claude","frames":[0,1,2,3,4,5,6,7],"l":1,"r":66,"g":197}

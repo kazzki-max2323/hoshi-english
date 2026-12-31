@@ -1,4 +1,4 @@
-/* ミオの GIF の 絵（tools/mio_gif/mio_gif.py で 作った assets/mio/<服>_<髪>/<動き>.png）
+/* ミオの 絵（12/31 から Claude が コードで 描いた 絵: tools/mio_claude/ → assets/mio/<服>_<髪>/<動き>.png。 前は GIF から tools/mio_gif/mio_gif.py で 作っていた）
    - assets/mio/index.json に ある 見た目から その日の 1つを えらび、 はじめて ミオを 描く ときに その分だけ 読みこむ
      （sw.js の CORE には 入れない。 読んだ 絵は sw.js が 'hoshienglish-mio' に のこす）
    - 動き: stand（ときどき blink、 3〜15びょうに 1回）・wave・walk（左へ 歩く ときは 左右反転）。 ない 動きは stand で 描く
@@ -126,3 +126,10 @@ if(window.MINA_LINES)Object.assign(MINA_LINES,{
   ['think','サンタの ぼうしは Santa hat。 「メリークリスマス」は Merry Christmas! だけど、 いろんな 人に 言う ときは Happy holidays! も よく 使うよ'],
   ['smile','ミオさん、 ぼうしを なおしてた？ 「ぼうしを なおす」は fix my hat。 「Is my hat straight?」で 「ぼうし、 まっすぐ？」って 聞けるよ']]});
 if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioSanta',1.2,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;return window.MIOGIF&&MIOGIF.look==='santacoat_bob'?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);
+/* 12/31 ミオの 絵と 動きを ぜんぶ 描きなおした（Claude が 描いた 絵）。 ミナ先生の ひとこと */
+if(window.MINA_LINES)Object.assign(MINA_LINES,{
+ x_mioNew:[['wow','ミオさん、 なんだか ふんいきが 変わった？ 「You look different today!」で 「きょう なんだか ちがうね！」。 ほめる ときに よく 使うよ'],
+  ['smile','ミオさん、 お店で くるっと 回ったり、 えっへんって こしに 手を あてたり、 いろんな 動きを するように なったね。 「She moves in many ways.」'],
+  ['happy','ミオさん、 しゃがんで 下の たなを なおしたり、 のびを したり。 のびは stretch、 しゃがむは crouch down。 見つけたら 英語で 言って みてね'],
+  ['wink','ミオさんが 手で ハートを 作ってたら、 「She made a heart with her hands.」。 make a heart で 「ハートを 作る」だよ']]});
+if(window.MINA_SENSE&&MINA_SENSE._rules)MINA_SENSE._rules.push(['x_mioNew',1.3,()=>{let h=12;try{h=GH()}catch(e){}if(h<9||h>=21)return null;if(!(window.MIOGIF&&MIOGIF.ready))return null;const d=new Date();return d<new Date(2027,1,1)?{}:null},()=>window.SHOP&&SHOP.open?['🃏 ミオに 会いに',()=>SHOP.open()]:null]);

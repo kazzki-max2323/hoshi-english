@@ -288,8 +288,9 @@ const IDLE={stand:1,wait:1,sit:1,sit2:1};
 /* 12/12 足場から はみ出さない: 足の 右はし（FOOT, 0.6倍の ドット）が 足場の 右はし ge を こえないよう 左へ よせる。
    すわる ポーズは 釣り人と かさなるほど せまい 所（砂浜・河口 など）では すわらない（水の 上に 浮いて 見えた） */
 /* 12/12 すわる ポーズは 足が 手前に 出て いて、 足の うらで 合わせると おしりが 地面から 浮いて 見えた → おしりが 地面に つくまで しずめる（ドット） */
-const SINK={sit:27,sit2:28,sitstretch:28};
-const FOOT={sit:43,sit2:40,sitstretch:35,bait:35,stretch:17},LEFT={sit:40,sit2:35,sitstretch:60,bait:34};
+/* 12/31 ミオの 絵を Claude が 描いた 絵に（おしりの 下が 足もとの 線 fy なので しずめなくて よい） */
+const SINK={};
+const FOOT={sit:30,sit2:30,sitstretch:35,bait:17,stretch:12},LEFT={sit:20,sit2:20,sitstretch:24,bait:15};
 function mioX(s,n){const P=s.P,m0=(P.mx!=null?P.mx:P.fx+.12)*W;if(P.ge==null)return m0;return Math.min(m0,P.ge*W-(FOOT[n]||16)-3)}
 const fits=(s,n)=>mioX(s,n)-(LEFT[n]||30)>=s.P.fx*W+8,sitOk=s=>fits(s,'sit')&&fits(s,'sit2');
 const ROD={stand:'slack',wait:'slack',sit:'slack',sit2:'slack',act:'taut',reel:'taut',fight:'fight',lift:'hook',lift2:'hook',happy:'fish'};
@@ -364,7 +365,7 @@ function drawRest(x,s,t,WL,m0,my,bx0){const rx=m0+36,ty_=my-80,tx_=rx+30,bx=bx0|
 /* 12/11 つりの 合間に ミオが 近くで 休む・ストレッチ（ユーザーの GIF 10本）。 竿は 置き竿に して 浮きは そのまま。
    ゆったり: 50〜160びょうに 1回・1回に 1つだけ（すわる・ねころぶ・うでのばし・前屈・木/戦士/犬の ポーズ・たまに ジャンプ）。
    足場の 右はし ge と 釣り人の 足もと の あいだに 入る ものだけ えらぶ（入らなければ 少し 歩いて よける） */
-const BRK=[['hug',3,3,.88],['rest',3,3,.88],['zen',2,3,.88],['snack',2.5,3,.88],['arm',2,2],['sitstr',2,2],['tree',1.5,2],['dog',1,2],['cat',1,2],['cobra',1,2],['warrior',1,2],['jump',.4,1],['hop',.4,1],['pose',.4,1],['spin',.3,1],['cheer',.3,1]];
+const BRK=[['hug',3,3],['rest',3,3],['zen',2,3],['snack',2.5,3],['arm',2,2],['sitstr',2,2],['tree',1.5,2],['dog',1,2],['cat',1,2],['cobra',1,2],['warrior',1,2],['jump',.4,1],['hop',.4,1],['pose',.4,1],['spin',.3,1],['cheer',.3,1]];
 const BSAY={hug:[["Nice breeze…","風が 気持ちいい…"],["Let's take a little break.","ちょっと 休けい しよう。"]],rest:[["Ahh, I'm a little tired.","ふう、 ちょっと つかれた。"],["Look at the sky!","空、 見て！"]],
   arm:[["Stretch time!","ストレッチ タイム！"]],sitstr:[["Touch your toes!","つま先に タッチ！"]],tree:[["Tree pose! Can you do it?","木の ポーズ！ できる？"]],
   dog:[["Downward dog… feels good!","下向きの 犬の ポーズ… 気持ちいい〜"]],warrior:[["Warrior pose!","戦士の ポーズ！"]],jump:[["What a nice day!","いい 天気だね！"]],
